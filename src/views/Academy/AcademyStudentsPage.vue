@@ -273,7 +273,6 @@ async function load() {
 }
 
 onMounted(() => {
-  void auth.refreshPermissions()
   void load()
 })
 watch([() => props.sport, () => filters.mode, showAllSports], () => {
@@ -740,7 +739,6 @@ const DIALOG_DONE: Partial<Record<StudentDialog['kind'], string>> = {
   create: 'Абонемент оформлен. Он станет активным, когда админ подтвердит оплату.',
   extend: 'Абонемент продлён.',
   freeze: 'Абонемент заморожен.',
-  unfreeze: 'Абонемент разморожен.',
   cancel: 'Абонемент отменён.',
 }
 
@@ -772,10 +770,9 @@ async function setArchived(student: AcademyStudent, archived: boolean) {
 const TERM_LABELS: Record<TermAction, string> = {
   extend: 'Продлить',
   freeze: 'Заморозить',
-  unfreeze: 'Разморозить',
 }
 
-/** Отмена — только у админа и только до заморозки (§5.2 спецификации). */
+/** Отменяет только админ (§5.2 спецификации). */
 const canCancel = (student: AcademyStudent) =>
   auth.isAcademyAdmin &&
   ['pending_payment', 'active'].includes(subscriptionOf(student)?.status ?? '')
@@ -788,7 +785,7 @@ function menuFor(student: AcademyStudent): { label: string; onClick: () => void 
 
   return [
     ...(scoped ? [card] : []),
-    ...allowedTermActions(stateOf(student), auth.canManageTerms).map((action) => ({
+    ...allowedTermActions(stateOf(student)).map((action) => ({
       label: TERM_LABELS[action],
       onClick: () => openDialog(action, student),
     })),
@@ -1642,6 +1639,7 @@ const tabClass = (active: boolean) =>
         v-else-if="dialog.student.current_subscription"
         :sport="dialog.sport"
         :subscription-id="dialog.student.current_subscription.id"
+        :start-date="dialog.student.current_subscription.start_date"
         :end-date="dialog.student.current_subscription.end_date"
         :student-name="dialog.student.name"
         :action="dialog.kind"

@@ -14,7 +14,7 @@ export type SubscriptionDisplayState =
   | 'frozen'
   | 'cancelled'
 
-export type TermAction = 'extend' | 'freeze' | 'unfreeze'
+export type TermAction = 'extend' | 'freeze'
 
 const STATE_META: Record<SubscriptionDisplayState, { label: string; tone: PillTone }> = {
   pending_payment: { label: 'Ожидает оплаты', tone: 'info' },
@@ -59,15 +59,22 @@ export function defaultStartDate(
   return current.end_date > today ? current.end_date : today
 }
 
-/** Какие изменения срока показать: право (вариант А) и статус абонемента. */
-export function allowedTermActions(
-  state: SubscriptionDisplayState | null | undefined,
-  canManageTerms: boolean,
-): TermAction[] {
-  if (!canManageTerms) return []
-  if (state === 'frozen') return ['extend', 'unfreeze']
-  if (state === 'active' || state === 'expiring' || state === 'expired') return ['extend', 'freeze']
-  return []
+/** Срок меняют у оплаченного абонемента, в том числе истёкшего и замороженного сейчас. */
+export function allowedTermActions(state?: SubscriptionDisplayState | null): TermAction[] {
+  return state && state !== 'pending_payment' && state !== 'cancelled' ? ['extend', 'freeze'] : []
+}
+
+/** На сколько дней сдвинется окончание: оба дня диапазона входят в заморозку. */
+export function freezeShift(
+  from: string,
+  to: string,
+  endDate: string,
+): { days: number; endDate: string } | null {
+  const DAY = 86_400_000
+  const days = (Date.parse(to) - Date.parse(from)) / DAY + 1
+  if (!(days >= 1)) return null
+  const end = new Date(Date.parse(endDate.slice(0, 10)) + days * DAY)
+  return { days, endDate: end.toISOString().slice(0, 10) }
 }
 
 const FIELD_BY_CODE: Record<string, string> = {

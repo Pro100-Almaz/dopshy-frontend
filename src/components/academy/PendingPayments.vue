@@ -156,6 +156,7 @@ function onCancelled() {
       v-if="cancelling"
       :sport="sport"
       :subscription-id="cancelling.id"
+      :start-date="cancelling.start_date"
       :end-date="cancelling.end_date"
       :student-name="nameOf(cancelling)"
       action="cancel"

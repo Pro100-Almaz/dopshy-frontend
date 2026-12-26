@@ -1,10 +1,16 @@
 <script setup lang="ts">
-/** Продление, заморозка, разморозка и отмена: причина обязательна, она уходит в историю. */
+/** Продление, заморозка и отмена: причина обязательна, она уходит в историю. */
 import { computed, ref } from 'vue'
 
 import type { SportKey } from '@/services/academy'
 import { runSubscriptionAction } from '@/services/academySubscriptions'
-import { apiFieldErrors, formatDay, type TermAction } from '@/utils/subscription'
+import {
+  apiFieldErrors,
+  formatDay,
+  freezeShift,
+  todayInAlmaty,
+  type TermAction,
+} from '@/utils/subscription'
 import AcademyModal from './AcademyModal.vue'
 import FormField from './FormField.vue'
 import ModalFooter from './ModalFooter.vue'
@@ -13,6 +19,7 @@ import { input } from './ui'
 const props = defineProps<{
   sport: SportKey
   subscriptionId: number
+  startDate: string
   endDate: string
   studentName: string
   action: TermAction | 'cancel'
@@ -24,12 +31,7 @@ const COPY = {
   freeze: {
     title: 'Заморозить абонемент',
     submit: 'Заморозить',
-    hint: 'При разморозке срок сдвинется на число дней заморозки.',
-  },
-  unfreeze: {
-    title: 'Разморозить абонемент',
-    submit: 'Разморозить',
-    hint: 'Дата окончания сдвинется на число дней заморозки.',
+    hint: 'Справку можно приложить комментарием в карточке ученика.',
   },
   cancel: {
     title: 'Отменить абонемент',
@@ -40,33 +42,57 @@ const COPY = {
 const copy = computed(() => COPY[props.action])
 
 const days = ref<number | ''>('')
+const start = props.startDate.slice(0, 10)
+const end = props.endDate.slice(0, 10)
+const today = todayInAlmaty()
+const fromDate = ref(today >= start && today <= end ? today : '')
+const toDate = ref('')
 const reason = ref('')
 const errors = ref<Record<string, string>>({})
 const error = ref('')
 const saving = ref(false)
 
-async function submit() {
+const shift = computed(() => freezeShift(fromDate.value, toDate.value, props.endDate))
+
+function validate(): Record<string, string> {
   const next: Record<string, string> = {}
   const count = Number(days.value)
   if (props.action === 'extend' && !(Number.isInteger(count) && count >= 1 && count <= 90)) {
     next.days = 'Целое число от 1 до 90.'
   }
+  if (props.action === 'freeze') {
+    if (!fromDate.value) next.from_date = 'Укажите первый день.'
+    else if (fromDate.value < start || fromDate.value > end) {
+      next.from_date = `Дата должна быть в сроке абонемента: ${formatDay(start)}–${formatDay(end)}.`
+    }
+    if (!toDate.value) next.to_date = 'Укажите последний день.'
+    else if (fromDate.value && toDate.value < fromDate.value) {
+      next.to_date = 'Не раньше первого дня.'
+    }
+  }
   if (!reason.value.trim()) next.reason = 'Укажите причину.'
-  errors.value = next
+  return next
+}
+
+const FIELDS = ['days', 'from_date', 'to_date', 'reason']
+
+async function submit() {
+  if (saving.value) return
+  errors.value = validate()
   error.value = ''
-  if (saving.value || Object.keys(next).length) return
+  if (Object.keys(errors.value).length) return
 
   saving.value = true
   try {
     await runSubscriptionAction(props.sport, props.subscriptionId, props.action, {
       reason: reason.value.trim(),
-      ...(props.action === 'extend' ? { days: count } : {}),
+      ...(props.action === 'extend' ? { days: Number(days.value) } : {}),
+      ...(props.action === 'freeze' ? { from_date: fromDate.value, to_date: toDate.value } : {}),
     })
     emit('done')
   } catch (e) {
-    const { days: daysError, reason: reasonError } = apiFieldErrors(e)
-    errors.value = { days: daysError ?? '', reason: reasonError ?? '' }
-    if (!daysError && !reasonError) {
+    errors.value = apiFieldErrors(e)
+    if (!FIELDS.some((field) => errors.value[field])) {
       error.value = e instanceof Error ? e.message : 'Не удалось сохранить изменение.'
     }
   } finally {
@@ -105,6 +131,32 @@ function close() {
           :class="input"
         />
       </FormField>
+      <template v-if="action === 'freeze'">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <FormField id="term-from" label="С" required :error="errors.from_date">
+            <input
+              id="term-from"
+              v-model="fromDate"
+              type="date"
+              :min="start"
+              :max="end"
+              :class="input"
+            />
+          </FormField>
+          <FormField id="term-to" label="По" required :error="errors.to_date">
+            <input
+              id="term-to"
+              v-model="toDate"
+              type="date"
+              :min="fromDate || start"
+              :class="input"
+            />
+          </FormField>
+        </div>
+        <p v-if="shift" class="text-theme-sm text-gray-800 dark:text-gray-200" aria-live="polite">
+          Окончание сдвинется на {{ shift.days }} дн. → {{ formatDay(shift.endDate) }}
+        </p>
+      </template>
       <FormField id="term-reason" label="Причина" required :error="errors.reason">
         <textarea
           id="term-reason"

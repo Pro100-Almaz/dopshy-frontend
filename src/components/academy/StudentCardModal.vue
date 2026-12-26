@@ -102,9 +102,9 @@ function eventText(event: SubscriptionEvent): string {
     case 'extended':
       return `Продлён${days}${dates}`
     case 'frozen':
-      return 'Заморожен'
-    case 'unfrozen':
-      return `Разморожен${dates}`
+      return event.from_date && event.to_date
+        ? `Заморожен с ${formatDay(event.from_date)} по ${formatDay(event.to_date)}${dates && `, окончание${dates}`}`
+        : `Заморожен${dates}`
     case 'dates_edited':
       return `Изменена дата окончания${dates}`
     case 'cancelled':

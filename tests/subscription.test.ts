@@ -7,6 +7,7 @@ import {
   apiFieldErrors,
   defaultStartDate,
   formatDay,
+  freezeShift,
   normalizeKzPhone,
   stateMeta,
   todayInAlmaty,
@@ -43,13 +44,26 @@ test('статусы: истёкший красный, истекающий жё
   assert.deepEqual(stateMeta(null), { label: 'Нет абонемента', tone: 'neutral' })
 })
 
-test('продление и заморозка: только с правом и только в подходящем статусе', () => {
-  assert.deepEqual(allowedTermActions('active', false), [])
-  assert.deepEqual(allowedTermActions('active', true), ['extend', 'freeze'])
-  assert.deepEqual(allowedTermActions('expired', true), ['extend', 'freeze'])
-  assert.deepEqual(allowedTermActions('frozen', true), ['extend', 'unfreeze'])
-  assert.deepEqual(allowedTermActions('pending_payment', true), [])
-  assert.deepEqual(allowedTermActions(null, true), [])
+test('продление и заморозка: у любого оплаченного, но не ждущего оплаты и не отменённого', () => {
+  for (const state of ['active', 'expiring', 'expired', 'frozen'] as const) {
+    assert.deepEqual(allowedTermActions(state), ['extend', 'freeze'])
+  }
+  for (const state of ['pending_payment', 'cancelled', null] as const) {
+    assert.deepEqual(allowedTermActions(state), [])
+  }
+})
+
+test('заморозка сдвигает окончание на все дни диапазона включительно', () => {
+  assert.deepEqual(freezeShift('2027-01-10', '2027-01-10', '2027-02-12'), {
+    days: 1,
+    endDate: '2027-02-13',
+  })
+  assert.deepEqual(freezeShift('2027-02-20', '2027-03-05', '2027-02-25'), {
+    days: 14,
+    endDate: '2027-03-11',
+  })
+  assert.equal(freezeShift('2027-01-11', '2027-01-10', '2027-02-12'), null)
+  assert.equal(freezeShift('', '2027-01-10', '2027-02-12'), null)
 })
 
 test('ошибка сервера попадает к своему полю', () => {

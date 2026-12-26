@@ -1,4 +1,4 @@
-import type { User, UserPermissions, UserRole } from '@/types'
+import type { User, UserRole } from '@/types'
 import { apiFetch } from './api'
 
 interface LoginPayload {
@@ -22,16 +22,11 @@ interface AuthorizedAccount {
   isLoggedIn: boolean
   createdAt: string
   updatedAt: string | null
-  permissions?: Partial<UserPermissions>
 }
 
 interface SigninResponse {
   id: number
   authorizedAccount: AuthorizedAccount
-}
-
-function permissionsOf(account?: Pick<AuthorizedAccount, 'permissions'>): UserPermissions {
-  return { canManageSubscriptionTerms: account?.permissions?.canManageSubscriptionTerms === true }
 }
 
 async function delay(ms = 400) {
@@ -64,17 +59,8 @@ export const authService = {
         name: account.username,
         email: account.email,
         role: account.role as UserRole,
-        permissions: permissionsOf(account),
       },
     }
-  },
-
-  /** GET /accounts/me — права могли поменять уже после входа. */
-  async getPermissions(): Promise<UserPermissions> {
-    const data = await apiFetch<AuthorizedAccount | SigninResponse>('/accounts/me', {
-      skipSessionExpiredRedirect: true,
-    })
-    return permissionsOf('authorizedAccount' in data ? data.authorizedAccount : data)
   },
 
   /** POST /auth/forgot-password — stub */

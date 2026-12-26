@@ -1,4 +1,4 @@
-import type { User, UserRole } from '@/types'
+import type { UserRole } from '@/types'
 import type { SportKey } from './academy'
 import type { BotType } from './customer'
 
@@ -60,7 +60,7 @@ export function hasPermission(
     case 'academyPayments':
       return role === 'admin' || role === 'manager'
     case 'academyAdmin':
-      // Подтверждение оплаты, справочники и права менеджеров — только ADMIN и SUPER_ADMIN.
+      // Подтверждение и отмена оплаты, справочники — только ADMIN и SUPER_ADMIN.
       return role === 'admin'
     case 'agentTest':
       // Тестовая консоль агентов — админы и менеджеры.
@@ -85,14 +85,6 @@ export function hasPermission(
       // /bot-status/{phone}/pause|resume — бэкенд пускает только admin и arena_manager.
       return role === 'admin' || role === 'arena_manager'
   }
-}
-
-/** Продление и заморозка: админ — всегда, менеджер — только с выданным правом. */
-export function canManageSubscriptionTerms(user: User | null | undefined): boolean {
-  return (
-    hasPermission(user?.role, 'academyAdmin') ||
-    user?.permissions?.canManageSubscriptionTerms === true
-  )
 }
 
 // Как BOT_SWITCH_ROLES на бэкенде: менеджер включает/выключает только своего бота.

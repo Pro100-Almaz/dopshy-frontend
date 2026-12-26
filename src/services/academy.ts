@@ -100,7 +100,7 @@ export interface TrainerRef {
 /** Абонемент в строке ученика — то, что нужно списку. */
 export interface CurrentSubscription {
   id: number
-  status: 'pending_payment' | 'active' | 'frozen' | 'cancelled'
+  status: 'pending_payment' | 'active' | 'cancelled'
   display_state: SubscriptionDisplayState
   start_date: string
   end_date: string

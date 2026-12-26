@@ -58,7 +58,6 @@ export type SubscriptionEventKind =
   | 'payment_confirmed'
   | 'extended'
   | 'frozen'
-  | 'unfrozen'
   | 'dates_edited'
   | 'cancelled'
 
@@ -69,6 +68,9 @@ export interface SubscriptionEvent {
   reason: string | null
   old_end_date: string | null
   new_end_date: string | null
+  /** Диапазон заморозки, только у `frozen`. */
+  from_date?: string | null
+  to_date?: string | null
   actor_name: string | null
   actor_email: string | null
   created_at: string
@@ -171,20 +173,23 @@ export async function listStudentSubscriptions(
   return listFrom<Subscription>(data, ['subscriptions'])
 }
 
-export type SubscriptionAction = 'confirm-payment' | 'cancel' | 'extend' | 'freeze' | 'unfreeze'
+export type SubscriptionAction = 'confirm-payment' | 'cancel' | 'extend' | 'freeze'
 
 export async function runSubscriptionAction(
   sport: SportKey,
   subscriptionId: number,
   action: SubscriptionAction,
-  body: { reason?: string; days?: number } = {},
+  body: { reason?: string; days?: number; from_date?: string; to_date?: string } = {},
 ): Promise<void> {
   try {
     await send('POST', `/${sport}/subscriptions/${subscriptionId}/${action}`, body)
   } catch (e) {
     // Переводим здесь, а не в api.ts: тот же код с другим смыслом приходит от договоров.
     if (!(e instanceof ApiError) || e.code !== 'INVALID_STATE') throw e
-    const text = 'Действие недоступно для текущего статуса абонемента.'
+    const text =
+      e.details?.field === 'from_date'
+        ? 'Эти дни пересекаются с прошлой заморозкой.'
+        : 'Действие недоступно для текущего статуса абонемента.'
     throw new ApiError(e.status, text, e.code, e.details)
   }
 }
@@ -252,25 +257,4 @@ export async function updateClient(
   values: { parent_name?: string | null; new_phone?: string },
 ): Promise<void> {
   await send('PATCH', `/${sport}/clients/${encodeURIComponent(phone)}`, values)
-}
-
-// ── Права менеджеров академий ───────────────────────────────────────
-
-export interface AcademyManager {
-  id: number
-  username: string
-  email: string
-  role: 'football_manager' | 'boxing_manager'
-  permissions: { canManageSubscriptionTerms: boolean }
-}
-
-export async function listAcademyManagers(): Promise<AcademyManager[]> {
-  return listFrom<AcademyManager>(await apiFetch<unknown>('/accounts/academy-managers'), [
-    'accounts',
-    'managers',
-  ])
-}
-
-export async function setManagerTermsPermission(id: number, allowed: boolean): Promise<void> {
-  await send('PATCH', `/accounts/${id}/permissions`, { can_manage_subscription_terms: allowed })
 }
