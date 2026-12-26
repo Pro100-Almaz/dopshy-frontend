@@ -12,7 +12,7 @@ import {
   type Subscription,
 } from '@/services/academySubscriptions'
 import { setPending, type PendingMap } from '@/utils/pending'
-import { formatDay } from '@/utils/subscription'
+import { formatDay, todayInAlmaty } from '@/utils/subscription'
 import StateBlock from './StateBlock.vue'
 import SubscriptionActionModal from './SubscriptionActionModal.vue'
 import { buttonDanger, buttonPrimary, buttonSize, panelHeader, panelHint, panelTitle } from './ui'
@@ -33,6 +33,10 @@ const state = computed(() => {
 })
 
 const nameOf = (item: Subscription) => item.student_name || `Ученик №${item.user_id}`
+
+/** created_at — момент времени со смещением: день берём по Алматы, а не из строки. */
+const createdDay = (value?: string | null) =>
+  value ? formatDay(todayInAlmaty(new Date(value))) : '—'
 
 async function load() {
   loading.value = true
@@ -116,7 +120,7 @@ function onCancelled() {
             </p>
             <p class="mt-1">
               <template v-if="item.parent_phone">{{ formatPhone(item.parent_phone) }} · </template>
-              Оформил(а): {{ item.created_by_name || '—' }}, {{ formatDay(item.created_at) }}
+              Оформил(а): {{ item.created_by_name || '—' }}, {{ createdDay(item.created_at) }}
             </p>
           </div>
           <div class="flex shrink-0 gap-2">
