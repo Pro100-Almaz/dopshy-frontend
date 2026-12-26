@@ -5,6 +5,7 @@ import { Banknote } from 'lucide-vue-next'
 
 import AcademyHeader from '@/components/academy/AcademyHeader.vue'
 import StateBlock from '@/components/academy/StateBlock.vue'
+import StatusPill from '@/components/academy/StatusPill.vue'
 import { inputSm, panel, td, th } from '@/components/academy/ui'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import type { SportKey } from '@/services/academy'
@@ -103,7 +104,12 @@ function timeOf(value: string): string {
                   <td :class="[td, 'font-semibold text-gray-900 dark:text-white']">
                     {{ item.student_name || '—' }}
                   </td>
-                  <td :class="td">{{ item.type_name || '—' }}</td>
+                  <td :class="td">
+                    {{ item.type_name || '—' }}
+                    <StatusPill v-if="item.status === 'cancelled'" class="whitespace-nowrap">
+                      Отменён позже
+                    </StatusPill>
+                  </td>
                   <td :class="[td, 'whitespace-nowrap text-right font-semibold tabular-nums']">
                     {{ formatTenge(item.amount) }}
                   </td>

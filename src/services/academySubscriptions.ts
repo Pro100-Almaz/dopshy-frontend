@@ -234,6 +234,8 @@ export interface PaymentsLog {
     payment_method: PaymentMethod
     confirmed_by_name: string | null
     confirmed_by_email: string | null
+    /** Статус абонемента сейчас: отменённый позже остаётся в кассе — деньги приняли. */
+    status?: CurrentSubscription['status']
   }[]
   totals: Record<PaymentMethod | 'total', number>
 }
