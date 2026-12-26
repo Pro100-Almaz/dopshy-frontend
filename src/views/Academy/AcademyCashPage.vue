@@ -51,6 +51,9 @@ async function load() {
 }
 watch([() => props.sport, date], load, { immediate: true })
 
+const MARKS: Record<string, string> = { cancelled: 'Отменён позже', deleted: 'Ученик удалён' }
+const markOf = (status?: string) => (status ? MARKS[status] : undefined)
+
 const clock = new Intl.DateTimeFormat('ru-RU', { timeStyle: 'short', timeZone: 'Asia/Almaty' })
 function timeOf(value: string): string {
   const moment = new Date(value)
@@ -106,8 +109,8 @@ function timeOf(value: string): string {
                   </td>
                   <td :class="td">
                     {{ item.type_name || '—' }}
-                    <StatusPill v-if="item.status === 'cancelled'" class="whitespace-nowrap">
-                      Отменён позже
+                    <StatusPill v-if="markOf(item.status)" class="whitespace-nowrap">
+                      {{ markOf(item.status) }}
                     </StatusPill>
                   </td>
                   <td :class="[td, 'whitespace-nowrap text-right font-semibold tabular-nums']">
