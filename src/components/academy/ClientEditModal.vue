@@ -46,7 +46,9 @@ const changed = ref(false)
 
 async function submit() {
   if (saving.value) return
-  const newPhone = normalizeKzPhone(form.phone)
+  // Нетронутый номер не проверяем: иностранный не должен мешать другим правкам.
+  const newPhone =
+    form.phone.trim() === saved.phone.trim() ? saved.phone : normalizeKzPhone(form.phone)
   const next: Record<string, string> = {}
   if (!newPhone) next.new_phone = 'Нужно 11 цифр, например +7 701 123 45 67.'
   form.children.forEach((child) => {
@@ -59,13 +61,13 @@ async function submit() {
   saving.value = true
   try {
     const parentName = form.parentName.trim()
-    const phoneChanged = newPhone !== normalizeKzPhone(saved.phone)
+    const phoneChanged = newPhone !== saved.phone && newPhone !== normalizeKzPhone(saved.phone)
     if (phoneChanged || parentName !== saved.parentName) {
       await updateClient(props.sport, saved.phone, {
         ...(parentName !== saved.parentName ? { parent_name: parentName || null } : {}),
         ...(phoneChanged ? { new_phone: newPhone } : {}),
       })
-      if (phoneChanged) saved.phone = newPhone
+      if (phoneChanged) saved.phone = form.phone = newPhone
       saved.parentName = parentName
       changed.value = true
     }

@@ -378,10 +378,14 @@ function trainerOptions(currentId: number | ''): Trainer[] {
 }
 
 async function loadTrainers() {
+  const sport = props.sport
   try {
-    trainers.value = await trainerCatalog.list(props.sport)
+    const next = await trainerCatalog.list(sport)
+    if (sport !== props.sport) return
+    trainers.value = next
     trainersError.value = ''
   } catch (e) {
+    if (sport !== props.sport) return
     trainers.value = []
     trainersError.value = e instanceof Error ? e.message : 'Не удалось загрузить тренеров.'
   }

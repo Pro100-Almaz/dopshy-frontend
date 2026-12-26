@@ -175,7 +175,7 @@ const editForm = ref({
 })
 /** Открытая модалка над конкретным учеником; направление фиксируем при открытии. */
 type StudentDialog =
-  | { kind: 'card' | 'create' | 'delete'; student: AcademyStudent; sport: SportKey }
+  | { kind: 'card' | 'create' | 'delete' | 'cancel'; student: AcademyStudent; sport: SportKey }
   | { kind: TermAction; student: AcademyStudent; sport: SportKey }
 const dialog = ref<StudentDialog | null>(null)
 
@@ -204,7 +204,6 @@ async function loadAllSports(): Promise<AcademyStudent[]> {
   if (archivedMode.value) return Array.from(scoped.values())
 
   return all
-    .filter((student) => !student.archived_at)
     .map((student) => {
       const extra = scoped.get(student.id)
       return extra
@@ -533,9 +532,14 @@ function openEdit(student: AcademyStudent) {
   editError.value = ''
 }
 
+/** Родителя уже сохранили, а ученика нет: в списке остались старые данные. */
+let parentSaved = false
+
 function closeEdit() {
   if (editSaving.value) return
   editingStudent.value = null
+  if (parentSaved) void load()
+  parentSaved = false
 }
 
 async function saveEdit() {
@@ -547,7 +551,9 @@ async function saveEdit() {
   // Поле type="number" отдаёт число, а не строку — .trim() на нём падал.
   const totalTrials = optionalNumber(editForm.value.totalTrials)
   const oldPhone = student.parent_phone || ''
-  const newPhone = normalizeKzPhone(editForm.value.parentPhone)
+  // Нетронутый номер не проверяем: иностранный не должен мешать другим правкам.
+  const phoneTouched = editForm.value.parentPhone.trim() !== oldPhone.trim()
+  const newPhone = phoneTouched ? normalizeKzPhone(editForm.value.parentPhone) : null
   const parentName = editForm.value.parentName.trim()
 
   if (!name) {
@@ -563,7 +569,7 @@ async function saveEdit() {
     return
   }
 
-  if (!newPhone && (editForm.value.parentPhone.trim() || oldPhone)) {
+  if (phoneTouched && !newPhone) {
     editError.value = 'Укажите телефон родителя: 11 цифр, например +7 701 123 45 67.'
     return
   }
@@ -573,15 +579,21 @@ async function saveEdit() {
   try {
     // Родитель общий для всех его детей: ФИО и телефон меняем у клиента, а не
     // у одного ученика, иначе от номера «отвалятся» оплаты и братья с сёстрами.
-    const phoneChanged = newPhone !== normalizeKzPhone(oldPhone)
+    const phoneChanged = newPhone !== null && newPhone !== normalizeKzPhone(oldPhone)
     const nameChanged = parentName !== (student.parent_name ?? '')
     if (oldPhone && (phoneChanged || nameChanged)) {
       await updateClient(sportOf(student) ?? props.sport, oldPhone, {
         ...(nameChanged ? { parent_name: parentName || null } : {}),
-        ...(phoneChanged && newPhone ? { new_phone: newPhone } : {}),
+        ...(phoneChanged ? { new_phone: newPhone } : {}),
       })
       // Если дальше упадёт правка ученика, повтор должен идти уже с новым номером.
-      editingStudent.value = { ...student, parent_phone: newPhone, parent_name: parentName }
+      parentSaved = true
+      editingStudent.value = {
+        ...student,
+        parent_phone: phoneChanged ? newPhone : oldPhone,
+        parent_name: parentName,
+      }
+      if (phoneChanged) editForm.value.parentPhone = newPhone
     }
 
     const birthDate = editForm.value.birthDate
@@ -592,7 +604,9 @@ async function saveEdit() {
       ...(birthDate !== (student.child_birth_date?.slice(0, 10) ?? '')
         ? { child_birth_date: birthDate || null }
         : {}),
-      ...(oldPhone ? {} : { parent_phone: newPhone, parent_name: parentName || null }),
+      // У клиента без телефона нет адреса /clients/{phone}: первый номер пишем ученику.
+      ...(!oldPhone && newPhone ? { parent_phone: newPhone } : {}),
+      ...(!oldPhone && nameChanged ? { parent_name: parentName || null } : {}),
       total_trials: totalTrials ?? 0,
       experience: editForm.value.experience || null,
       school_shift: editForm.value.schoolShift || null,
@@ -601,6 +615,7 @@ async function saveEdit() {
     if (sport) await updateStudent(sport, student.id, patch)
     else await updateAcademyUser(student.id, patch)
     editingStudent.value = null
+    parentSaved = false
     // Правка родителя меняет и другие строки — перечитываем список.
     await load()
   } catch (e) {
@@ -726,6 +741,7 @@ const DIALOG_DONE: Partial<Record<StudentDialog['kind'], string>> = {
   extend: 'Абонемент продлён.',
   freeze: 'Абонемент заморожен.',
   unfreeze: 'Абонемент разморожен.',
+  cancel: 'Абонемент отменён.',
 }
 
 async function finishDialog() {
@@ -759,6 +775,11 @@ const TERM_LABELS: Record<TermAction, string> = {
   unfreeze: 'Разморозить',
 }
 
+/** Отмена — только у админа и только до заморозки (§5.2 спецификации). */
+const canCancel = (student: AcademyStudent) =>
+  auth.isAcademyAdmin &&
+  ['pending_payment', 'active'].includes(subscriptionOf(student)?.status ?? '')
+
 function menuFor(student: AcademyStudent): { label: string; onClick: () => void }[] {
   const scoped = sportOf(student) !== null
   const card = { label: 'Карточка и комментарии', onClick: () => openDialog('card', student) }
@@ -771,6 +792,9 @@ function menuFor(student: AcademyStudent): { label: string; onClick: () => void 
       label: TERM_LABELS[action],
       onClick: () => openDialog(action, student),
     })),
+    ...(scoped && canCancel(student)
+      ? [{ label: 'Отменить абонемент', onClick: () => openDialog('cancel', student) }]
+      : []),
     { label: 'Изменить данные', onClick: () => openEdit(student) },
     { label: 'Назначить группу', onClick: () => openGroupAssign(student) },
     ...(student.assigned_group_id

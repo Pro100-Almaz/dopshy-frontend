@@ -32,7 +32,7 @@ import { apiFieldErrors, defaultStartDate, formatDay } from '@/utils/subscriptio
 import AcademyModal from './AcademyModal.vue'
 import FormField from './FormField.vue'
 import ModalFooter from './ModalFooter.vue'
-import { input, selectNative } from './ui'
+import { buttonSecondary, buttonSize, input, selectNative } from './ui'
 
 const props = defineProps<{
   sport: SportKey
@@ -73,6 +73,7 @@ const saving = ref(false)
 
 const quote = ref<SubscriptionQuote | null>(null)
 const quoting = ref(false)
+const quoteFailed = computed(() => priceRequest.value !== null && !quote.value && !quoting.value)
 
 const student = computed(() => students.value.find((item) => item.id === form.studentId))
 const studentName = computed(() => student.value?.name || props.studentName || '')
@@ -109,13 +110,18 @@ const typeGroups = computed(() =>
 
 const currentHint = computed(() => {
   const current = student.value?.current_subscription
+  if (current?.display_state === 'pending_payment') {
+    return `Уже есть абонемент до ${formatDay(current.end_date)} — он ждёт подтверждения оплаты.`
+  }
   return current && current.end_date === form.startDate
     ? `Текущий абонемент до ${formatDay(current.end_date)} — новый начнётся с этого дня.`
     : ''
 })
 
 function applyStudentDefaults() {
-  const assigned = Number(student.value?.assigned_group_id ?? props.groupId ?? 0)
+  // Группа из props относится только к ученику, для которого открыли окно.
+  const fallback = form.studentId === props.studentId ? props.groupId : null
+  const assigned = Number(student.value?.assigned_group_id ?? fallback ?? 0)
   form.groupId = groups.value.some((group) => group.group_id === assigned) ? assigned : ''
   form.startDate = defaultStartDate(student.value?.current_subscription)
 }
@@ -162,7 +168,8 @@ watch(
   () => (endEdited.value = false),
 )
 
-watch(priceRequest, (request) => {
+function requestQuote() {
+  const request = priceRequest.value
   window.clearTimeout(quoteTimer)
   const seq = ++quoteSeq
   // Старую цену убираем сразу: оформить по устаревшей сводке нельзя.
@@ -183,7 +190,8 @@ watch(priceRequest, (request) => {
       if (seq === quoteSeq) quoting.value = false
     }
   }, 250)
-})
+}
+watch(priceRequest, requestQuote)
 onBeforeUnmount(() => {
   window.clearTimeout(quoteTimer)
   quoteSeq += 1
@@ -444,10 +452,19 @@ function close() {
       <ModalFooter
         submit-label="Оформить"
         :saving="saving"
-        :disabled="quoting"
+        :disabled="quoting || quoteFailed"
         :error="formError"
         @cancel="close"
-      />
+      >
+        <button
+          v-if="quoteFailed"
+          type="button"
+          :class="[buttonSecondary, buttonSize.md]"
+          @click="requestQuote"
+        >
+          Рассчитать ещё раз
+        </button>
+      </ModalFooter>
     </form>
   </AcademyModal>
 </template>

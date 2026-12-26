@@ -454,16 +454,18 @@ export async function listStudents(
 ): Promise<AcademyStudent[]> {
   const query = archived ? '?archived=true' : subscribedQuery(subscribed)
   const data = await apiFetch<unknown>(`/${sport}/students${query}`, academyRequest)
-  return listFrom<unknown>(data, ['students', 'academy_users', 'results', 'items']).map(
+  const students = listFrom<unknown>(data, ['students', 'academy_users', 'results', 'items']).map(
     normalizeAcademyUser,
   )
+  return archived ? students : students.filter((student) => !student.archived_at)
 }
 
+/** Архивных здесь быть не должно ни на одном экране: ни в списках, ни в составе группы. */
 export async function listAcademyUsers(groupType?: SportKey): Promise<AcademyUser[]> {
   const data = await apiFetch<unknown>(managerAcademyUsersPath(groupType), academyRequest)
-  return listFrom<unknown>(data, ['users', 'academy_users', 'students', 'results', 'items']).map(
-    normalizeAcademyUser,
-  )
+  return listFrom<unknown>(data, ['users', 'academy_users', 'students', 'results', 'items'])
+    .map(normalizeAcademyUser)
+    .filter((student) => !student.archived_at)
 }
 
 // ── Мутации ─────────────────────────────────────────────────────────
