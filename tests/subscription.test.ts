@@ -5,7 +5,6 @@ import { test } from 'node:test'
 import {
   allowedTermActions,
   apiFieldErrors,
-  defaultStartDate,
   formatDay,
   freezeShift,
   normalizeKzPhone,
@@ -21,20 +20,6 @@ test('сегодня считается по Алматы, а не по UTC', ()
 test('дата форматируется без сдвига часового пояса', () => {
   assert.equal(formatDay('2027-02-10'), '10.02.2027')
   assert.equal(formatDay(null), '—')
-})
-
-test('новый абонемент начинается не раньше окончания действующего', () => {
-  const today = '2027-01-10'
-  assert.equal(defaultStartDate(null, today), today)
-  assert.equal(defaultStartDate({ display_state: 'expired', end_date: '2027-01-01' }, today), today)
-  assert.equal(
-    defaultStartDate({ display_state: 'expiring', end_date: '2027-01-12' }, today),
-    '2027-01-12',
-  )
-  assert.equal(
-    defaultStartDate({ display_state: 'cancelled', end_date: '2027-03-01' }, today),
-    today,
-  )
 })
 
 test('статусы: истёкший красный, истекающий жёлтый, без абонемента нейтральный', () => {
@@ -67,8 +52,11 @@ test('заморозка сдвигает окончание на все дни 
 })
 
 test('ошибка сервера попадает к своему полю', () => {
-  const overlap = { code: 'SUBSCRIPTION_OVERLAP', message: 'Пересечение', details: {} }
-  assert.deepEqual(apiFieldErrors(overlap), { start_date: 'Пересечение' })
+  const overlap = { code: 'SUBSCRIPTION_OVERLAP', message: 'Пересечение' }
+  assert.deepEqual(apiFieldErrors({ ...overlap, details: { field: 'to_date' } }), {
+    to_date: 'Пересечение',
+  })
+  assert.deepEqual(apiFieldErrors({ ...overlap, details: {} }), {})
   assert.deepEqual(
     apiFieldErrors({ code: 'VALIDATION', message: 'Плохо', details: { field: 'end_date' } }),
     { end_date: 'Плохо' },

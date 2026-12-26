@@ -60,7 +60,7 @@ export function hasPermission(
     case 'academyPayments':
       return role === 'admin' || role === 'manager'
     case 'academyAdmin':
-      // Подтверждение и отмена оплаты, справочники — только ADMIN и SUPER_ADMIN.
+      // Отмена абонемента, справочники и ручная дата начала — только ADMIN и SUPER_ADMIN.
       return role === 'admin'
     case 'agentTest':
       // Тестовая консоль агентов — админы и менеджеры.

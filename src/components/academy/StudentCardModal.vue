@@ -88,6 +88,9 @@ function formatMoment(value: string): string {
   return Number.isNaN(date.getTime()) ? value : moment.format(date)
 }
 
+const methodOf = (event: SubscriptionEvent) =>
+  event.payment_method ? PAYMENT_METHOD_LABELS[event.payment_method] : ''
+
 function eventText(event: SubscriptionEvent): string {
   const days = event.days ? ` на ${pluralize(event.days, 'день', 'дня', 'дней')}` : ''
   const dates =
@@ -98,7 +101,9 @@ function eventText(event: SubscriptionEvent): string {
     case 'created':
       return 'Оформлен'
     case 'payment_confirmed':
-      return 'Оплата подтверждена'
+      return ['Оплата внесена', event.amount ? formatTenge(event.amount) : '', methodOf(event)]
+        .filter(Boolean)
+        .join(' · ')
     case 'extended':
       return `Продлён${days}${dates}`
     case 'frozen':
@@ -222,6 +227,9 @@ const muted = 'text-theme-xs text-gray-600 dark:text-gray-400'
                 {{ item.type_name }} · {{ formatDay(item.start_date) }}–{{
                   formatDay(item.end_date)
                 }}
+                <span v-if="item.status === 'pending_payment'" class="font-normal">
+                  (предварительно)
+                </span>
               </p>
               <StatusPill :tone="stateMeta(item.display_state).tone">
                 {{ stateMeta(item.display_state).label }}

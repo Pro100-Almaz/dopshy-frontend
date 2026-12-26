@@ -105,7 +105,13 @@ export interface CurrentSubscription {
   start_date: string
   end_date: string
   final_price: number
+  payment_method?: 'kaspi_terminal' | 'kaspi_remote' | 'cash' | null
 }
+
+export type PendingRenewal = Pick<
+  CurrentSubscription,
+  'id' | 'final_price' | 'payment_method' | 'start_date' | 'end_date'
+>
 
 export type AcademyUserExperience = 'Beginner' | 'Intermediate' | 'Advanced'
 export type AcademyUserSchoolShift = 'morning' | 'afternoon'
@@ -136,6 +142,8 @@ export interface AcademyUser {
   assigned_group_name?: string | null
 
   current_subscription?: CurrentSubscription | null
+  /** Неоплаченное продление, пока действующий абонемент ещё идёт. */
+  pending_renewal?: PendingRenewal | null
   parent_name?: string | null
   child_birth_date?: string | null
   archived_at?: string | null

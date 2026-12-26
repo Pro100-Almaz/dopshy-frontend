@@ -259,7 +259,7 @@ async function subscribe(trial: AcademyTrial) {
 function onSubscribed() {
   const name = subscribing.value?.trial.child_name
   subscribing.value = null
-  notice.value = `${name}: абонемент оформлен. Он станет активным, когда админ подтвердит оплату.`
+  notice.value = `${name}: абонемент оформлен. Он станет активным, когда внесут оплату.`
 }
 
 function showOnlyUnmarked() {

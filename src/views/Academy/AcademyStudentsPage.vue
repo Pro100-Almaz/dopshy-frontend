@@ -15,6 +15,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   ArchiveRestore,
+  Banknote,
   EllipsisVertical,
   GraduationCap,
   LoaderCircle,
@@ -36,6 +37,7 @@ import StateBlock from '@/components/academy/StateBlock.vue'
 import StatusPill from '@/components/academy/StatusPill.vue'
 import StudentCardModal from '@/components/academy/StudentCardModal.vue'
 import StudentDeleteModal from '@/components/academy/StudentDeleteModal.vue'
+import PaymentReceiveModal from '@/components/academy/PaymentReceiveModal.vue'
 import SubscriptionActionModal from '@/components/academy/SubscriptionActionModal.vue'
 import SubscriptionCreateModal from '@/components/academy/SubscriptionCreateModal.vue'
 import Modal from '@/components/ui/Modal.vue'
@@ -73,13 +75,18 @@ import {
   type AcademyStudent,
   type SportKey,
 } from '@/services/academy'
-import { setStudentArchived, updateClient } from '@/services/academySubscriptions'
+import {
+  setStudentArchived,
+  updateClient,
+  type Subscription,
+} from '@/services/academySubscriptions'
 import { hasPermission, permittedAcademySports } from '@/services/rbac'
 import { useAcademyStore } from '@/stores/academy'
 import { useAuthStore } from '@/stores/auth'
 import { setPending, type PendingMap } from '@/utils/pending'
 import {
   allowedTermActions,
+  paidTerm,
   formatDay,
   normalizeKzPhone,
   stateMeta,
@@ -175,7 +182,11 @@ const editForm = ref({
 })
 /** Открытая модалка над конкретным учеником; направление фиксируем при открытии. */
 type StudentDialog =
-  | { kind: 'card' | 'create' | 'delete' | 'cancel'; student: AcademyStudent; sport: SportKey }
+  | {
+      kind: 'card' | 'create' | 'delete' | 'cancel' | 'pay'
+      student: AcademyStudent
+      sport: SportKey
+    }
   | { kind: TermAction; student: AcademyStudent; sport: SportKey }
 const dialog = ref<StudentDialog | null>(null)
 
@@ -210,6 +221,7 @@ async function loadAllSports(): Promise<AcademyStudent[]> {
         ? {
             ...student,
             current_subscription: extra.current_subscription,
+            pending_renewal: extra.pending_renewal,
             parent_name: extra.parent_name,
             child_birth_date: extra.child_birth_date,
           }
@@ -724,19 +736,24 @@ function rowClass(student: AcademyStudent): string {
   return ''
 }
 
+/** Оформить можно только в известном направлении; ученику без группы сначала дают группу. */
 function openDialog(kind: StudentDialog['kind'], student: AcademyStudent) {
   const sport = sportOf(student)
   if (sport) dialog.value = { kind, student, sport }
 }
 
-/** Оформить можно только в известном направлении; ученику без группы сначала дают группу. */
+const awaitsPayment = (student: AcademyStudent) => stateOf(student) === 'pending_payment'
+/** Что оплатить: продление к действующему абонементу либо сам неоплаченный абонемент. */
+const unpaidOf = (student: AcademyStudent) =>
+  student.pending_renewal ?? (awaitsPayment(student) ? subscriptionOf(student) : null)
+
 function needsSubscription(student: AcademyStudent): boolean {
   const state = stateOf(student)
   return state ? state === 'expired' || state === 'expiring' : !student.subscribed
 }
 
 const DIALOG_DONE: Partial<Record<StudentDialog['kind'], string>> = {
-  create: 'Абонемент оформлен. Он станет активным, когда админ подтвердит оплату.',
+  create: 'Абонемент оформлен. Он станет активным, когда внесут оплату.',
   extend: 'Абонемент продлён.',
   freeze: 'Абонемент заморожен.',
   cancel: 'Абонемент отменён.',
@@ -747,6 +764,18 @@ async function finishDialog() {
   dialog.value = null
   notice.value = (done && DIALOG_DONE[done.kind]) ?? ''
   await load()
+}
+
+async function onPaid(subscription: Subscription) {
+  const name = dialog.value?.student.name ?? ''
+  dialog.value = null
+  notice.value = `${name}: оплата внесена. ${paidTerm(subscription)}`
+  await load()
+}
+
+async function onPaymentStale(message: string) {
+  await load()
+  actionError.value = message
 }
 
 async function setArchived(student: AcademyStudent, archived: boolean) {
@@ -1019,10 +1048,22 @@ const tabClass = (active: boolean) =>
                   class="mb-1 block text-theme-sm font-medium tabular-nums text-gray-900 dark:text-white"
                 >
                   {{ formatDay(subscriptionOf(student)!.end_date) }}
+                  <span
+                    v-if="awaitsPayment(student)"
+                    class="block text-theme-xs font-normal text-gray-600 dark:text-gray-400"
+                  >
+                    предварительно
+                  </span>
                 </span>
                 <StatusPill :tone="statusOf(student).tone" class="whitespace-nowrap">{{
                   statusOf(student).label
                 }}</StatusPill>
+                <span
+                  v-if="student.pending_renewal"
+                  class="mt-1 block text-theme-xs text-gray-600 dark:text-gray-400"
+                >
+                  Продление ждёт оплаты
+                </span>
               </td>
               <td :class="[td, 'w-[18%]']">
                 <div class="flex items-center justify-end gap-2">
@@ -1035,6 +1076,15 @@ const tabClass = (active: boolean) =>
                   >
                     <ArchiveRestore class="h-3.5 w-3.5" aria-hidden="true" />
                     Восстановить
+                  </button>
+                  <button
+                    v-else-if="sportOf(student) && unpaidOf(student)"
+                    type="button"
+                    :class="[buttonPrimary, buttonSize.sm]"
+                    @click="openDialog('pay', student)"
+                  >
+                    <Banknote class="h-3.5 w-3.5" aria-hidden="true" />
+                    Внести оплату
                   </button>
                   <button
                     v-else-if="sportOf(student)"
@@ -1121,7 +1171,9 @@ const tabClass = (active: boolean) =>
                 v-if="subscriptionOf(student)"
                 class="text-theme-xs tabular-nums text-gray-700 dark:text-gray-300"
               >
-                Абонемент до {{ formatDay(subscriptionOf(student)!.end_date) }}
+                Абонемент до {{ formatDay(subscriptionOf(student)!.end_date)
+                }}{{ awaitsPayment(student) ? ' (предварительно)' : ''
+                }}<template v-if="student.pending_renewal">, продление ждёт оплаты</template>
               </span>
             </div>
             <div class="mt-3">
@@ -1135,6 +1187,15 @@ const tabClass = (active: boolean) =>
                 >
                   <ArchiveRestore class="h-3.5 w-3.5" aria-hidden="true" />
                   Восстановить
+                </button>
+                <button
+                  v-else-if="sportOf(student) && unpaidOf(student)"
+                  type="button"
+                  :class="[buttonPrimary, buttonSize.sm]"
+                  @click="openDialog('pay', student)"
+                >
+                  <Banknote class="h-3.5 w-3.5" aria-hidden="true" />
+                  Внести оплату
                 </button>
                 <button
                   v-else-if="sportOf(student)"
@@ -1626,6 +1687,17 @@ const tabClass = (active: boolean) =>
         @close="dialog = null"
         @created="finishDialog"
       />
+      <PaymentReceiveModal
+        v-else-if="dialog.kind === 'pay' && unpaidOf(dialog.student)"
+        :sport="dialog.sport"
+        :subscription-id="unpaidOf(dialog.student)!.id"
+        :student-name="dialog.student.name"
+        :amount="unpaidOf(dialog.student)!.final_price"
+        :payment-method="unpaidOf(dialog.student)!.payment_method"
+        @close="dialog = null"
+        @done="onPaid"
+        @stale="onPaymentStale"
+      />
       <StudentDeleteModal
         v-else-if="dialog.kind === 'delete'"
         :sport="dialog.sport"
@@ -1636,7 +1708,7 @@ const tabClass = (active: boolean) =>
         @done="finishDialog"
       />
       <SubscriptionActionModal
-        v-else-if="dialog.student.current_subscription"
+        v-else-if="dialog.kind !== 'pay' && dialog.student.current_subscription"
         :sport="dialog.sport"
         :subscription-id="dialog.student.current_subscription.id"
         :start-date="dialog.student.current_subscription.start_date"

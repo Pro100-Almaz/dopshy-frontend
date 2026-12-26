@@ -1,30 +1,32 @@
 <script setup lang="ts">
-/** Очередь админа: абонемент станет активным только после подтверждения оплаты. */
+/** Неоплаченные абонементы: станут активными, когда менеджер или админ внесёт оплату. */
 import { computed, onMounted, ref } from 'vue'
-import { Check, LoaderCircle, Wallet } from 'lucide-vue-next'
+import { Banknote, Wallet } from 'lucide-vue-next'
 
 import { formatPhone, type SportKey } from '@/services/academy'
 import { formatTenge } from '@/services/academyPayments'
-import { ApiError } from '@/services/api'
 import {
   listPendingSubscriptions,
   PAYMENT_METHOD_LABELS,
-  runSubscriptionAction,
   type Subscription,
 } from '@/services/academySubscriptions'
-import { setPending, type PendingMap } from '@/utils/pending'
-import { formatDay, todayInAlmaty } from '@/utils/subscription'
+import { useAuthStore } from '@/stores/auth'
+import { formatDay, paidTerm, todayInAlmaty } from '@/utils/subscription'
+import PaymentReceiveModal from './PaymentReceiveModal.vue'
 import StateBlock from './StateBlock.vue'
 import SubscriptionActionModal from './SubscriptionActionModal.vue'
 import { buttonDanger, buttonPrimary, buttonSize, panelHeader, panelHint, panelTitle } from './ui'
 
 const props = defineProps<{ sport: SportKey }>()
 
+const auth = useAuthStore()
+
 const items = ref<Subscription[]>([])
 const loading = ref(true)
 const loadError = ref('')
 const actionError = ref('')
-const savingIds = ref<PendingMap<number>>({})
+const notice = ref('')
+const paying = ref<Subscription | null>(null)
 const cancelling = ref<Subscription | null>(null)
 
 const state = computed(() => {
@@ -52,20 +54,22 @@ async function load() {
 }
 onMounted(load)
 
-async function confirm(item: Subscription) {
-  if (savingIds.value[item.id]) return
-  savingIds.value = setPending(savingIds.value, item.id, true)
+function onPaid(subscription: Subscription) {
+  notice.value = `${paying.value ? nameOf(paying.value) : ''}: оплата внесена. ${paidTerm(subscription)}`
+  items.value = items.value.filter((item) => item.id !== paying.value?.id)
+  paying.value = null
+}
+
+async function onStale(message: string) {
+  paying.value = null
+  actionError.value = message
+  await load()
+}
+
+function openPayment(item: Subscription) {
+  notice.value = ''
   actionError.value = ''
-  try {
-    await runSubscriptionAction(props.sport, item.id, 'confirm-payment')
-    items.value = items.value.filter((other) => other.id !== item.id)
-  } catch (e) {
-    actionError.value = e instanceof Error ? e.message : 'Не удалось подтвердить оплату.'
-    // Оплату уже обработал другой админ — убираем устаревшую строку.
-    if (e instanceof ApiError && e.status === 409) await load()
-  } finally {
-    savingIds.value = setPending(savingIds.value, item.id, false)
-  }
+  paying.value = item
 }
 
 function onCancelled() {
@@ -78,12 +82,15 @@ function onCancelled() {
   <div>
     <div :class="panelHeader">
       <div>
-        <h2 :class="panelTitle">Ожидают подтверждения оплаты</h2>
+        <h2 :class="panelTitle">Ожидают оплаты</h2>
         <p :class="panelHint">
-          Проверьте поступление денег и подтвердите — после этого абонемент станет активным.
+          Получили деньги — внесите оплату: абонемент станет активным, а срок — точным.
         </p>
       </div>
     </div>
+    <p v-if="notice" class="px-5 pt-4 text-theme-sm text-pitch-700 sm:px-6" role="status">
+      {{ notice }}
+    </p>
     <p v-if="actionError" class="px-5 pt-4 text-theme-sm text-error-700 sm:px-6" role="alert">
       {{ actionError }}
     </p>
@@ -91,7 +98,7 @@ function onCancelled() {
       :state="state"
       :error="loadError"
       :rows="4"
-      empty-title="Все оплаты подтверждены"
+      empty-title="Все абонементы оплачены"
       empty-hint="Новые абонементы появятся здесь сразу после оформления."
       @retry="load"
     >
@@ -107,7 +114,9 @@ function onCancelled() {
               {{ nameOf(item) }} · {{ formatTenge(item.final_price) }}
             </p>
             <p class="mt-1">
-              {{ item.type_name }} · {{ formatDay(item.start_date) }}–{{ formatDay(item.end_date) }}
+              {{ item.type_name }} · предварительно {{ formatDay(item.start_date) }}–{{
+                formatDay(item.end_date)
+              }}
               ·
               {{ PAYMENT_METHOD_LABELS[item.payment_method] ?? item.payment_method }}
               <template v-if="item.group_name"> · {{ item.group_name }}</template>
@@ -128,21 +137,15 @@ function onCancelled() {
             <button
               type="button"
               :class="[buttonPrimary, buttonSize.sm]"
-              :disabled="savingIds[item.id]"
-              @click="confirm(item)"
+              @click="openPayment(item)"
             >
-              <LoaderCircle
-                v-if="savingIds[item.id]"
-                class="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
-                aria-hidden="true"
-              />
-              <Check v-else class="h-3.5 w-3.5" aria-hidden="true" />
-              Подтвердить
+              <Banknote class="h-3.5 w-3.5" aria-hidden="true" />
+              Внести оплату
             </button>
             <button
+              v-if="auth.isAcademyAdmin"
               type="button"
               :class="[buttonDanger, buttonSize.sm]"
-              :disabled="savingIds[item.id]"
               @click="cancelling = item"
             >
               Отменить
@@ -152,6 +155,17 @@ function onCancelled() {
       </ul>
     </StateBlock>
 
+    <PaymentReceiveModal
+      v-if="paying"
+      :sport="sport"
+      :subscription-id="paying.id"
+      :student-name="nameOf(paying)"
+      :amount="paying.final_price"
+      :payment-method="paying.payment_method"
+      @close="paying = null"
+      @done="onPaid"
+      @stale="onStale"
+    />
     <SubscriptionActionModal
       v-if="cancelling"
       :sport="sport"

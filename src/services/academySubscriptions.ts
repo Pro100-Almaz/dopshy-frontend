@@ -50,7 +50,10 @@ export interface SubscriptionQuote {
   base_price: number
   discount_amount: number
   final_price: number
+  start_date: string
   end_date: string
+  /** Продление: срок идёт с окончания старого абонемента, а не с даты оплаты. */
+  is_renewal: boolean
 }
 
 export type SubscriptionEventKind =
@@ -71,6 +74,9 @@ export interface SubscriptionEvent {
   /** Диапазон заморозки, только у `frozen`. */
   from_date?: string | null
   to_date?: string | null
+  /** Только у `payment_confirmed`. */
+  amount?: number | null
+  payment_method?: PaymentMethod | null
   actor_name: string | null
   actor_email: string | null
   created_at: string
@@ -93,18 +99,19 @@ export interface Subscription extends CurrentSubscription {
 }
 
 interface PriceRequest {
+  student_id: number
   type_id: number
   discount_type_id?: number
   /** Своя скидка: сервер принимает только от админа и только с причиной. */
   custom_discount_amount?: number
-  start_date: string
+  /** Срок считает сервер; дату задаёт только админ — тем, кто уже оплатил вне системы. */
+  start_date?: string
 }
 
 export interface CreateSubscriptionPayload extends PriceRequest {
-  student_id: number
   group_id: number
   custom_discount_reason?: string
-  end_date?: string
+  start_date_reason?: string
   payment_method: PaymentMethod
   comment?: string
 }
@@ -173,7 +180,19 @@ export async function listStudentSubscriptions(
   return listFrom<Subscription>(data, ['subscriptions'])
 }
 
-export type SubscriptionAction = 'confirm-payment' | 'cancel' | 'extend' | 'freeze'
+export type SubscriptionAction = 'cancel' | 'extend' | 'freeze'
+
+/** Деньги получены: абонемент становится активным, в ответе — уже точные даты. */
+export async function confirmPayment(
+  sport: SportKey,
+  subscriptionId: number,
+  method: PaymentMethod,
+): Promise<Subscription> {
+  const data = await subscriptionAction(sport, subscriptionId, 'confirm-payment', {
+    payment_method: method,
+  })
+  return entityFrom(data, ['subscription'])
+}
 
 export async function runSubscriptionAction(
   sport: SportKey,
@@ -181,8 +200,17 @@ export async function runSubscriptionAction(
   action: SubscriptionAction,
   body: { reason?: string; days?: number; from_date?: string; to_date?: string } = {},
 ): Promise<void> {
+  await subscriptionAction(sport, subscriptionId, action, body)
+}
+
+async function subscriptionAction(
+  sport: SportKey,
+  subscriptionId: number,
+  action: SubscriptionAction | 'confirm-payment',
+  body: object,
+): Promise<unknown> {
   try {
-    await send('POST', `/${sport}/subscriptions/${subscriptionId}/${action}`, body)
+    return await send('POST', `/${sport}/subscriptions/${subscriptionId}/${action}`, body)
   } catch (e) {
     // Переводим здесь, а не в api.ts: тот же код с другим смыслом приходит от договоров.
     if (!(e instanceof ApiError) || e.code !== 'INVALID_STATE') throw e
@@ -192,6 +220,26 @@ export async function runSubscriptionAction(
         : 'Действие недоступно для текущего статуса абонемента.'
     throw new ApiError(e.status, text, e.code, e.details)
   }
+}
+
+// ── Касса ───────────────────────────────────────────────────────────
+
+export interface PaymentsLog {
+  payments: {
+    subscription_id: number
+    confirmed_at: string
+    student_name: string | null
+    type_name: string | null
+    amount: number
+    payment_method: PaymentMethod
+    confirmed_by_name: string | null
+    confirmed_by_email: string | null
+  }[]
+  totals: Record<PaymentMethod | 'total', number>
+}
+
+export async function getPaymentsLog(sport: SportKey, date: string): Promise<PaymentsLog> {
+  return entityFrom(await apiFetch<unknown>(`/${sport}/payments-log?date=${date}`), [])
 }
 
 /** Найти или создать ученика из пробного; `subscribed` при этом не меняется. */

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Рабочее место админа академии: оплаты на подтверждение и справочники. */
+/** Очередь на оплату — менеджеру и админу, справочники — только админу. */
 import { ref } from 'vue'
 
 import AdminLayout from '@/components/layout/AdminLayout.vue'
@@ -9,8 +9,11 @@ import CatalogPanel from '@/components/academy/CatalogPanel.vue'
 import PendingPayments from '@/components/academy/PendingPayments.vue'
 import { panel } from '@/components/academy/ui'
 import type { SportKey } from '@/services/academy'
+import { useAuthStore } from '@/stores/auth'
 
 defineProps<{ sport: SportKey }>()
+
+const auth = useAuthStore()
 
 const TABS = [
   { value: 'pending' as const, label: 'Ожидают оплаты' },
@@ -26,10 +29,14 @@ const tab = ref<(typeof TABS)[number]['value']>('pending')
     <AcademyHeader
       :sport="sport"
       title="Абонементы"
-      subtitle="Подтверждение оплат, цены, скидки и тренеры."
+      :subtitle="
+        auth.isAcademyAdmin
+          ? 'Приём оплат, цены, скидки и тренеры.'
+          : 'Абонементы, по которым ещё не внесли оплату.'
+      "
     />
 
-    <AcademyTabs v-model="tab" :options="TABS" label="Раздел" />
+    <AcademyTabs v-if="auth.isAcademyAdmin" v-model="tab" :options="TABS" label="Раздел" />
 
     <section :class="panel">
       <PendingPayments v-if="tab === 'pending'" :key="sport" :sport="sport" />

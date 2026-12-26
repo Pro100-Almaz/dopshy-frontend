@@ -50,14 +50,9 @@ export function formatDay(value?: string | null): string {
   return match ? `${match[3]}.${match[2]}.${match[1]}` : '—'
 }
 
-/** Начало нового абонемента: сегодня либо день окончания ещё действующего. */
-export function defaultStartDate(
-  current: { display_state: SubscriptionDisplayState; end_date: string } | null | undefined,
-  today: string = todayInAlmaty(),
-): string {
-  if (!current || current.display_state === 'cancelled') return today
-  return current.end_date > today ? current.end_date : today
-}
+/** Точный срок становится известен только после оплаты — показываем его сразу. */
+export const paidTerm = (item: { start_date: string; end_date: string }): string =>
+  `Срок: с ${formatDay(item.start_date)} по ${formatDay(item.end_date)}.`
 
 /** Срок меняют у оплаченного абонемента, в том числе истёкшего и замороженного сейчас. */
 export function allowedTermActions(state?: SubscriptionDisplayState | null): TermAction[] {
@@ -78,7 +73,6 @@ export function freezeShift(
 }
 
 const FIELD_BY_CODE: Record<string, string> = {
-  SUBSCRIPTION_OVERLAP: 'start_date',
   PHONE_TAKEN: 'new_phone',
 }
 

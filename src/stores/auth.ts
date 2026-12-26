@@ -27,7 +27,7 @@ export const useAuthStore = defineStore('auth', () => {
   )
   const role = computed(() => roleOf(user.value?.role))
 
-  /** Админ академии: подтверждает оплату, ведёт справочники. */
+  /** Админ академии: отменяет абонементы, ведёт справочники. */
   const isAcademyAdmin = computed(() => hasPermission(user.value?.role, 'academyAdmin'))
 
   // Restore user from storage on init
