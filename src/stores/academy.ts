@@ -13,7 +13,7 @@ import type { TrialOutcome } from '@/utils/trialOutcome'
 const SPORT_STORAGE_KEY = 'dopsy_academy_sport'
 
 export type TrialStatusFilter = 'all' | TrialOutcome
-export type StudentMode = 'unsubscribed' | 'subscribed'
+export type StudentMode = 'all' | 'unsubscribed' | 'subscribed' | 'archived'
 
 function readSport(): SportKey {
   try {
@@ -37,7 +37,7 @@ export const useAcademyStore = defineStore('academy', () => {
 
   const studentFilters = reactive({
     query: '',
-    mode: 'unsubscribed' as StudentMode,
+    mode: 'all' as StudentMode,
     groupId: 'all' as string,
   })
 

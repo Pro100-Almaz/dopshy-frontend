@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import type { User } from '@/types'
 import { authService } from '@/services/auth'
-import { hasPermission, roleOf } from '@/services/rbac'
+import { canManageSubscriptionTerms, hasPermission, roleOf } from '@/services/rbac'
 import router from '@/router'
 
 export const useAuthStore = defineStore('auth', () => {
@@ -26,6 +26,10 @@ export const useAuthStore = defineStore('auth', () => {
       (hasPermission(user.value?.role, 'arena') || hasPermission(user.value?.role, 'academy')),
   )
   const role = computed(() => roleOf(user.value?.role))
+
+  /** Админ академии: подтверждает оплату, ведёт справочники. */
+  const isAcademyAdmin = computed(() => hasPermission(user.value?.role, 'academyAdmin'))
+  const canManageTerms = computed(() => canManageSubscriptionTerms(user.value))
 
   // Restore user from storage on init
   const stored = localStorage.getItem('dopsy_user') || sessionStorage.getItem('dopsy_user')
@@ -69,6 +73,20 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  /** Перечитать права: админ мог выдать или забрать их, пока менеджер в системе. */
+  async function refreshPermissions() {
+    if (!user.value) return
+    try {
+      const permissions = await authService.getPermissions()
+      if (!user.value) return
+      user.value = { ...user.value, permissions }
+      const storage = localStorage.getItem('dopsy_user') ? localStorage : sessionStorage
+      storage.setItem('dopsy_user', JSON.stringify(user.value))
+    } catch {
+      /* остаются права из входа; сервер всё равно проверит их сам */
+    }
+  }
+
   function logout() {
     user.value = null
     token.value = null
@@ -79,5 +97,18 @@ export const useAuthStore = defineStore('auth', () => {
     router.push('/login')
   }
 
-  return { user, token, role, isAuthenticated, isStaff, loading, error, login, logout }
+  return {
+    user,
+    token,
+    role,
+    isAuthenticated,
+    isStaff,
+    isAcademyAdmin,
+    canManageTerms,
+    loading,
+    error,
+    login,
+    logout,
+    refreshPermissions,
+  }
 })

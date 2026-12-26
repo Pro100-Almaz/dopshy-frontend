@@ -63,6 +63,13 @@ const RU_ERRORS: Record<string, string> = {
   'field must be between 1 and 3': 'Номер поля должен быть от 1 до 3.',
 }
 
+// Коды, у которых причина важнее текста сервера: по ним менеджер понимает, что делать дальше.
+const RU_CODES: Record<string, string> = {
+  SUBSCRIPTION_OVERLAP: 'Даты пересекаются с другим абонементом этого ученика.',
+  STUDENT_HAS_PAYMENTS: 'У ученика есть оплаты — отправьте его в архив, а не удаляйте.',
+  PHONE_TAKEN: 'Этот телефон уже записан у другого родителя. Ничего не изменено.',
+}
+
 export function ruError(status: number, message?: string): string {
   if (message && /[А-Яа-яЁё]/.test(message)) return message
   const known = message && RU_ERRORS[message.trim().replace(/\.$/, '').toLowerCase()]
@@ -134,9 +141,12 @@ export async function apiFetch<T>(endpoint: string, options?: ApiFetchOptions): 
     // FastAPI reports errors under `detail`; fall back to `message` or a generic label.
     const detail = typeof body.detail === 'string' ? body.detail : undefined
     const code = typeof body.code === 'string' ? body.code : undefined
-    throw new ApiError(res.status, ruError(res.status, detail || body.message), code, body)
+    const text = (code && RU_CODES[code]) || ruError(res.status, detail || body.message)
+    throw new ApiError(res.status, text, code, body)
   }
 
+  // 204 (удаление) приходит без тела — res.json() на нём падает.
+  if (res.status === 204) return undefined as T
   return res.json()
 }
 

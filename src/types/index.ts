@@ -10,6 +10,11 @@ export type UserRole =
   | 'accountant'
   | 'staff'
 
+/** Права, которые админ выдаёт конкретному аккаунту поверх роли. */
+export interface UserPermissions {
+  canManageSubscriptionTerms: boolean
+}
+
 export interface User {
   id: string
   name: string
@@ -17,6 +22,7 @@ export interface User {
   phone?: string
   role: UserRole
   avatar?: string
+  permissions?: UserPermissions
 }
 
 export interface DashboardSummary {
