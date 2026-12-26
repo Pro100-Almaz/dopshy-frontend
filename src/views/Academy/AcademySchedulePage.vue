@@ -39,6 +39,7 @@ import {
   panelHint,
   panelTitle,
   select,
+  selectNative,
   td,
   th,
 } from '@/components/academy/ui'
@@ -1401,7 +1402,7 @@ function groupColorClass(group: GroupView): string {
               <label :class="labelClass" for="group-trainer">
                 Основной тренер<span class="text-error-600"> *</span>
               </label>
-              <select id="group-trainer" v-model="groupForm.trainerId" :class="select">
+              <select id="group-trainer" v-model="groupForm.trainerId" :class="selectNative">
                 <option value="" disabled>Выберите тренера</option>
                 <option
                   v-for="item in trainerOptions(groupForm.trainerId)"
@@ -1414,7 +1415,7 @@ function groupColorClass(group: GroupView): string {
             </div>
             <div>
               <label :class="labelClass" for="group-assistant">Помощник</label>
-              <select id="group-assistant" v-model="groupForm.assistantId" :class="select">
+              <select id="group-assistant" v-model="groupForm.assistantId" :class="selectNative">
                 <option value="">Без помощника</option>
                 <option
                   v-for="item in trainerOptions(groupForm.assistantId)"
@@ -1438,7 +1439,7 @@ function groupColorClass(group: GroupView): string {
             </p>
             <div class="sm:col-span-2">
               <label :class="labelClass" for="group-shift">Смена</label>
-              <select id="group-shift" v-model="groupForm.shift" :class="select">
+              <select id="group-shift" v-model="groupForm.shift" :class="selectNative">
                 <option value="">Не указана</option>
                 <option value="morning">Утро</option>
                 <option value="afternoon">После обеда</option>

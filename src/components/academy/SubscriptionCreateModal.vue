@@ -32,7 +32,7 @@ import { apiFieldErrors, defaultStartDate, formatDay } from '@/utils/subscriptio
 import AcademyModal from './AcademyModal.vue'
 import FormField from './FormField.vue'
 import ModalFooter from './ModalFooter.vue'
-import { input, select } from './ui'
+import { input, selectNative } from './ui'
 
 const props = defineProps<{
   sport: SportKey
@@ -271,7 +271,7 @@ function close() {
 
     <form v-else class="space-y-4" novalidate @submit.prevent="submit">
       <FormField id="sub-student" label="Ученик" required :error="errors.student_id">
-        <select id="sub-student" v-model="form.studentId" :class="select">
+        <select id="sub-student" v-model="form.studentId" :class="selectNative">
           <option v-for="item in studentOptions" :key="item.id" :value="item.id">
             {{ item.name }}
           </option>
@@ -279,7 +279,7 @@ function close() {
       </FormField>
 
       <FormField id="sub-group" label="Группа" required :error="errors.group_id">
-        <select id="sub-group" v-model="form.groupId" :class="select">
+        <select id="sub-group" v-model="form.groupId" :class="selectNative">
           <option value="" disabled>Выберите группу</option>
           <option v-for="item in groupOptions" :key="item.id" :value="item.id">
             {{ item.name }}
@@ -294,7 +294,7 @@ function close() {
         :error="errors.type_id"
         :hint="selectedType?.perks ? `Включено: ${selectedType.perks}` : ''"
       >
-        <select id="sub-type" v-model="form.typeId" :class="select">
+        <select id="sub-type" v-model="form.typeId" :class="selectNative">
           <option value="" disabled>Выберите абонемент</option>
           <optgroup v-for="group in typeGroups" :key="group.label" :label="group.label">
             <option v-for="item in group.items" :key="item.id" :value="item.id">
@@ -304,24 +304,26 @@ function close() {
         </select>
       </FormField>
 
-      <FormField id="sub-price" label="Цена">
-        <output
-          id="sub-price"
-          class="flex h-10 items-center rounded-lg bg-gray-50 px-3 text-sm font-semibold tabular-nums text-gray-900 dark:bg-white/[0.04] dark:text-white"
-        >
-          {{ quoting ? 'Считаем…' : quote ? formatTenge(quote.base_price) : '—' }}
-        </output>
-      </FormField>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <FormField id="sub-price" label="Цена">
+          <output
+            id="sub-price"
+            class="flex h-11 items-center rounded-lg bg-gray-50 px-3 text-sm font-semibold tabular-nums text-gray-900 dark:bg-white/[0.04] dark:text-white"
+          >
+            {{ quoting ? 'Считаем…' : quote ? formatTenge(quote.base_price) : '—' }}
+          </output>
+        </FormField>
 
-      <FormField id="sub-discount" label="Скидка" :error="errors.discount_type_id">
-        <select id="sub-discount" v-model="form.discount" :class="select">
-          <option value="">Без скидки</option>
-          <option v-for="item in discounts" :key="item.id" :value="item.id">
-            {{ item.name }} −{{ formatTenge(item.amount) }}
-          </option>
-          <option v-if="auth.isAcademyAdmin" value="custom">Своя скидка…</option>
-        </select>
-      </FormField>
+        <FormField id="sub-discount" label="Скидка" :error="errors.discount_type_id">
+          <select id="sub-discount" v-model="form.discount" :class="selectNative">
+            <option value="">Без скидки</option>
+            <option v-for="item in discounts" :key="item.id" :value="item.id">
+              {{ item.name }} −{{ formatTenge(item.amount) }}
+            </option>
+            <option v-if="auth.isAcademyAdmin" value="custom">Своя скидка…</option>
+          </select>
+        </FormField>
+      </div>
 
       <div v-if="form.discount === 'custom'" class="grid gap-4 sm:grid-cols-2">
         <FormField

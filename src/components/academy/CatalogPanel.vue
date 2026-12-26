@@ -23,7 +23,7 @@ import {
   panelHeader,
   panelHint,
   panelTitle,
-  select,
+  selectNative,
   td,
   th,
 } from './ui'
@@ -257,7 +257,7 @@ async function submit() {
             v-if="field.type === 'audience'"
             :id="`catalog-${field.key}`"
             v-model="form[field.key]"
-            :class="select"
+            :class="selectNative"
           >
             <option v-for="(label, value) in AUDIENCE" :key="value" :value="value">
               {{ label }}

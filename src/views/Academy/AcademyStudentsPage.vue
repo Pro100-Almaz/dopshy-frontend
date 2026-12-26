@@ -999,7 +999,7 @@ const tabClass = (active: boolean) =>
                 >
                   {{ formatDay(subscriptionOf(student)!.end_date) }}
                 </span>
-                <StatusPill :tone="statusOf(student).tone">{{
+                <StatusPill :tone="statusOf(student).tone" class="whitespace-nowrap">{{
                   statusOf(student).label
                 }}</StatusPill>
               </td>
