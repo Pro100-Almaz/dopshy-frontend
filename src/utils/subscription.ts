@@ -78,7 +78,11 @@ const FIELD_BY_CODE: Record<string, string> = {
 /** Поле → текст ошибки. Пусто — ошибка общая, её показываем строкой под формой. */
 export function apiFieldErrors(error: unknown): Record<string, string> {
   if (!error || typeof error !== 'object') return {}
-  const { code, details, message = '' } = error as {
+  const {
+    code,
+    details,
+    message = '',
+  } = error as {
     code?: string
     message?: string
     details?: { field?: unknown; detail?: unknown }

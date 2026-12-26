@@ -171,12 +171,7 @@ export async function listStudentSubscriptions(
   return listFrom<Subscription>(data, ['subscriptions'])
 }
 
-export type SubscriptionAction =
-  | 'confirm-payment'
-  | 'cancel'
-  | 'extend'
-  | 'freeze'
-  | 'unfreeze'
+export type SubscriptionAction = 'confirm-payment' | 'cancel' | 'extend' | 'freeze' | 'unfreeze'
 
 export async function runSubscriptionAction(
   sport: SportKey,

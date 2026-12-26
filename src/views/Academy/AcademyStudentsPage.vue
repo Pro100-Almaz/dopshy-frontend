@@ -218,8 +218,7 @@ async function loadAllSports(): Promise<AcademyStudent[]> {
     })
     .filter(
       (student) =>
-        filters.mode === 'all' ||
-        (student.subscribed === true) === (filters.mode === 'subscribed'),
+        filters.mode === 'all' || (student.subscribed === true) === (filters.mode === 'subscribed'),
     )
 }
 
@@ -1000,7 +999,9 @@ const tabClass = (active: boolean) =>
                 >
                   {{ formatDay(subscriptionOf(student)!.end_date) }}
                 </span>
-                <StatusPill :tone="statusOf(student).tone">{{ statusOf(student).label }}</StatusPill>
+                <StatusPill :tone="statusOf(student).tone">{{
+                  statusOf(student).label
+                }}</StatusPill>
               </td>
               <td :class="[td, 'w-[18%]']">
                 <div class="flex items-center justify-end gap-2">
@@ -1103,46 +1104,46 @@ const tabClass = (active: boolean) =>
               </span>
             </div>
             <div class="mt-3">
-                <div class="flex items-center gap-2">
-                  <button
-                    v-if="archivedMode"
-                    type="button"
-                    :class="[buttonSecondary, buttonSize.sm]"
-                    :disabled="isSaving(student)"
-                    @click="setArchived(student, false)"
-                  >
-                    <ArchiveRestore class="h-3.5 w-3.5" aria-hidden="true" />
-                    Восстановить
-                  </button>
-                  <button
-                    v-else-if="sportOf(student)"
-                    type="button"
-                    :class="[
-                      needsSubscription(student) ? buttonPrimary : buttonSecondary,
-                      buttonSize.sm,
-                    ]"
-                    @click="openDialog('create', student)"
-                  >
-                    <UserPlus class="h-3.5 w-3.5" aria-hidden="true" />
-                    Оформить
-                  </button>
-                  <DropdownMenu
-                    :menu-items="menuFor(student)"
-                    :button-class="[buttonSecondary, buttonSize.sm].join(' ')"
-                    :menu-class="MENU_CLASS"
-                    :item-class="MENU_ITEM_CLASS"
-                  >
-                    <template #icon>
-                      <LoaderCircle
-                        v-if="isSaving(student)"
-                        class="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
-                        aria-hidden="true"
-                      />
-                      <EllipsisVertical v-else class="h-3.5 w-3.5" aria-hidden="true" />
-                      <span class="sr-only">Ещё действия: {{ student.name }}</span>
-                    </template>
-                  </DropdownMenu>
-                </div>
+              <div class="flex items-center gap-2">
+                <button
+                  v-if="archivedMode"
+                  type="button"
+                  :class="[buttonSecondary, buttonSize.sm]"
+                  :disabled="isSaving(student)"
+                  @click="setArchived(student, false)"
+                >
+                  <ArchiveRestore class="h-3.5 w-3.5" aria-hidden="true" />
+                  Восстановить
+                </button>
+                <button
+                  v-else-if="sportOf(student)"
+                  type="button"
+                  :class="[
+                    needsSubscription(student) ? buttonPrimary : buttonSecondary,
+                    buttonSize.sm,
+                  ]"
+                  @click="openDialog('create', student)"
+                >
+                  <UserPlus class="h-3.5 w-3.5" aria-hidden="true" />
+                  Оформить
+                </button>
+                <DropdownMenu
+                  :menu-items="menuFor(student)"
+                  :button-class="[buttonSecondary, buttonSize.sm].join(' ')"
+                  :menu-class="MENU_CLASS"
+                  :item-class="MENU_ITEM_CLASS"
+                >
+                  <template #icon>
+                    <LoaderCircle
+                      v-if="isSaving(student)"
+                      class="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
+                      aria-hidden="true"
+                    />
+                    <EllipsisVertical v-else class="h-3.5 w-3.5" aria-hidden="true" />
+                    <span class="sr-only">Ещё действия: {{ student.name }}</span>
+                  </template>
+                </DropdownMenu>
+              </div>
             </div>
           </li>
         </ul>

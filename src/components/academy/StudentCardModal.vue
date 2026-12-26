@@ -273,7 +273,13 @@ const muted = 'text-theme-xs text-gray-600 dark:text-gray-400'
             :class="[input, 'h-auto py-2.5']"
           ></textarea>
           <div class="mt-2 flex flex-wrap items-center gap-2">
-            <label :class="[buttonSecondary, buttonSize.sm, 'cursor-pointer focus-within:ring-2 focus-within:ring-pitch-500']">
+            <label
+              :class="[
+                buttonSecondary,
+                buttonSize.sm,
+                'cursor-pointer focus-within:ring-2 focus-within:ring-pitch-500',
+              ]"
+            >
               <Paperclip class="h-3.5 w-3.5" aria-hidden="true" />
               <span class="max-w-[14rem] truncate">{{ file?.name ?? 'Приложить файл' }}</span>
               <input

@@ -281,6 +281,16 @@ const menuGroups = computed<MenuGroup[]>(() => {
           path: `/${sport}/customers`,
           matchSuffix: '/customers',
         },
+        ...(hasPermission(role, 'academyAdmin')
+          ? [
+              {
+                icon: BadgePercent,
+                name: 'Абонементы',
+                path: `/${sport}/subscriptions`,
+                matchSuffix: '/subscriptions',
+              },
+            ]
+          : []),
         ...(hasPermission(role, 'academyPayments')
           ? [
               {

@@ -65,6 +65,11 @@ const totalPages = ref(1)
 const actionContact = ref<Contact | null>(null)
 const regularSaving = ref<string | null>(null)
 const canManageRegular = computed(() => ['admin', 'super_admin'].includes(auth.role))
+/**
+ * В академии телефон родителя правят только на вкладке «Родители и дети»:
+ * правка контакта не переносит номер в учеников и оплаты.
+ */
+const canEditContact = computed(() => props.botType === 'arena')
 const canDeleteCustomer = computed(() => auth.role === 'super_admin')
 const editingCustomer = ref(false)
 const customerEdit = reactive({ name: '', phone: '' })
@@ -935,7 +940,7 @@ onUnmounted(() => {
               <UserPlus v-else class="h-4 w-4" />Зарегистрировать клиента
             </button>
             <button
-              v-else
+              v-else-if="canEditContact"
               type="button"
               class="flex h-11 w-full items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/5"
               @click="openMobileEdit"
@@ -1088,7 +1093,7 @@ onUnmounted(() => {
               <UserPlus v-else class="h-4 w-4" />Зарегистрировать клиента
             </button>
             <button
-              v-if="!editingCustomer"
+              v-if="!editingCustomer && canEditContact"
               :disabled="!isRegistered(actionContact)"
               class="mb-2 flex w-full items-center gap-3 rounded-lg border px-4 py-3 text-sm text-gray-700 hover:bg-gray-50"
               :class="!isRegistered(actionContact) ? 'cursor-not-allowed opacity-50' : ''"

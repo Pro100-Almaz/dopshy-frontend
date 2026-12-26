@@ -258,7 +258,9 @@ const selectedGroup = computed<GroupView | undefined>(() =>
   groups.value.find((group) => group.key === selectedKey.value),
 )
 
-const totalGroupPages = computed(() => Math.max(1, Math.ceil(trainerGroups.value.length / groupsPerPage)))
+const totalGroupPages = computed(() =>
+  Math.max(1, Math.ceil(trainerGroups.value.length / groupsPerPage)),
+)
 
 const paginatedGroups = computed(() => {
   const start = (groupsPage.value - 1) * groupsPerPage
@@ -365,7 +367,11 @@ function trainerOptions(currentId: number | ''): Trainer[] {
   const group = selectedGroup.value
   if (currentId !== '' && !list.some((item) => item.id === currentId)) {
     const name = group?.trainerId === currentId ? group.trainerName : group?.assistantName
-    list.push({ id: currentId, full_name: `${name || `Тренер №${currentId}`} (отключён)`, is_active: false })
+    list.push({
+      id: currentId,
+      full_name: `${name || `Тренер №${currentId}`} (отключён)`,
+      is_active: false,
+    })
   }
   return list
 }
@@ -1157,7 +1163,11 @@ function groupColorClass(group: GroupView): string {
       </StateBlock>
     </section>
 
-    <Modal v-if="isDetailOpen && selectedGroup" :fullScreenBackdrop="true" @close="closeGroupDetail">
+    <Modal
+      v-if="isDetailOpen && selectedGroup"
+      :fullScreenBackdrop="true"
+      @close="closeGroupDetail"
+    >
       <template #body>
         <div
           class="relative z-10 max-h-full w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-theme-xl dark:bg-gray-900"
@@ -1254,7 +1264,9 @@ function groupColorClass(group: GroupView): string {
                     <CalendarDays class="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
                     <span class="min-w-0 flex-1 truncate">{{ lesson.dayLabel }}</span>
                     <Clock3 class="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
-                    <span class="tabular-nums">{{ formatTimeRange(lesson.start, lesson.end) }}</span>
+                    <span class="tabular-nums">{{
+                      formatTimeRange(lesson.start, lesson.end)
+                    }}</span>
                   </li>
                 </ul>
               </div>
@@ -1432,7 +1444,9 @@ function groupColorClass(group: GroupView): string {
                 <option value="afternoon">После обеда</option>
                 <option value="any">Любая</option>
                 <option
-                  v-if="groupForm.shift && !['morning', 'afternoon', 'any'].includes(groupForm.shift)"
+                  v-if="
+                    groupForm.shift && !['morning', 'afternoon', 'any'].includes(groupForm.shift)
+                  "
                   :value="groupForm.shift"
                 >
                   {{ shiftLabel(groupForm.shift) }}
@@ -1504,7 +1518,10 @@ function groupColorClass(group: GroupView): string {
                 </button>
               </div>
 
-              <div v-if="groupForm.timeMode === 'general'" class="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr]">
+              <div
+                v-if="groupForm.timeMode === 'general'"
+                class="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr]"
+              >
                 <div>
                   <label :class="labelClass" for="group-general-start">Начало</label>
                   <input

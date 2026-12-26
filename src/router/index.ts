@@ -175,6 +175,13 @@ const router = createRouter({
         meta: { title: `${sport.label}: ученики` },
       },
       {
+        path: `/${sport.key}/subscriptions`,
+        name: `${sport.name}Subscriptions`,
+        component: () => import('../views/Academy/AcademySubscriptionsPage.vue'),
+        props: { sport: sport.key },
+        meta: { title: `${sport.label}: абонементы` },
+      },
+      {
         path: `/${sport.key}/customers`,
         name: `${sport.name}Customers`,
         component: () => import('../views/Academy/AcademyCustomersPage.vue'),
@@ -323,6 +330,10 @@ router.beforeEach((to, _from, next) => {
       }
 
       if (academyPage === 'payments' && !hasPermission(role, 'academyPayments')) {
+        return next(`/${sport}`)
+      }
+
+      if (academyPage === 'subscriptions' && !hasPermission(role, 'academyAdmin')) {
         return next(`/${sport}`)
       }
 
