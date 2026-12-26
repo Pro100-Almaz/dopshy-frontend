@@ -5,6 +5,7 @@ import { Check, LoaderCircle, Wallet } from 'lucide-vue-next'
 
 import { formatPhone, type SportKey } from '@/services/academy'
 import { formatTenge } from '@/services/academyPayments'
+import { ApiError } from '@/services/api'
 import {
   listPendingSubscriptions,
   PAYMENT_METHOD_LABELS,
@@ -60,6 +61,8 @@ async function confirm(item: Subscription) {
     items.value = items.value.filter((other) => other.id !== item.id)
   } catch (e) {
     actionError.value = e instanceof Error ? e.message : 'Не удалось подтвердить оплату.'
+    // Оплату уже обработал другой админ — убираем устаревшую строку.
+    if (e instanceof ApiError && e.status === 409) await load()
   } finally {
     savingIds.value = setPending(savingIds.value, item.id, false)
   }
@@ -104,9 +107,7 @@ function onCancelled() {
               {{ nameOf(item) }} · {{ formatTenge(item.final_price) }}
             </p>
             <p class="mt-1">
-              {{ item.type_name }} · {{ formatDay(item.start_date) }}–{{
-                formatDay(item.end_date)
-              }}
+              {{ item.type_name }} · {{ formatDay(item.start_date) }}–{{ formatDay(item.end_date) }}
               ·
               {{ PAYMENT_METHOD_LABELS[item.payment_method] ?? item.payment_method }}
               <template v-if="item.group_name"> · {{ item.group_name }}</template>

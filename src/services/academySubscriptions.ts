@@ -12,7 +12,7 @@ import {
   type TrainerRef,
   type CurrentSubscription,
 } from './academy'
-import { apiFetch, apiFetchBlob } from './api'
+import { ApiError, apiFetch, apiFetchBlob } from './api'
 
 // ── Модели ──────────────────────────────────────────────────────────
 
@@ -179,7 +179,14 @@ export async function runSubscriptionAction(
   action: SubscriptionAction,
   body: { reason?: string; days?: number } = {},
 ): Promise<void> {
-  await send('POST', `/${sport}/subscriptions/${subscriptionId}/${action}`, body)
+  try {
+    await send('POST', `/${sport}/subscriptions/${subscriptionId}/${action}`, body)
+  } catch (e) {
+    // Переводим здесь, а не в api.ts: тот же код с другим смыслом приходит от договоров.
+    if (!(e instanceof ApiError) || e.code !== 'INVALID_STATE') throw e
+    const text = 'Действие недоступно для текущего статуса абонемента.'
+    throw new ApiError(e.status, text, e.code, e.details)
+  }
 }
 
 /** Найти или создать ученика из пробного; `subscribed` при этом не меняется. */

@@ -68,6 +68,8 @@ const RU_CODES: Record<string, string> = {
   SUBSCRIPTION_OVERLAP: 'Даты пересекаются с другим абонементом этого ученика.',
   STUDENT_HAS_PAYMENTS: 'У ученика есть оплаты — отправьте его в архив, а не удаляйте.',
   PHONE_TAKEN: 'Этот телефон уже записан у другого родителя. Ничего не изменено.',
+  ALREADY_CONFIRMED: 'Оплата уже подтверждена.',
+  TRAINER_EXISTS: 'Тренер с таким именем уже есть.',
 }
 
 export function ruError(status: number, message?: string): string {
