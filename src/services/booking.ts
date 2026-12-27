@@ -631,8 +631,8 @@ export interface KaspiCheckResult {
 
 /**
  * Узнаёт у Kaspi (через ApiPay), есть ли на номере Kaspi. Админская бронь без
- * подтверждённого номера не создаётся: оплата по ссылке держит слот на чеке,
- * который бот может не прочитать. Сбой проверки (ApiError 502) ≠ «номера нет».
+ * подтверждённого номера не создаётся: оплату по ссылке администратор
+ * проверяет по чеку вручную. Сбой проверки (ApiError 502) ≠ «номера нет».
  */
 export function checkKaspiPhone(phone: string): Promise<KaspiCheckResult> {
   return apiFetch<KaspiCheckResult>('/bookings/kaspi-check', {

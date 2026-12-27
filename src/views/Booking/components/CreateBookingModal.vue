@@ -100,7 +100,7 @@ const finalTotal = computed(() => Math.max(0, store.projectedTotal - discountTot
 const kaspiDigits = computed(() => form.kaspiPhone.replace(/\D/g, ''))
 const kaspiValid = computed(() => kaspiDigits.value.length === 11)
 // Номер для оплаты должен быть подтверждён в Kaspi до создания брони: без счёта
-// оплата идёт по ссылке, а слот держится на чеке, который бот может не прочитать.
+// оплата идёт по ссылке, а слот держится, пока администратор не проверит чек вручную.
 type KaspiState = 'idle' | 'checking' | 'valid' | 'invalid' | 'error'
 const kaspiState = ref<KaspiState>('idle')
 const kaspiCheckedDigits = ref('')

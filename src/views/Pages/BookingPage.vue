@@ -32,6 +32,7 @@ import {
   bookingStateClass,
   updateBooking,
 } from '@/services/booking'
+import { formatPhone } from '@/services/academy'
 
 const currentPageTitle = 'Бронирования'
 
@@ -1099,6 +1100,12 @@ onUnmounted(() => {
                   <dt class="text-gray-500 dark:text-gray-400">Удалённо</dt>
                   <dd class="text-gray-800 dark:text-white/90">
                     {{ formatPrice(detailBooking.paidBot) }}
+                  </dd>
+                </div>
+                <div class="flex items-center justify-between gap-4 py-2.5">
+                  <dt class="text-gray-500 dark:text-gray-400">Счёт Kaspi выставлен на</dt>
+                  <dd class="text-gray-800 dark:text-white/90">
+                    {{ formatPhone(detailBooking.kaspiPhone ?? '') }}
                   </dd>
                 </div>
               </template>

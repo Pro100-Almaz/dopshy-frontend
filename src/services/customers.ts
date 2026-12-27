@@ -4,6 +4,8 @@ export interface Customer {
   id: number
   name: string | null
   phone: string
+  /** На какой номер последний раз выставили счёт Kaspi; пусто — ещё не выставляли. */
+  kaspi_phone?: string | null
   is_registered: boolean
   is_regular_customer: boolean
   created_at: string

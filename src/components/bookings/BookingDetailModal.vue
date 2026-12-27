@@ -138,8 +138,6 @@ async function startPaymentFlow() {
     requestingPayment.value = false
   }
 }
-// Номер для оплаты; бэкенд по умолчанию подставляет контактный.
-const kaspiPhone = computed(() => detail.value?.kaspi_phone || detail.value?.phone || '')
 
 const src = computed(() => parseSource(detail.value?.source ?? ''))
 
@@ -331,10 +329,10 @@ const remaining = computed(() => total.value - paidTotal.value)
                   Не дал согласия
                 </dd>
               </div>
-              <div v-if="kaspiPhone" class="flex items-center justify-between gap-4">
-                <dt class="text-gray-600 dark:text-gray-400">Номер для оплаты</dt>
+              <div class="flex items-center justify-between gap-4">
+                <dt class="text-gray-600 dark:text-gray-400">Счёт Kaspi выставлен на</dt>
                 <dd class="font-medium text-gray-800 dark:text-white/90">
-                  {{ formatPhone(kaspiPhone) }}
+                  {{ detail.kaspi_phone ? formatPhone(detail.kaspi_phone) : '—' }}
                 </dd>
               </div>
               <div v-if="paymentMethodLabel" class="flex items-start justify-between gap-4">
