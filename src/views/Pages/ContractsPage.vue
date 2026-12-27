@@ -39,6 +39,8 @@ import {
   updateContract,
 } from '@/services/contracts'
 import { formatDateTime, formatPrice, getManagerFields, toISO } from '@/services/booking'
+import { formatDay } from '@/utils/subscription'
+import { buttonSecondary, buttonSize } from '@/components/academy/ui'
 import type { Field } from '@/types'
 
 const currentPageTitle = 'Контракты'
@@ -400,7 +402,7 @@ function onEditClose() {
           </div>
           <button
             type="button"
-            class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-success-600 px-4 text-sm font-semibold text-white hover:bg-success-700"
+            class="inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-success-600 px-4 text-sm font-semibold text-white hover:bg-success-700"
             @click="openCreate"
           >
             <Plus class="h-4 w-4" aria-hidden="true" />
@@ -414,7 +416,7 @@ function onEditClose() {
       </div>
 
       <div
-        v-else-if="!contracts.length"
+        v-else-if="!contracts.length && !errorMessage"
         class="flex min-h-[260px] flex-col items-center justify-center gap-3 px-6 text-center"
       >
         <CalendarX class="h-7 w-7 text-gray-400" aria-hidden="true" />
@@ -423,32 +425,40 @@ function onEditClose() {
         </p>
       </div>
 
+      <div v-else-if="!contracts.length" class="flex min-h-[260px] items-center justify-center">
+        <button type="button" :class="[buttonSecondary, buttonSize.md]" @click="goToPage(page)">
+          Повторить
+        </button>
+      </div>
+
       <div v-else class="max-w-full overflow-x-auto custom-scrollbar">
         <table class="w-full table-fixed md:min-w-full md:table-auto">
           <thead>
             <tr class="border-b border-gray-200 dark:border-gray-700">
-              <th class="w-28 px-4 py-3 text-left sm:px-6 md:w-auto">
+              <th class="w-28 px-4 py-3 text-left sm:px-6 md:w-auto md:pr-3">
                 <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">Контракт</p>
               </th>
-              <th class="px-4 py-3 text-left sm:px-6">
+              <th class="px-4 py-3 text-left md:px-3">
                 <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">Клиент</p>
               </th>
-              <th class="hidden px-5 py-3 text-left sm:px-6 md:table-cell">
+              <th class="hidden px-3 py-3 text-left md:table-cell">
                 <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">Период</p>
               </th>
-              <th class="hidden px-5 py-3 text-left sm:px-6 md:table-cell">
+              <th class="hidden px-3 py-3 text-left md:table-cell">
                 <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">Брони</p>
               </th>
-              <th class="hidden px-5 py-3 text-left sm:px-6 md:table-cell">
+              <th class="hidden px-3 py-3 text-left md:table-cell">
                 <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">Сумма</p>
               </th>
-              <th class="hidden px-5 py-3 text-left sm:px-6 md:table-cell">
+              <th class="hidden px-3 py-3 text-left md:table-cell">
                 <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">Статус</p>
               </th>
-              <th class="hidden px-5 py-3 text-left sm:px-6 md:table-cell">
+              <th class="hidden px-3 py-3 text-left md:table-cell">
                 <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">Оплата</p>
               </th>
-              <th class="hidden px-5 py-3 text-right sm:px-6 md:table-cell">
+              <th
+                class="hidden sticky right-0 shadow-[-10px_0_10px_-10px_rgb(0_0_0/0.2)] bg-white px-3 py-3 text-right dark:bg-gray-dark md:table-cell"
+              >
                 <span class="sr-only">Действия</span>
               </th>
               <th class="w-10 md:hidden"><span class="sr-only">Подробнее</span></th>
@@ -468,7 +478,7 @@ function onEditClose() {
               @click="openDetails(contract)"
               @keydown.enter="openDetails(contract)"
             >
-              <td class="px-4 py-4 sm:px-6">
+              <td class="px-4 py-4 sm:px-6 md:pr-3">
                 <span class="block font-medium text-gray-800 text-theme-sm dark:text-white/90">
                   #{{ contract.id }}
                 </span>
@@ -476,7 +486,7 @@ function onEditClose() {
                   {{ formatDateTime(contract.created_at) }}
                 </span>
               </td>
-              <td class="px-4 py-4 sm:px-6 min-w-0">
+              <td class="px-4 py-4 min-w-0 md:px-3">
                 <div class="flex min-w-0 items-center gap-3">
                   <div
                     class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full md:h-10 md:w-10 bg-success-50 text-theme-xs font-semibold text-success-700 dark:bg-success-500/15 dark:text-success-500"
@@ -485,7 +495,8 @@ function onEditClose() {
                   </div>
                   <div class="min-w-0">
                     <span
-                      class="block truncate font-medium text-gray-800 text-theme-sm dark:text-white/90"
+                      class="block truncate font-medium text-gray-800 text-theme-sm dark:text-white/90 md:max-w-[12rem]"
+                      :title="contract.customer_name"
                     >
                       {{ contract.customer_name }}
                     </span>
@@ -494,7 +505,7 @@ function onEditClose() {
                     </span>
                     <span
                       v-if="contract.notes"
-                      class="mt-0.5 hidden max-w-[18rem] truncate text-theme-xs italic text-gray-400 md:block"
+                      class="mt-0.5 hidden max-w-[12rem] truncate text-theme-xs italic text-gray-400 md:block"
                       :title="contract.notes"
                     >
                       {{ contract.notes }}
@@ -502,22 +513,22 @@ function onEditClose() {
                   </div>
                 </div>
               </td>
-              <td class="hidden px-5 py-4 sm:px-6 md:table-cell">
+              <td class="hidden whitespace-nowrap px-3 py-4 md:table-cell">
                 <span class="text-gray-700 text-theme-sm dark:text-gray-300">
-                  {{ contract.start_date }} - {{ contract.end_date }}
+                  {{ formatDay(contract.start_date) }} –<br />{{ formatDay(contract.end_date) }}
                 </span>
               </td>
-              <td class="hidden px-5 py-4 sm:px-6 md:table-cell">
+              <td class="hidden whitespace-nowrap px-3 py-4 md:table-cell">
                 <span class="text-gray-700 text-theme-sm dark:text-gray-300">
                   {{ contract.bookings_count }}
                 </span>
               </td>
-              <td class="hidden px-5 py-4 sm:px-6 md:table-cell">
+              <td class="hidden whitespace-nowrap px-3 py-4 md:table-cell">
                 <span class="font-medium text-gray-800 text-theme-sm dark:text-white/90">
                   {{ formatPrice(contract.price) }}
                 </span>
               </td>
-              <td class="hidden px-5 py-4 sm:px-6 md:table-cell">
+              <td class="hidden whitespace-nowrap px-3 py-4 md:table-cell">
                 <span
                   class="inline-flex rounded-full px-2 py-0.5 text-theme-xs font-medium"
                   :class="contractStatusClass(contract.status)"
@@ -525,7 +536,7 @@ function onEditClose() {
                   {{ contractStatusLabel(contract.status) }}
                 </span>
               </td>
-              <td class="hidden px-5 py-4 sm:px-6 md:table-cell">
+              <td class="hidden whitespace-nowrap px-3 py-4 md:table-cell">
                 <button
                   type="button"
                   class="inline-flex rounded-full px-2 py-0.5 text-theme-xs font-medium hover:opacity-80"
@@ -535,7 +546,9 @@ function onEditClose() {
                   {{ paymentStatusLabel(contract.payment_status) }}
                 </button>
               </td>
-              <td class="hidden px-5 py-4 text-right sm:px-6 md:table-cell">
+              <td
+                class="hidden sticky right-0 shadow-[-10px_0_10px_-10px_rgb(0_0_0/0.2)] bg-white px-3 py-4 text-right dark:bg-gray-dark md:table-cell"
+              >
                 <div class="relative inline-flex">
                   <button
                     type="button"
@@ -685,7 +698,8 @@ function onEditClose() {
               <div class="flex items-center justify-between gap-4 py-2.5">
                 <dt class="text-gray-500 dark:text-gray-400">Период</dt>
                 <dd class="text-right text-gray-800 dark:text-white/90">
-                  {{ detailContract.start_date }} – {{ detailContract.end_date }}
+                  {{ formatDay(detailContract.start_date) }} –
+                  {{ formatDay(detailContract.end_date) }}
                 </dd>
               </div>
               <div class="flex items-center justify-between gap-4 py-2.5">

@@ -229,6 +229,7 @@ function goNext() {
     return
   }
   if (!customerReady.value) return
+  selected.value = rows.value.map((_, i) => selected.value[i] ?? null)
   step.value = 2
   form.prepayment = String(Math.min(PREPAYMENT_PER_SLOT, finalTotal.value))
   // Номер для оплаты по умолчанию — контактный; менеджер может заменить.
@@ -457,11 +458,11 @@ watch(
                 v-model="form.phone"
                 type="tel"
                 placeholder="+7 701 555 12 12"
-                class="h-11 flex-1 rounded-lg border px-4"
+                class="h-11 min-w-0 flex-1 rounded-lg border px-4"
                 @input="clearCustomerCheck"
               /><button
                 :disabled="!canCheckPhone || busy"
-                class="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-4 text-sm text-white disabled:opacity-40"
+                class="inline-flex shrink-0 items-center gap-2 rounded-lg bg-gray-900 px-4 text-sm text-white disabled:opacity-40"
                 @click="checkCustomer"
               >
                 <Search class="h-4 w-4" />Проверить
@@ -513,7 +514,7 @@ watch(
               <label v-if="!fsDopsy" class="text-xs text-gray-500"
                 >Скидка<select
                   v-model="selected[i]"
-                  class="mt-1 h-10 w-full rounded-lg border bg-white px-3 text-sm"
+                  class="select-arrow mt-1 h-10 w-full rounded-lg border bg-white pl-3 pr-9 text-sm"
                   @change="recalcPrepayment"
                 >
                   <option :value="null">Без скидки</option>
@@ -582,7 +583,7 @@ watch(
                 v-model="form.kaspiPhone"
                 type="tel"
                 placeholder="+7 701 555 12 12"
-                class="h-11 w-full rounded-lg border px-4"
+                class="h-11 w-full min-w-0 rounded-lg border px-4"
                 @keydown.enter.prevent="checkKaspi"
               />
               <button

@@ -272,6 +272,15 @@ layer(base);
   }
 }
 
+/* Единая стрелка выпадающих списков. */
+@utility select-arrow {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23667085' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+}
+
 /* Поля форм договоров (страница, мастер создания, платежи). */
 @utility contract-input {
   width: 100%;
@@ -401,15 +410,9 @@ layer(base);
   background-color: #344054;
 }
 
-@layer utilities {
-  /* For Remove Date Icon */
-  input[type='date']::-webkit-inner-spin-button,
-  input[type='time']::-webkit-inner-spin-button,
-  input[type='date']::-webkit-calendar-picker-indicator,
-  input[type='time']::-webkit-calendar-picker-indicator {
-    display: none;
-    -webkit-appearance: none;
-  }
+/* Системный значок календаря/часов — светлый в тёмной теме. */
+.dark input:is([type='date'], [type='time']) {
+  color-scheme: dark;
 }
 
 .sidebar:hover {

@@ -318,7 +318,7 @@ const inputClass =
               <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                 Поле
               </label>
-              <select v-model="form.fieldId" :class="inputClass" class="appearance-none pr-11">
+              <select v-model="form.fieldId" :class="inputClass" class="select-arrow pr-11">
                 <option v-if="!fields.length" :value="form.fieldId">
                   Поле №{{ form.fieldId }}
                 </option>
@@ -380,7 +380,7 @@ const inputClass =
               <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                 Статус
               </label>
-              <select v-model="form.status" :class="inputClass" class="appearance-none pr-11">
+              <select v-model="form.status" :class="inputClass" class="select-arrow pr-11">
                 <option
                   v-if="!statusOptions.includes(form.status as BookingState)"
                   :value="form.status"
@@ -426,7 +426,7 @@ const inputClass =
                     id="booking-discount-coupon"
                     v-model="form.discountId"
                     :class="inputClass"
-                    class="appearance-none pr-11"
+                    class="select-arrow pr-11"
                   >
                     <option value="">Без скидки</option>
                     <option

@@ -231,47 +231,58 @@ onMounted(load)
                 : 'Скидок пока нет'
           }}
         </p>
-        <table class="min-w-[900px] w-full">
+        <table v-else class="w-full max-md:block">
           <thead
-            class="border-b border-gray-200 bg-gray-50 text-left text-xs text-gray-500 dark:border-gray-800 dark:bg-white/[0.02]"
+            class="border-b border-gray-200 bg-gray-50 text-left max-md:hidden text-xs text-gray-500 dark:border-gray-800 dark:bg-white/[0.02]"
           >
             <tr>
-              <th class="px-6 py-3">Клиент</th>
-              <th class="px-6 py-3">Скидка</th>
-              <th class="px-6 py-3">Использования</th>
-              <th class="px-6 py-3">Статус</th>
-              <th class="px-6 py-3">Назначил</th>
-              <th class="px-6 py-3">Действия</th>
+              <th class="px-3 py-3 first:pl-6 last:pr-6">Клиент</th>
+              <th class="px-3 py-3 first:pl-6 last:pr-6">Скидка</th>
+              <th class="px-3 py-3 first:pl-6 last:pr-6">Использования</th>
+              <th class="px-3 py-3 first:pl-6 last:pr-6">Статус</th>
+              <th class="px-3 py-3 first:pl-6 last:pr-6">Назначил</th>
+              <th class="sticky right-0 bg-gray-50 px-3 py-3 pr-6 dark:bg-gray-dark">Действия</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
-            <tr v-for="discount in filteredDiscounts" :key="discount.id">
-              <td class="px-6 py-4">
-                <p class="font-medium text-gray-800 dark:text-white">
+          <tbody class="max-md:block divide-y divide-gray-200 dark:divide-gray-800">
+            <tr
+              v-for="discount in filteredDiscounts"
+              :key="discount.id"
+              class="max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-start max-md:gap-3 max-md:p-5"
+            >
+              <td class="px-3 py-4 first:pl-6 last:pr-6 max-md:p-0!">
+                <p class="font-medium break-words text-gray-800 dark:text-white">
                   {{ discount.customer_name || 'Без имени' }}
                 </p>
                 <p class="text-xs text-gray-500">+{{ discount.customer_phone }}</p>
               </td>
-              <td class="px-6 py-4 font-semibold text-gray-800 dark:text-white">
+              <td
+                class="px-3 py-4 first:pl-6 last:pr-6 max-md:p-0! font-semibold text-gray-800 dark:text-white"
+              >
                 {{ formatPrice(discount.discount_amount) }}
               </td>
-              <td class="px-6 py-4 text-sm">
+              <td class="px-3 py-4 first:pl-6 last:pr-6 max-md:p-0! text-sm">
                 <p class="font-medium text-gray-700 dark:text-gray-300">
                   {{ discount.usages_count }} из {{ discount.usage_limit }}
                 </p>
                 <p class="text-xs text-gray-500">Осталось: {{ discountUsageLeft(discount) }}</p>
               </td>
-              <td class="px-6 py-4">
+              <td class="px-3 py-4 first:pl-6 last:pr-6 max-md:p-0!">
                 <span
-                  class="rounded-full px-2.5 py-1 text-xs font-medium"
+                  class="inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium"
                   :class="statusMeta[discount.status].class"
                   >{{ statusMeta[discount.status].label }}</span
                 >
               </td>
-              <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-300">
-                {{ discount.approved_by || discount.created_by || '—' }}
+              <td
+                class="px-3 py-4 first:pl-6 last:pr-6 max-md:p-0! max-md:col-span-2 wrap-anywhere text-sm text-gray-600 dark:text-gray-300"
+              >
+                <span class="md:hidden">Назначил: </span
+                >{{ discount.approved_by || discount.created_by || '—' }}
               </td>
-              <td class="px-6 py-4">
+              <td
+                class="px-3 py-4 first:pl-6 last:pr-6 max-md:p-0! max-md:col-span-2 md:sticky md:right-0 md:bg-white md:shadow-[-10px_0_10px_-10px_rgb(0_0_0/0.2)] dark:md:bg-gray-dark"
+              >
                 <div v-if="isSuperAdmin" class="flex gap-2">
                   <button
                     v-if="discount.status === 'pending'"

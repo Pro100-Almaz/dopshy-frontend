@@ -730,63 +730,52 @@ onUnmounted(() => {
                 </div>
 
                 <div class="max-w-full overflow-x-auto overflow-y-hidden custom-scrollbar">
-                  <table class="w-full table-fixed md:min-w-[76rem] md:table-auto">
+                  <table class="w-full table-fixed md:table-auto">
                     <thead>
                       <tr
                         class="border-y border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-white/[0.02]"
                       >
-                        <th class="w-24 px-4 py-2.5 text-left sm:px-5 md:w-28">
+                        <th class="w-24 px-4 py-2.5 text-left sm:px-5 md:w-auto">
                           <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
                             Время
                           </p>
                         </th>
-                        <th class="px-4 py-2.5 text-left sm:px-5">
+                        <th class="px-4 py-2.5 text-left sm:px-5 md:px-2">
                           <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
                             Клиент
                           </p>
                         </th>
-                        <th class="hidden w-28 px-4 py-2.5 text-left sm:px-5 md:table-cell">
-                          <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
-                            Договор
-                          </p>
-                        </th>
-                        <th class="hidden w-32 px-4 py-2.5 text-left sm:px-5 md:table-cell">
+                        <th class="hidden px-2 py-2.5 text-left md:table-cell">
                           <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
                             Сумма
                           </p>
                         </th>
-                        <th class="hidden w-32 px-4 py-2.5 text-left sm:px-5 md:table-cell">
-                          <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
-                            Скидка
-                          </p>
-                        </th>
-                        <th class="hidden w-32 px-4 py-2.5 text-left sm:px-5 md:table-cell">
+                        <th class="hidden px-2 py-2.5 text-left md:table-cell">
                           <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
                             Удалённо
                           </p>
                         </th>
-                        <th class="hidden w-32 px-4 py-2.5 text-left sm:px-5 md:table-cell">
+                        <th class="hidden px-2 py-2.5 text-left md:table-cell">
                           <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
                             Наличные
                           </p>
                         </th>
-                        <th class="hidden w-32 px-4 py-2.5 text-left sm:px-5 md:table-cell">
+                        <th class="hidden px-2 py-2.5 text-left md:table-cell">
                           <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
                             QR
                           </p>
                         </th>
-                        <th class="hidden w-32 px-4 py-2.5 text-left sm:px-5 md:table-cell">
+                        <th class="hidden px-2 py-2.5 text-left md:table-cell">
                           <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
                             Предоплата
                           </p>
                         </th>
-                        <th class="hidden w-32 px-4 py-2.5 text-left sm:px-5 md:table-cell">
+                        <th
+                          class="sticky right-0 hidden shadow-[-10px_0_10px_-10px_rgb(0_0_0/0.2)] bg-gray-50 px-3 py-2.5 text-left dark:bg-gray-dark md:table-cell"
+                        >
                           <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
                             Статус
                           </p>
-                        </th>
-                        <th class="hidden w-16 px-4 py-2.5 text-right sm:px-5 md:table-cell">
-                          <span class="sr-only">Действия</span>
                         </th>
                         <th class="w-10 md:hidden"><span class="sr-only">Подробнее</span></th>
                       </tr>
@@ -809,7 +798,7 @@ onUnmounted(() => {
                         @click="openDetails(b)"
                         @keydown.enter="openDetails(b)"
                       >
-                        <td class="whitespace-nowrap px-4 py-4 align-top sm:px-5">
+                        <td class="whitespace-nowrap px-4 py-4 align-top sm:px-5 md:pr-2">
                           <span
                             class="block font-semibold text-gray-800 text-theme-sm dark:text-white/90"
                           >
@@ -820,11 +809,11 @@ onUnmounted(() => {
                           </span>
                         </td>
 
-                        <td class="px-4 py-4 align-top sm:px-5">
+                        <td class="px-4 py-4 align-top sm:px-5 md:px-2">
                           <div class="flex min-w-0 items-center gap-3">
                             <div class="min-w-0">
                               <span
-                                class="block truncate font-medium text-gray-800 text-theme-sm dark:text-white/90 md:max-w-[15rem]"
+                                class="block truncate font-medium text-gray-800 text-theme-sm dark:text-white/90 md:whitespace-normal"
                               >
                                 {{ b.customerName }}
                               </span>
@@ -835,52 +824,42 @@ onUnmounted(() => {
                               >
                                 {{ b.customerPhone }}
                               </span>
+                              <span
+                                v-if="b.hasContract"
+                                class="mt-1 hidden rounded-full bg-success-50 px-2 py-0.5 text-theme-xs font-medium text-success-700 dark:bg-success-500/15 dark:text-success-500 md:inline-flex"
+                              >
+                                По договору
+                              </span>
                             </div>
                           </div>
-                        </td>
-
-                        <td class="hidden px-4 py-4 align-top sm:px-5 md:table-cell">
-                          <span
-                            class="inline-flex rounded-full px-2 py-0.5 text-theme-xs font-medium"
-                            :class="
-                              b.hasContract
-                                ? 'bg-success-50 text-success-700 dark:bg-success-500/15 dark:text-success-500'
-                                : 'bg-gray-100 text-gray-600 dark:bg-white/5 dark:text-gray-300'
-                            "
-                          >
-                            {{ b.hasContract ? 'Да' : 'Нет' }}
-                          </span>
                         </td>
 
                         <!-- По договору и FS Dopsy денег на самой брони нет. -->
                         <template v-if="noMoney(b)">
                           <td
-                            v-for="n in 6"
+                            v-for="n in 5"
                             :key="n"
-                            class="hidden px-4 py-4 align-top text-gray-400 sm:px-5 md:table-cell"
+                            class="hidden px-2 py-4 align-top text-gray-400 md:table-cell"
                           >
                             —
                           </td>
                         </template>
                         <template v-else>
-                          <td class="hidden px-4 py-4 align-top sm:px-5 md:table-cell">
+                          <td class="hidden whitespace-nowrap px-2 py-4 align-top md:table-cell">
                             <span
                               class="font-medium text-gray-800 text-theme-sm dark:text-white/90"
                             >
                               {{ formatPrice(b.total) }}
                             </span>
-                          </td>
-
-                          <td class="hidden px-4 py-4 align-top sm:px-5 md:table-cell">
                             <span
                               v-if="b.discountAmount"
-                              class="font-medium text-success-700 text-theme-sm"
-                              >− {{ formatPrice(b.discountAmount) }}</span
+                              class="block text-success-700 text-theme-xs dark:text-success-500"
                             >
-                            <span v-else class="text-gray-400">—</span>
+                              скидка {{ formatPrice(b.discountAmount) }}
+                            </span>
                           </td>
 
-                          <td class="hidden px-4 py-4 align-top sm:px-5 md:table-cell">
+                          <td class="hidden whitespace-nowrap px-2 py-4 align-top md:table-cell">
                             <span
                               class="font-medium text-gray-700 text-theme-sm dark:text-gray-300"
                             >
@@ -888,14 +867,14 @@ onUnmounted(() => {
                             </span>
                           </td>
 
-                          <td class="hidden px-4 py-4 align-top sm:px-5 md:table-cell">
+                          <td class="hidden whitespace-nowrap px-2 py-4 align-top md:table-cell">
                             <input
                               type="number"
                               min="0"
                               :max="MAX_PAYMENT"
                               step="1"
                               inputmode="numeric"
-                              class="h-9 w-28 rounded-lg border border-gray-300 bg-transparent px-2.5 text-theme-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                              class="h-9 w-21 rounded-lg border border-gray-300 bg-transparent px-2 text-theme-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
                               :value="paymentValue(b, 'paidCash')"
                               :placeholder="pendingAvans(b) ? '—' : undefined"
                               @input="
@@ -908,14 +887,14 @@ onUnmounted(() => {
                             />
                           </td>
 
-                          <td class="hidden px-4 py-4 align-top sm:px-5 md:table-cell">
+                          <td class="hidden whitespace-nowrap px-2 py-4 align-top md:table-cell">
                             <input
                               type="number"
                               min="0"
                               :max="MAX_PAYMENT"
                               step="1"
                               inputmode="numeric"
-                              class="h-9 w-28 rounded-lg border border-gray-300 bg-transparent px-2.5 text-theme-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                              class="h-9 w-21 rounded-lg border border-gray-300 bg-transparent px-2 text-theme-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
                               :value="paymentValue(b, 'paidKaspiQr')"
                               :placeholder="pendingAvans(b) ? '—' : undefined"
                               @input="
@@ -928,14 +907,14 @@ onUnmounted(() => {
                             />
                           </td>
 
-                          <td class="hidden px-4 py-4 align-top sm:px-5 md:table-cell">
+                          <td class="hidden whitespace-nowrap px-2 py-4 align-top md:table-cell">
                             <input
                               type="number"
                               min="0"
                               :max="MAX_PAYMENT"
                               step="1"
                               inputmode="numeric"
-                              class="h-9 w-28 rounded-lg border border-gray-300 bg-transparent px-2.5 text-theme-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                              class="h-9 w-21 rounded-lg border border-gray-300 bg-transparent px-2 text-theme-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
                               :value="paymentValue(b, 'paidAvans')"
                               :placeholder="pendingAvans(b) ? '—' : undefined"
                               :disabled="pendingAvans(b)"
@@ -950,46 +929,52 @@ onUnmounted(() => {
                           </td>
                         </template>
 
-                        <td class="hidden px-4 py-4 align-top sm:px-5 md:table-cell">
-                          <select
-                            class="h-9 w-36 rounded-lg border border-transparent px-2.5 text-theme-xs font-medium shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10"
-                            :class="inlineStatusClass(b)"
-                            :value="inlineValue(b, 'state')"
-                            @change="
-                              setInlineValue(b, 'state', ($event.target as HTMLSelectElement).value)
-                            "
-                          >
-                            <option
-                              class="bg-white text-gray-800 dark:bg-gray-900 dark:text-white/90"
-                              v-if="
-                                !bookingStatusOptions(b).includes(
-                                  String(inlineValue(b, 'state')) as BookingState,
+                        <td
+                          class="sticky right-0 hidden shadow-[-10px_0_10px_-10px_rgb(0_0_0/0.2)] bg-white px-3 py-4 align-top dark:bg-gray-dark md:table-cell"
+                        >
+                          <div class="flex items-center justify-end gap-2">
+                            <select
+                              class="select-arrow h-9 w-36 rounded-lg border border-transparent pl-2.5 pr-8 text-theme-xs font-medium shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10"
+                              :class="inlineStatusClass(b)"
+                              :value="inlineValue(b, 'state')"
+                              @change="
+                                setInlineValue(
+                                  b,
+                                  'state',
+                                  ($event.target as HTMLSelectElement).value,
                                 )
                               "
-                              :value="inlineValue(b, 'state')"
                             >
-                              {{ bookingStateLabel(String(inlineValue(b, 'state'))) }}
-                            </option>
-                            <option
-                              v-for="status in bookingStatusOptions(b)"
-                              :key="status"
-                              :value="status"
-                              class="bg-white text-gray-800 dark:bg-gray-900 dark:text-white/90"
-                            >
-                              {{ BOOKING_STATE_LABEL[status] }}
-                            </option>
-                          </select>
-                        </td>
+                              <option
+                                class="bg-white text-gray-800 dark:bg-gray-900 dark:text-white/90"
+                                v-if="
+                                  !bookingStatusOptions(b).includes(
+                                    String(inlineValue(b, 'state')) as BookingState,
+                                  )
+                                "
+                                :value="inlineValue(b, 'state')"
+                              >
+                                {{ bookingStateLabel(String(inlineValue(b, 'state'))) }}
+                              </option>
+                              <option
+                                v-for="status in bookingStatusOptions(b)"
+                                :key="status"
+                                :value="status"
+                                class="bg-white text-gray-800 dark:bg-gray-900 dark:text-white/90"
+                              >
+                                {{ BOOKING_STATE_LABEL[status] }}
+                              </option>
+                            </select>
 
-                        <td class="hidden px-4 py-4 text-right align-top sm:px-5 md:table-cell">
-                          <button
-                            type="button"
-                            class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-colors hover:bg-gray-50 hover:text-gray-700 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-white/90"
-                            :aria-label="`Редактировать бронь ${b.ref}`"
-                            @click="openEdit(b)"
-                          >
-                            <Pencil class="h-4 w-4" />
-                          </button>
+                            <button
+                              type="button"
+                              class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-colors hover:bg-gray-50 hover:text-gray-700 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-white/90"
+                              :aria-label="`Редактировать бронь ${b.ref}`"
+                              @click="openEdit(b)"
+                            >
+                              <Pencil class="h-4 w-4" />
+                            </button>
+                          </div>
                         </td>
                         <td class="py-4 pr-3 text-right align-top md:hidden">
                           <ChevronRight class="ml-auto h-5 w-5 text-gray-400" aria-hidden="true" />

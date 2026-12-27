@@ -20,7 +20,6 @@ import {
 } from 'lucide-vue-next'
 
 import AdminLayout from '@/components/layout/AdminLayout.vue'
-import { ChevronDownIcon } from '@/icons'
 import AcademyHeader from '@/components/academy/AcademyHeader.vue'
 import AttendanceControl from '@/components/academy/AttendanceControl.vue'
 import ContactActions from '@/components/academy/ContactActions.vue'
@@ -372,9 +371,6 @@ const tabClass = (active: boolean) =>
                 <option value="all">Все группы</option>
                 <option v-for="name in groupOptions" :key="name" :value="name">{{ name }}</option>
               </select>
-              <ChevronDownIcon
-                class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
-              />
             </div>
 
             <div class="relative sm:w-40">
@@ -384,9 +380,6 @@ const tabClass = (active: boolean) =>
                 <option value="KZ">Қазақша</option>
                 <option value="RU">Русский</option>
               </select>
-              <ChevronDownIcon
-                class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
-              />
             </div>
 
             <div class="relative sm:w-64">
@@ -464,7 +457,7 @@ const tabClass = (active: boolean) =>
             </div>
 
             <!-- Таблица: десктоп -->
-            <table class="hidden w-full lg:table">
+            <table class="hidden w-full xl:table">
               <!-- Заголовки только для скринридеров. sr-only на самом <thead>
                    выносит секцию таблицы из потока (position: absolute), и Chrome
                    из-за этого не отрисовывал страницу целиком до ресайза. -->
@@ -567,7 +560,7 @@ const tabClass = (active: boolean) =>
             </table>
 
             <!-- Карточки: планшет и мобильный -->
-            <ul class="divide-y divide-gray-100 dark:divide-gray-800/70 lg:hidden">
+            <ul class="divide-y divide-gray-100 dark:divide-gray-800/70 xl:hidden">
               <li v-for="row in day.rows" :key="row.trial.trial_id" class="px-5 py-4 sm:px-6">
                 <div class="flex items-start justify-between gap-3">
                   <PersonCell
@@ -575,7 +568,7 @@ const tabClass = (active: boolean) =>
                     :age="row.trial.child_age"
                     :birthdate="row.trial.birthdate"
                   />
-                  <StatusPill :tone="row.tone">{{ row.outcomeLabel }}</StatusPill>
+                  <StatusPill :tone="row.tone" class="shrink-0">{{ row.outcomeLabel }}</StatusPill>
                 </div>
 
                 <dl class="mt-3 space-y-1.5 text-theme-xs">

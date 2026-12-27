@@ -240,7 +240,7 @@ async function confirmDelete() {
         Сотрудников пока нет.
       </div>
 
-      <table v-else class="hidden w-full lg:table">
+      <table v-else class="hidden w-full xl:table">
         <thead>
           <tr class="border-b border-gray-200 dark:border-gray-800">
             <th :class="th">Логин</th>
@@ -257,11 +257,11 @@ async function confirmDelete() {
             class="border-b border-gray-100 last:border-0 hover:bg-gray-50 dark:border-gray-800/70 dark:hover:bg-white/[0.02]"
           >
             <td :class="td">
-              <p class="text-theme-sm font-semibold text-gray-900 dark:text-white">
+              <p class="text-theme-sm font-semibold break-all text-gray-900 dark:text-white">
                 {{ user.username }}
               </p>
             </td>
-            <td :class="td" class="text-theme-sm text-gray-700 dark:text-gray-300">
+            <td :class="td" class="text-theme-sm break-all text-gray-700 dark:text-gray-300">
               {{ user.email }}
             </td>
             <td :class="td">
@@ -296,7 +296,7 @@ async function confirmDelete() {
         </tbody>
       </table>
 
-      <ul v-if="!loading && !loadError && users.length" class="divide-y divide-gray-100 dark:divide-gray-800/70 lg:hidden">
+      <ul v-if="!loading && !loadError && users.length" class="divide-y divide-gray-100 dark:divide-gray-800/70 xl:hidden">
         <li v-for="user in users" :key="user.id" class="px-5 py-4">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">

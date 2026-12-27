@@ -7,6 +7,7 @@ import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import WeekGrid from '@/views/Booking/components/WeekGrid.vue'
 import CreateBookingModal from '@/views/Booking/components/CreateBookingModal.vue'
 
+import { buttonSecondary, buttonSize } from '@/components/academy/ui'
 import type { Field } from '@/types'
 import {
   getManagerFields,
@@ -28,6 +29,7 @@ const store = useBookingStore()
 
 const fieldsLoading = ref(true)
 const slotsLoading = ref(false)
+const loadError = ref('')
 const pageOffset = ref(0) // 0 = текущая страница
 
 // Десктоп (lg+) — неделя целиком; мобильный — 4 дня, чтобы сетка влезала в экран.
@@ -64,9 +66,13 @@ async function loadWeek() {
   const field = selectedField.value
   if (!field) return
   slotsLoading.value = true
+  loadError.value = ''
   store.setField(field)
   try {
     week.value = await getManagerWeek(field, startISO(pageOffset.value), new Date(), dayCount.value)
+  } catch {
+    week.value = { days: [], rows: [] } // не показываем занятость прошлой недели под новой датой
+    loadError.value = 'Не удалось загрузить расписание.'
   } finally {
     slotsLoading.value = false
   }
@@ -139,6 +145,7 @@ async function pollWeek() {
     if (JSON.stringify(week.value) !== JSON.stringify(next)) {
       week.value = next
     }
+    loadError.value = ''
   } catch {
     /* временный сбой сети — оставляем текущую сетку, следующий тик повторит */
   } finally {
@@ -151,15 +158,22 @@ function onVisibility() {
   if (!document.hidden) pollWeek()
 }
 
-onMounted(async () => {
+async function loadFields() {
   fieldsLoading.value = true
-  fields.value = await getManagerFields()
-  fieldsLoading.value = false
-
-  if (fields.value.length) {
-    selectedFieldId.value = fields.value[0].id
-    await loadWeek()
+  loadError.value = ''
+  try {
+    fields.value = await getManagerFields()
+  } catch {
+    loadError.value = 'Не удалось загрузить поля.'
+  } finally {
+    fieldsLoading.value = false
   }
+  // Смена поля сама запускает loadWeek (watch выше).
+  if (fields.value.length) selectedFieldId.value = fields.value[0].id
+}
+
+onMounted(() => {
+  void loadFields()
 
   pollId = setInterval(pollWeek, POLL_MS)
   document.addEventListener('visibilitychange', onVisibility)
@@ -183,6 +197,19 @@ onUnmounted(() => {
         <div v-if="fieldsLoading" class="flex min-h-[60vh] items-center justify-center">
           <Loader2 class="h-8 w-8 animate-spin text-success-600" aria-hidden="true" />
           <span class="sr-only">Загрузка…</span>
+        </div>
+
+        <!-- Load error -->
+        <div
+          v-else-if="loadError && !fields.length"
+          role="alert"
+          class="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center gap-4 px-4 text-center"
+        >
+          <AlertTriangle class="h-8 w-8 text-error-500" aria-hidden="true" />
+          <p class="text-gray-600 dark:text-gray-400">{{ loadError }}</p>
+          <button type="button" :class="[buttonSecondary, buttonSize.md]" @click="loadFields">
+            Повторить
+          </button>
         </div>
 
         <!-- No fields -->
@@ -271,7 +298,17 @@ onUnmounted(() => {
 
             <!-- Grid (общий компонент с клиентской стороной). allowRepeat включает
                  правый клик по интервалу → модалка повтора (только для менеджера). -->
-            <WeekGrid :week="week" :loading="slotsLoading" allow-repeat />
+            <div
+              v-if="loadError"
+              role="alert"
+              class="flex flex-col items-center gap-4 rounded-xl border border-gray-200 px-4 py-12 text-center dark:border-gray-800"
+            >
+              <p class="text-gray-600 dark:text-gray-400">{{ loadError }}</p>
+              <button type="button" :class="[buttonSecondary, buttonSize.md]" @click="loadWeek">
+                Повторить
+              </button>
+            </div>
+            <WeekGrid v-else :week="week" :loading="slotsLoading" allow-repeat />
             <p class="mt-2 text-xs text-gray-400">
               Совет: выделите слоты, затем кликните правой кнопкой по интервалу, чтобы задать повтор.
             </p>

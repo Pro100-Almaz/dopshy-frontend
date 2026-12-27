@@ -36,7 +36,7 @@ const secondary = computed(() => {
 </script>
 
 <template>
-  <div class="flex items-start gap-3">
+  <div class="flex min-w-0 items-start gap-3">
     <span
       class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pitch-50 text-theme-xs font-bold text-pitch-700 dark:bg-pitch-500/15 dark:text-pitch-300"
       aria-hidden="true"
@@ -44,7 +44,7 @@ const secondary = computed(() => {
       {{ initials(name) || '—' }}
     </span>
     <span class="min-w-0">
-      <span class="block truncate text-theme-sm font-semibold text-gray-900 dark:text-white">
+      <span class="block break-words text-theme-sm font-semibold text-gray-900 dark:text-white">
         {{ name || 'Без имени' }}
       </span>
       <span v-if="secondary" class="mt-0.5 block text-theme-xs text-gray-600 dark:text-gray-400">

@@ -28,7 +28,6 @@ import {
 } from 'lucide-vue-next'
 
 import AdminLayout from '@/components/layout/AdminLayout.vue'
-import { ChevronDownIcon } from '@/icons'
 import AcademyHeader from '@/components/academy/AcademyHeader.vue'
 import DropdownMenu from '@/components/common/DropdownMenu.vue'
 import ContactActions from '@/components/academy/ContactActions.vue'
@@ -912,9 +911,6 @@ const tabClass = (active: boolean) =>
                   {{ opt.label }}
                 </option>
               </select>
-              <ChevronDownIcon
-                class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
-              />
             </div>
 
             <div class="relative sm:w-52">
@@ -923,9 +919,6 @@ const tabClass = (active: boolean) =>
                 <option value="all">Все группы</option>
                 <option v-for="name in groupOptions" :key="name" :value="name">{{ name }}</option>
               </select>
-              <ChevronDownIcon
-                class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
-              />
             </div>
 
             <div class="relative sm:w-64">
@@ -988,7 +981,7 @@ const tabClass = (active: boolean) =>
       >
         <template #icon><GraduationCap class="h-5 w-5" aria-hidden="true" /></template>
 
-        <table class="hidden w-full lg:table">
+        <table class="hidden w-full xl:table">
           <thead>
             <tr class="border-b border-gray-200 dark:border-gray-800">
               <th :class="th">Ребёнок</th>
@@ -1031,7 +1024,7 @@ const tabClass = (active: boolean) =>
               </td>
               <td :class="[td, 'w-[18%]']">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <StatusPill v-if="groupNameOf(student)" tone="neutral">
+                  <StatusPill v-if="groupNameOf(student)" tone="neutral" class="wrap-anywhere">
                     {{ groupNameOf(student) }}
                   </StatusPill>
                   <span v-else class="text-theme-xs text-gray-600 dark:text-gray-400">
@@ -1120,7 +1113,7 @@ const tabClass = (active: boolean) =>
           </tbody>
         </table>
 
-        <ul class="divide-y divide-gray-100 dark:divide-gray-800/70 lg:hidden">
+        <ul class="divide-y divide-gray-100 dark:divide-gray-800/70 xl:hidden">
           <li
             v-for="student in filtered"
             :key="student.id"
@@ -1157,7 +1150,7 @@ const tabClass = (active: boolean) =>
 
             <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5">
-                <StatusPill v-if="groupNameOf(student)" tone="neutral">
+                <StatusPill v-if="groupNameOf(student)" tone="neutral" class="wrap-anywhere">
                   {{ groupNameOf(student) }}
                 </StatusPill>
                 <span v-else class="text-theme-xs text-gray-600 dark:text-gray-400">
@@ -1177,7 +1170,7 @@ const tabClass = (active: boolean) =>
               </span>
             </div>
             <div class="mt-3">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center justify-between gap-2">
                 <button
                   v-if="archivedMode"
                   type="button"
@@ -1304,9 +1297,6 @@ const tabClass = (active: boolean) =>
                     {{ group.name }}
                   </option>
                 </select>
-                <ChevronDownIcon
-                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
-                />
               </div>
             </div>
             <p v-else class="sm:col-span-2 text-theme-xs text-gray-600 dark:text-gray-400">
@@ -1327,9 +1317,6 @@ const tabClass = (active: boolean) =>
                   <option value="Intermediate">Средний</option>
                   <option value="Advanced">Продвинутый</option>
                 </select>
-                <ChevronDownIcon
-                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
-                />
               </div>
             </div>
 
@@ -1345,9 +1332,6 @@ const tabClass = (active: boolean) =>
                   <option value="morning">Утро</option>
                   <option value="afternoon">День</option>
                 </select>
-                <ChevronDownIcon
-                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
-                />
               </div>
             </div>
           </div>
@@ -1486,9 +1470,6 @@ const tabClass = (active: boolean) =>
                   <option value="Intermediate">Средний</option>
                   <option value="Advanced">Продвинутый</option>
                 </select>
-                <ChevronDownIcon
-                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
-                />
               </div>
             </div>
 
@@ -1504,9 +1485,6 @@ const tabClass = (active: boolean) =>
                   <option value="morning">Утро</option>
                   <option value="afternoon">День</option>
                 </select>
-                <ChevronDownIcon
-                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
-                />
               </div>
             </div>
           </div>

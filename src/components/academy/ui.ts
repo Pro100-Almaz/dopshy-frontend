@@ -27,11 +27,11 @@ export const inputSm =
   'h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-500 focus-ring focus:border-pitch-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500'
 
 export const select =
-  'h-10 w-full appearance-none rounded-lg border border-gray-300 bg-white pl-3 pr-9 text-sm text-gray-900 focus-ring focus:border-pitch-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white'
+  'select-arrow h-10 w-full rounded-lg border border-gray-300 bg-white pl-3 pr-9 text-sm text-gray-900 focus-ring focus:border-pitch-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white'
 
-/** Список внутри формы: системная стрелка, без отдельной иконки поверх. */
+/** Список внутри формы — высотой с обычное поле. */
 export const selectNative =
-  'h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 focus-ring focus:border-pitch-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white'
+  'select-arrow h-11 w-full rounded-lg border border-gray-300 bg-white pl-3 pr-9 text-sm text-gray-900 focus-ring focus:border-pitch-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white'
 
 export const label =
   'mb-1.5 block text-theme-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400'
@@ -58,9 +58,9 @@ export const buttonDanger = `${buttonBase} border border-error-200 bg-white text
 
 /** Заголовок колонки таблицы. */
 export const th =
-  'px-5 py-3 text-left text-theme-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400 sm:px-6'
+  'px-3 py-3 text-left text-theme-xs font-semibold uppercase tracking-wide text-gray-600 first:pl-5 last:pr-5 dark:text-gray-400 sm:first:pl-6 sm:last:pr-6'
 
-export const td = 'px-5 py-4 align-top sm:px-6'
+export const td = 'px-3 py-4 align-top first:pl-5 last:pr-5 sm:first:pl-6 sm:last:pr-6'
 
 export const tableRow =
   'border-b border-gray-200 transition-colors last:border-0 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-white/[0.02]'

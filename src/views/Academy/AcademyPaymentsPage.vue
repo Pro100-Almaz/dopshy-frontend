@@ -322,7 +322,7 @@ async function confirm(payment: AcademyPayment, confirmed: boolean) {
         >
           <template #icon><Receipt class="h-5 w-5" aria-hidden="true" /></template>
 
-          <table class="hidden w-full lg:table">
+          <table class="hidden w-full xl:table">
             <thead>
               <tr class="border-b border-gray-200 dark:border-gray-800">
                 <th :class="th">Ребёнок</th>
@@ -478,7 +478,7 @@ async function confirm(payment: AcademyPayment, confirmed: boolean) {
             </tbody>
           </table>
 
-          <ul class="divide-y divide-gray-100 dark:divide-gray-800/70 lg:hidden">
+          <ul class="divide-y divide-gray-100 dark:divide-gray-800/70 xl:hidden">
             <li v-for="payment in filtered" :key="payment.id" class="px-5 py-4 sm:px-6">
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
