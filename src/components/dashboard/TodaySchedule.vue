@@ -20,7 +20,9 @@
         <p class="min-w-0 flex-1 truncate text-sm font-medium text-gray-700 dark:text-gray-300">
           {{ b.customerName || '—' }}
         </p>
+        <FsDopsyBadge v-if="b.isFsDopsy" class="mt-0.5" />
         <span
+          v-if="!b.isFsDopsy || b.state !== 'confirmed'"
           :class="bookingStateClass(b.state)"
           class="mt-0.5 shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold"
         >
@@ -43,6 +45,7 @@
 
 <script setup lang="ts">
 import { CalendarX2 } from 'lucide-vue-next'
+import FsDopsyBadge from '@/components/bookings/FsDopsyBadge.vue'
 import type { Booking } from '@/types'
 import { bookingStateClass, bookingStateLabel } from '@/services/booking'
 

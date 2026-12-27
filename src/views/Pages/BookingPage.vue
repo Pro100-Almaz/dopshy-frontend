@@ -15,6 +15,7 @@ import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import BookingStats from '@/components/bookings/BookingStats.vue'
 import BookingCalendar from '@/components/bookings/BookingCalendar.vue'
+import FsDopsyBadge from '@/components/bookings/FsDopsyBadge.vue'
 import BookingEditModal from '@/components/bookings/BookingEditModal.vue'
 import Modal from '@/components/ui/Modal.vue'
 import ModalBackButton from '@/components/ui/ModalBackButton.vue'
@@ -30,6 +31,8 @@ import {
   BOOKING_STATE_LABEL,
   bookingStateLabel,
   bookingStateClass,
+  bookingStatusOptions,
+  awaitsAvans,
   updateBooking,
 } from '@/services/booking'
 import { formatPhone } from '@/services/academy'
@@ -175,9 +178,17 @@ const confirmInlineEdits = ref(false)
 const savingInlineEdits = ref(false)
 const inlineEditError = ref('')
 
-const STATUS_OPTIONS: BookingState[] = (Object.keys(BOOKING_STATE_LABEL) as BookingState[]).filter(
-  (s) => s !== 'draft',
-)
+// Деньги брони по договору ведутся на договоре, внутренней (FS Dopsy) — не ведутся совсем.
+const noMoney = (b: Booking) => b.hasContract || b.isFsDopsy
+
+// Пока аванс не пришёл, вместо нулей и ожидаемой суммы — прочерк. Наличные и QR внести
+// можно, а поле предоплаты откроется, когда статус сменят на оплаченный.
+const pendingAvans = (b: Booking) =>
+  awaitsAvans(b) && inlineValue(b, 'state') === 'awaiting_payment'
+function paymentValue(b: Booking, key: 'paidCash' | 'paidKaspiQr' | 'paidAvans') {
+  const value = inlineValue(b, key)
+  return pendingAvans(b) && (key === 'paidAvans' || !value) ? '' : value
+}
 
 interface InlineEditableValues {
   paidCash: number
@@ -192,6 +203,7 @@ interface InlineBookingEdit {
   customerName: string
   fieldKey: string
   fieldName: string
+  isFsDopsy: boolean
   original: InlineEditableValues
   current: InlineEditableValues
 }
@@ -257,6 +269,7 @@ function setInlineValue(booking: Booking, key: InlineEditableKey, raw: string | 
       customerName: booking.customerName,
       fieldKey: bookingFieldKey(booking),
       fieldName: booking.fieldName,
+      isFsDopsy: booking.isFsDopsy,
       original,
       current,
     }
@@ -321,9 +334,13 @@ async function saveInlineEdits() {
     await Promise.all(
       pendingInlineEdits.value.map((edit) =>
         updateBooking(edit.id, {
-          paid_cash: edit.current.paidCash,
-          paid_kaspi_qr: edit.current.paidKaspiQr,
-          paid_avans: edit.current.paidAvans,
+          ...(edit.isFsDopsy
+            ? {}
+            : {
+                paid_cash: edit.current.paidCash,
+                paid_kaspi_qr: edit.current.paidKaspiQr,
+                paid_avans: edit.current.paidAvans,
+              }),
           status: edit.current.state as BookingState,
         }),
       ),
@@ -429,10 +446,11 @@ const detailStatusOptions = computed<string[]>(() => {
   if (!open) return []
   const current = String(inlineValue(open, 'state'))
   const original = open.state
+  const options = bookingStatusOptions(open)
   const extra = [original, current].filter(
-    (st, i, arr) => !STATUS_OPTIONS.includes(st as BookingState) && arr.indexOf(st) === i,
+    (st, i, arr) => !options.includes(st as BookingState) && arr.indexOf(st) === i,
   )
-  return [...extra, ...STATUS_OPTIONS]
+  return [...extra, ...options]
 })
 
 const detailHasPendingEdit = computed(
@@ -810,7 +828,9 @@ onUnmounted(() => {
                               >
                                 {{ b.customerName }}
                               </span>
+                              <FsDopsyBadge v-if="b.isFsDopsy" class="mt-1" />
                               <span
+                                v-else
                                 class="hidden text-gray-500 text-theme-xs dark:text-gray-400 md:block"
                               >
                                 {{ b.customerPhone }}
@@ -832,8 +852,8 @@ onUnmounted(() => {
                           </span>
                         </td>
 
-                        <!-- Брони по договору: деньги ведутся на договоре, а не на брони. -->
-                        <template v-if="b.hasContract">
+                        <!-- По договору и FS Dopsy денег на самой брони нет. -->
+                        <template v-if="noMoney(b)">
                           <td
                             v-for="n in 6"
                             :key="n"
@@ -864,7 +884,7 @@ onUnmounted(() => {
                             <span
                               class="font-medium text-gray-700 text-theme-sm dark:text-gray-300"
                             >
-                              {{ formatPrice(b.paidBot) }}
+                              {{ pendingAvans(b) ? '—' : formatPrice(b.paidBot) }}
                             </span>
                           </td>
 
@@ -876,7 +896,8 @@ onUnmounted(() => {
                               step="1"
                               inputmode="numeric"
                               class="h-9 w-28 rounded-lg border border-gray-300 bg-transparent px-2.5 text-theme-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                              :value="inlineValue(b, 'paidCash')"
+                              :value="paymentValue(b, 'paidCash')"
+                              :placeholder="pendingAvans(b) ? '—' : undefined"
                               @input="
                                 setInlineValue(
                                   b,
@@ -895,7 +916,8 @@ onUnmounted(() => {
                               step="1"
                               inputmode="numeric"
                               class="h-9 w-28 rounded-lg border border-gray-300 bg-transparent px-2.5 text-theme-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                              :value="inlineValue(b, 'paidKaspiQr')"
+                              :value="paymentValue(b, 'paidKaspiQr')"
+                              :placeholder="pendingAvans(b) ? '—' : undefined"
                               @input="
                                 setInlineValue(
                                   b,
@@ -914,7 +936,9 @@ onUnmounted(() => {
                               step="1"
                               inputmode="numeric"
                               class="h-9 w-28 rounded-lg border border-gray-300 bg-transparent px-2.5 text-theme-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                              :value="inlineValue(b, 'paidAvans')"
+                              :value="paymentValue(b, 'paidAvans')"
+                              :placeholder="pendingAvans(b) ? '—' : undefined"
+                              :disabled="pendingAvans(b)"
                               @input="
                                 setInlineValue(
                                   b,
@@ -938,7 +962,7 @@ onUnmounted(() => {
                             <option
                               class="bg-white text-gray-800 dark:bg-gray-900 dark:text-white/90"
                               v-if="
-                                !STATUS_OPTIONS.includes(
+                                !bookingStatusOptions(b).includes(
                                   String(inlineValue(b, 'state')) as BookingState,
                                 )
                               "
@@ -947,7 +971,7 @@ onUnmounted(() => {
                               {{ bookingStateLabel(String(inlineValue(b, 'state'))) }}
                             </option>
                             <option
-                              v-for="status in STATUS_OPTIONS"
+                              v-for="status in bookingStatusOptions(b)"
                               :key="status"
                               :value="status"
                               class="bg-white text-gray-800 dark:bg-gray-900 dark:text-white/90"
@@ -1047,8 +1071,9 @@ onUnmounted(() => {
               <p class="truncate font-medium text-gray-800 text-theme-sm dark:text-white/90">
                 {{ detailBooking.customerName }}
               </p>
+              <FsDopsyBadge v-if="detailBooking.isFsDopsy" class="my-1" />
               <a
-                v-if="detailBooking.customerPhone"
+                v-else-if="detailBooking.customerPhone"
                 :href="`tel:${detailBooking.customerPhone}`"
                 class="text-theme-xs text-success-600 dark:text-success-500"
               >
@@ -1073,7 +1098,7 @@ onUnmounted(() => {
                   </span>
                 </dd>
               </div>
-              <template v-if="!detailBooking.hasContract">
+              <template v-if="!noMoney(detailBooking)">
                 <div class="flex items-center justify-between gap-4 py-2.5">
                   <dt class="text-gray-500 dark:text-gray-400">Сумма</dt>
                   <dd class="font-semibold text-gray-800 dark:text-white/90">
@@ -1099,7 +1124,7 @@ onUnmounted(() => {
                 <div class="flex items-center justify-between gap-4 py-2.5">
                   <dt class="text-gray-500 dark:text-gray-400">Удалённо</dt>
                   <dd class="text-gray-800 dark:text-white/90">
-                    {{ formatPrice(detailBooking.paidBot) }}
+                    {{ pendingAvans(detailBooking) ? '—' : formatPrice(detailBooking.paidBot) }}
                   </dd>
                 </div>
                 <div class="flex items-center justify-between gap-4 py-2.5">
@@ -1111,14 +1136,18 @@ onUnmounted(() => {
               </template>
             </dl>
             <p
-              v-if="detailBooking.hasContract"
+              v-if="noMoney(detailBooking)"
               class="mt-1 text-theme-xs text-gray-500 dark:text-gray-400"
             >
-              Оплата этой брони ведётся по договору.
+              {{
+                detailBooking.isFsDopsy
+                  ? 'Внутренняя бронь FS Dopsy — без оплаты'
+                  : 'Оплата этой брони ведётся по договору.'
+              }}
             </p>
 
             <div class="mt-4 grid grid-cols-2 gap-3">
-              <template v-if="!detailBooking.hasContract">
+              <template v-if="!noMoney(detailBooking)">
                 <label class="grid gap-1.5">
                   <span class="text-theme-xs font-medium text-gray-500 dark:text-gray-400"
                     >Наличные</span
@@ -1130,7 +1159,8 @@ onUnmounted(() => {
                     step="1"
                     inputmode="numeric"
                     class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                    :value="inlineValue(detailBooking, 'paidCash')"
+                    :value="paymentValue(detailBooking, 'paidCash')"
+                    :placeholder="pendingAvans(detailBooking) ? '—' : undefined"
                     @input="
                       setInlineValue(
                         detailBooking!,
@@ -1149,7 +1179,8 @@ onUnmounted(() => {
                     step="1"
                     inputmode="numeric"
                     class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                    :value="inlineValue(detailBooking, 'paidKaspiQr')"
+                    :value="paymentValue(detailBooking, 'paidKaspiQr')"
+                    :placeholder="pendingAvans(detailBooking) ? '—' : undefined"
                     @input="
                       setInlineValue(
                         detailBooking!,
@@ -1170,7 +1201,9 @@ onUnmounted(() => {
                     step="1"
                     inputmode="numeric"
                     class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                    :value="inlineValue(detailBooking, 'paidAvans')"
+                    :value="paymentValue(detailBooking, 'paidAvans')"
+                    :placeholder="pendingAvans(detailBooking) ? '—' : undefined"
+                    :disabled="pendingAvans(detailBooking)"
                     @input="
                       setInlineValue(
                         detailBooking!,
@@ -1181,7 +1214,7 @@ onUnmounted(() => {
                   />
                 </label>
               </template>
-              <label class="grid gap-1.5" :class="detailBooking.hasContract && 'col-span-2'">
+              <label class="grid gap-1.5" :class="noMoney(detailBooking) && 'col-span-2'">
                 <span class="text-theme-xs font-medium text-gray-500 dark:text-gray-400"
                   >Статус</span
                 >

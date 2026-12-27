@@ -126,6 +126,7 @@ export interface SlotBooking {
   total?: number
   state: string
   notes?: string
+  isFsDopsy?: boolean
 }
 
 export interface Slot {
@@ -193,7 +194,9 @@ export interface Booking {
   paidCash: number
   paidAvans: number
   paidTotal: number // сумма всех paid_* — вычисляется при маппинге
+  paidReceived: number // реально полученные деньги: ожидаемый аванс из paidAvans сюда не входит
   hasContract: boolean // бронь создана в рамках контракта
+  isFsDopsy: boolean // внутренняя бронь клуба: 0 ₸, без оплаты
   discountAmount?: number // скидка, применённая к брони (API пока может не отдавать)
   discountId?: string
   priceBeforeDiscount?: number
@@ -248,6 +251,8 @@ export interface BookingApi {
   created_at: string // ISO datetime
   updated_at: string // ISO datetime
   has_contract: boolean
+  is_fs_dopsy?: boolean
+  paid_received?: string | number | null // пусто — бэкенд ещё не отдаёт, см. mapBooking
   discount_id?: number | null
   discount_amount?: string | number | null
   price_before_discount?: string | number | null
@@ -323,6 +328,7 @@ export interface BookedSlotApi {
   reserved_until: string | null
   created_at: string | null
   updated_at: string | null
+  is_fs_dopsy?: boolean
 }
 
 // Полная карточка брони (GET /api/bookings/{id}) — данные бота, проброшенные

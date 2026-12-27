@@ -18,6 +18,7 @@ import {
   FileCheck2,
 } from 'lucide-vue-next'
 
+import FsDopsyBadge from '@/components/bookings/FsDopsyBadge.vue'
 import Modal from '@/components/ui/Modal.vue'
 import type { BookingDetailApi, ConsentChannel, SourceKind } from '@/types'
 import {
@@ -144,6 +145,9 @@ const src = computed(() => parseSource(detail.value?.source ?? ''))
 const payments = computed(() => {
   const b = detail.value
   if (!b) return []
+  // Ожидаемый аванс уже лежит в paid_avans, но деньги ещё не пришли.
+  if (b.state === 'awaiting_payment' && b.paid_received != null && num(b.paid_received) <= 0)
+    return []
   return [
     { label: 'Бот (удаленная оплата)', value: num(b.paid_api) },
     { label: 'Kaspi QR', value: num(b.paid_kaspi_qr) },
@@ -200,7 +204,9 @@ const remaining = computed(() => total.value - paidTotal.value)
         <div v-else-if="detail" class="space-y-5">
           <!-- Status + source -->
           <div class="flex flex-wrap items-center gap-2">
+            <FsDopsyBadge v-if="detail.is_fs_dopsy" />
             <span
+              v-if="!detail.is_fs_dopsy || detail.state !== 'confirmed'"
               class="inline-flex items-center rounded-full px-2.5 py-0.5 text-theme-xs font-medium"
               :class="stateClass"
             >
@@ -242,7 +248,7 @@ const remaining = computed(() => total.value - paidTotal.value)
                 {{ detail.customer_name || '—' }}
               </dd>
             </div>
-            <div class="flex items-center gap-2.5">
+            <div v-if="!detail.is_fs_dopsy" class="flex items-center gap-2.5">
               <Phone class="h-4 w-4 shrink-0 text-gray-400" />
               <dt class="sr-only">Телефон</dt>
               <dd>
@@ -261,8 +267,18 @@ const remaining = computed(() => total.value - paidTotal.value)
             </div>
           </dl>
 
+          <p
+            v-if="detail.is_fs_dopsy"
+            class="rounded-xl border border-gray-200 p-4 text-theme-sm text-gray-600 dark:border-gray-800 dark:text-gray-300"
+          >
+            Внутренняя бронь FS Dopsy — без оплаты
+          </p>
+
           <!-- Payments -->
-          <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+          <div
+            v-if="!detail.is_fs_dopsy"
+            class="rounded-xl border border-gray-200 p-4 dark:border-gray-800"
+          >
             <dl class="space-y-2.5 text-theme-sm">
               <div v-for="r in payments" :key="r.label" class="flex items-center justify-between">
                 <dt class="text-gray-600 dark:text-gray-400">{{ r.label }}</dt>
@@ -304,7 +320,10 @@ const remaining = computed(() => total.value - paidTotal.value)
           </div>
 
           <!-- Offer consent + payment channel -->
-          <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+          <div
+            v-if="!detail.is_fs_dopsy"
+            class="rounded-xl border border-gray-200 p-4 dark:border-gray-800"
+          >
             <h4
               class="mb-2.5 flex items-center gap-2 text-theme-sm font-semibold text-gray-700 dark:text-gray-300"
             >

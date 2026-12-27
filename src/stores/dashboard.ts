@@ -42,8 +42,8 @@ export const useDashboardStore = defineStore('dashboard', () => {
         const nextToday = bookings
           .filter((b) => isBookingInPeriod(b, 'today', now))
           .sort((a, b) => a.start.localeCompare(b.start))
-        // Последние платежи — самые свежие брони (listBookings отсортирован по createdAt).
-        const nextRecent = bookings.slice(0, 6)
+        // Последние платежи — самые свежие брони, по которым деньги действительно пришли.
+        const nextRecent = bookings.filter((b) => b.paidReceived > 0 && !b.isFsDopsy).slice(0, 6)
 
         if (changed(summary.value, nextSummary)) summary.value = nextSummary
         if (changed(todayBookings.value, nextToday)) todayBookings.value = nextToday

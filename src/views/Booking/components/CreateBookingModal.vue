@@ -33,6 +33,7 @@ import {
   type Customer,
 } from '@/services/customers'
 import { ApiError } from '@/services/api'
+import { hasPermission } from '@/services/rbac'
 import { useBookingStore } from '@/stores/booking'
 import { useAuthStore } from '@/stores/auth'
 
@@ -49,6 +50,8 @@ const dialog = ref<HTMLDialogElement | null>(null),
 const form = reactive({ phone: '', notes: '', prepayment: '', kaspiPhone: '' })
 const holdWithoutPayment = ref(false)
 const holdCreated = ref(false)
+// Внутренняя бронь клуба: клиента, оплаты и сообщений нет, всё проставляет бот.
+const fsDopsy = ref(false)
 // Бронь админа ждёт подтверждения клиента в WhatsApp (state awaiting_consent).
 const consentPending = ref(false)
 const customer = ref<Customer | null>(null),
@@ -70,6 +73,7 @@ const draft = reactive({
 })
 const isSuper = computed(() => auth.role === 'super_admin')
 const canHoldWithoutPayment = computed(() => ['admin', 'super_admin'].includes(auth.role))
+const canFsDopsy = computed(() => hasPermission(auth.role, 'arena'))
 const canCreateDiscount = computed(() => ['admin', 'super_admin'].includes(auth.role))
 const discountDraftValid = computed(
   () =>
@@ -164,6 +168,7 @@ function reset() {
   consentPending.value = false
   holdWithoutPayment.value = false
   holdCreated.value = false
+  fsDopsy.value = false
   customer.value = null
   checked.value = false
   discounts.value = []
@@ -219,6 +224,10 @@ async function createCustomer() {
   }
 }
 function goNext() {
+  if (fsDopsy.value) {
+    step.value = 2
+    return
+  }
   if (!customerReady.value) return
   step.value = 2
   form.prepayment = String(Math.min(PREPAYMENT_PER_SLOT, finalTotal.value))
@@ -271,6 +280,7 @@ function openDiscountModal() {
   discountModal.value = true
 }
 async function submit() {
+  if (fsDopsy.value) return submitFsDopsy()
   if (
     !customerReady.value ||
     !customer.value ||
@@ -336,6 +346,28 @@ async function submit() {
     busy.value = false
   }
 }
+async function submitFsDopsy() {
+  busy.value = true
+  error.value = ''
+  try {
+    await createBookingsBatch({
+      slots: rows.value,
+      notes: form.notes || undefined,
+      fs_dopsy: true,
+    })
+    step.value = 3
+    emit('created')
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Не удалось создать бронь'
+  } finally {
+    busy.value = false
+  }
+}
+// Сняли отметку на втором шаге — клиента ещё не выбирали, возвращаемся к нему.
+watch(fsDopsy, (on) => {
+  error.value = ''
+  if (!on && step.value === 2) step.value = 1
+})
 function finish() {
   store.clearSlots()
   emit('close')
@@ -377,7 +409,15 @@ watch(
       <header class="flex items-center justify-between gap-3 border-b px-4 py-3 sm:px-6 sm:py-4">
         <div>
           <h2 class="text-lg font-bold">
-            {{ step === 1 ? 'Клиент' : step === 2 ? 'Детали брони' : 'Готово' }}
+            {{
+              step === 1
+                ? fsDopsy
+                  ? 'Внутренняя бронь'
+                  : 'Клиент'
+                : step === 2
+                  ? 'Детали брони'
+                  : 'Готово'
+            }}
           </h2>
           <p class="text-sm text-gray-500">{{ store.field?.name }}</p>
         </div>
@@ -394,7 +434,22 @@ watch(
         ><i class="h-1 flex-1 rounded" :class="step === 2 ? 'bg-success-600' : 'bg-gray-200'"></i>
       </div>
       <main class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
-        <section v-if="step === 1" class="space-y-5">
+        <label
+          v-if="canFsDopsy && step < 3"
+          class="mb-5 flex cursor-pointer items-start gap-3 rounded-xl border border-brand-200 bg-brand-50 p-4"
+        >
+          <input
+            v-model="fsDopsy"
+            type="checkbox"
+            :disabled="busy"
+            class="mt-1 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+          />
+          <span>
+            <b class="block text-sm">FS Dopsy — внутренняя бронь (0 ₸)</b>
+            <small class="text-gray-600">Без клиента, аванса, счёта и сообщений в WhatsApp.</small>
+          </span>
+        </label>
+        <section v-if="step === 1 && !fsDopsy" class="space-y-5">
           <div>
             <label class="mb-1 block text-sm font-medium">Номер телефона</label>
             <div class="flex gap-2">
@@ -451,11 +506,11 @@ watch(
             >
               <div>
                 <b class="text-sm">{{ row.date }} · {{ row.time_start }}–{{ row.time_end }}</b>
-                <p class="text-xs text-gray-500">
+                <p v-if="!fsDopsy" class="text-xs text-gray-500">
                   {{ formatPrice(store.intervals[i]?.price ?? 0) }}
                 </p>
               </div>
-              <label class="text-xs text-gray-500"
+              <label v-if="!fsDopsy" class="text-xs text-gray-500"
                 >Скидка<select
                   v-model="selected[i]"
                   class="mt-1 h-10 w-full rounded-lg border bg-white px-3 text-sm"
@@ -475,7 +530,7 @@ watch(
               >
             </div>
           </div>
-          <div class="flex justify-between">
+          <div v-if="!fsDopsy" class="flex justify-between">
             <span></span
             ><button
               v-if="canCreateDiscount"
@@ -492,7 +547,7 @@ watch(
             <CheckCircle2 class="h-4 w-4" />Заявка создана
           </p>
           <label
-            v-if="canHoldWithoutPayment"
+            v-if="canHoldWithoutPayment && !fsDopsy"
             class="flex cursor-pointer items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4"
           >
             <input
@@ -508,7 +563,7 @@ watch(
               >
             </span>
           </label>
-          <label v-if="!holdWithoutPayment" class="block text-sm font-medium"
+          <label v-if="!holdWithoutPayment && !fsDopsy" class="block text-sm font-medium"
             >Предоплата<input
               v-model="form.prepayment"
               type="number"
@@ -519,7 +574,7 @@ watch(
               >По умолчанию: до {{ formatPrice(PREPAYMENT_PER_SLOT) }}</small
             ></label
           >
-          <div v-if="!holdWithoutPayment" class="text-sm font-medium">
+          <div v-if="!holdWithoutPayment && !fsDopsy" class="text-sm font-medium">
             <label for="kaspi-phone">Номер для оплаты (Kaspi)</label>
             <div class="mt-1 flex gap-2">
               <input
@@ -565,17 +620,22 @@ watch(
             ></textarea>
           </label>
           <dl class="space-y-2 rounded-xl bg-gray-50 p-4 text-sm">
-            <div class="flex justify-between">
-              <dt>Стоимость</dt>
-              <dd>{{ formatPrice(store.projectedTotal) }}</dd>
-            </div>
-            <div class="flex justify-between text-success-700">
-              <dt>Скидка</dt>
-              <dd>− {{ formatPrice(discountTotal) }}</dd>
-            </div>
-            <div class="flex justify-between border-t pt-2 text-base font-bold">
+            <template v-if="!fsDopsy">
+              <div class="flex justify-between">
+                <dt>Стоимость</dt>
+                <dd>{{ formatPrice(store.projectedTotal) }}</dd>
+              </div>
+              <div class="flex justify-between text-success-700">
+                <dt>Скидка</dt>
+                <dd>− {{ formatPrice(discountTotal) }}</dd>
+              </div>
+            </template>
+            <div
+              class="flex justify-between text-base font-bold"
+              :class="!fsDopsy && 'border-t pt-2'"
+            >
               <dt>Итого</dt>
-              <dd>{{ formatPrice(finalTotal) }}</dd>
+              <dd>{{ formatPrice(fsDopsy ? 0 : finalTotal) }}</dd>
             </div>
           </dl>
           <p v-if="error" class="text-sm text-error-600">{{ error }}</p>
@@ -583,7 +643,10 @@ watch(
         <section v-else class="py-10 text-center">
           <CheckCircle2 class="mx-auto h-14 w-14 text-success-600" />
           <h3 class="mt-3 text-xl font-bold">Бронь создана</h3>
-          <p v-if="holdCreated" class="text-sm text-gray-500">
+          <p v-if="fsDopsy" class="text-sm text-gray-500">
+            Бронь FS Dopsy создана: 0 ₸, без аванса и сообщений клиенту.
+          </p>
+          <p v-else-if="holdCreated" class="text-sm text-gray-500">
             Слот удерживается 24 часа без оплаты и без счёта
           </p>
           <p v-else class="text-sm text-gray-500">Предоплата {{ formatPrice(prepayment) }}</p>
@@ -606,14 +669,14 @@ watch(
         ><span v-else></span
         ><button
           v-if="step === 1"
-          :disabled="!customerReady"
+          :disabled="!customerReady && !fsDopsy"
           class="inline-flex items-center gap-2 rounded-full bg-success-600 px-6 py-3 font-semibold text-white disabled:bg-gray-200"
           @click="goNext"
         >
           Далее<ArrowRight class="h-4 w-4" /></button
         ><button
           v-else-if="step === 2"
-          :disabled="busy || (!holdWithoutPayment && !kaspiVerified)"
+          :disabled="busy || (!fsDopsy && !holdWithoutPayment && !kaspiVerified)"
           class="inline-flex items-center gap-2 rounded-full bg-success-600 px-6 py-3 font-semibold text-white disabled:opacity-50"
           @click="submit"
         >

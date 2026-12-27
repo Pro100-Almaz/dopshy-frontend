@@ -22,9 +22,17 @@ function isActive(b: Booking): boolean {
   return b.state !== 'cancelled' && b.state !== 'rejected'
 }
 
-/** Предоплата не внесена — сумма всех оплат 0. */
+/**
+ * Денег по брони нет. Ожидающие аванса или согласия видны только в списке броней,
+ * внутренние брони FS Dopsy не оплачиваются.
+ */
 function isUnpaid(b: Booking): boolean {
-  return b.paidTotal <= 0
+  return (
+    b.paidReceived <= 0 &&
+    !b.isFsDopsy &&
+    b.state !== 'awaiting_payment' &&
+    b.state !== 'awaiting_consent'
+  )
 }
 
 export const dashboardService = {

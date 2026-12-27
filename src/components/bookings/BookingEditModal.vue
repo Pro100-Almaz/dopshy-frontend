@@ -13,6 +13,7 @@ import {
   roundTimeUpToHalfHour,
   formatPrice,
   BOOKING_STATE_LABEL,
+  bookingStatusOptions,
 } from '@/services/booking'
 import { formatPhone } from '@/services/academy'
 import { ApiError } from '@/services/api'
@@ -32,10 +33,7 @@ const saving = ref(false)
 const error = ref('')
 const discounts = ref<Discount[]>([])
 
-// «Черновик» — служебный статус, вручную не выставляется.
-const STATUS_OPTIONS: BookingState[] = (Object.keys(BOOKING_STATE_LABEL) as BookingState[]).filter(
-  (s) => s !== 'draft',
-)
+const statusOptions = computed(() => bookingStatusOptions(props.booking))
 
 // Верхний предел для любой суммы оплаты — защита от опечаток/переполнения.
 const MAX_PAYMENT = 10_000_000
@@ -109,18 +107,18 @@ const couponAmountOutdated = computed(
     selectedDiscount.value.discount_amount !== appliedDiscountAmount.value,
 )
 
-// Бронь по договору: деньги ведутся на договоре, поэтому сумму, скидку и
-// оплаты здесь не показываем и не отправляем.
-const isContract = computed(() => props.booking.hasContract)
+// Бронь по договору (деньги ведутся на договоре) и внутренняя бронь FS Dopsy (0 ₸):
+// сумму, скидку и оплаты здесь не показываем и не отправляем.
+const noMoney = computed(() => props.booking.hasContract || props.booking.isFsDopsy)
 
 // Переключатель «Редактирование / Возврат». Возврат — для admin, super_admin и
-// arena_manager; у брони по договору деньги ведутся на договоре, там его нет.
+// arena_manager; у брони по договору и FS Dopsy возвращать нечего.
 type ModalMode = 'edit' | 'refund'
 const MODES: { value: ModalMode; label: string }[] = [
   { value: 'edit', label: 'Редактирование' },
   { value: 'refund', label: 'Возврат' },
 ]
-const canRefund = computed(() => !isContract.value && hasPermission(auth.role, 'bookingRefund'))
+const canRefund = computed(() => !noMoney.value && hasPermission(auth.role, 'bookingRefund'))
 const mode = ref<ModalMode>('edit')
 // Возврат уже записан на бэкенде — при закрытии окна список нужно перечитать.
 const refundedHere = ref(false)
@@ -171,14 +169,14 @@ onMounted(async () => {
   try {
     const [loadedFields, available] = await Promise.all([
       getManagerFields(),
-      isContract.value
+      noMoney.value
         ? Promise.resolve([])
         : listDiscounts({ phone: props.booking.customerPhone, available_only: true }),
     ])
     fields.value = loadedFields
     discounts.value = available
     if (
-      !isContract.value &&
+      !noMoney.value &&
       props.booking.discountId &&
       !discounts.value.some((discount) => String(discount.id) === props.booking.discountId)
     ) {
@@ -201,7 +199,7 @@ async function save() {
     error.value = 'Время окончания должно быть позже начала'
     return
   }
-  const payments = isContract.value
+  const payments = noMoney.value
     ? []
     : [
         { value: Number(form.paidKaspiQr), label: 'Kaspi QR' },
@@ -217,14 +215,14 @@ async function save() {
   try {
     await updateBooking(props.booking.id, {
       field_id: Number(form.fieldId),
-      customer_name: form.customerName.trim(),
       time_start: form.start,
       time_end: form.end,
       date: form.date,
       end_date: form.date,
+      ...(props.booking.isFsDopsy ? {} : { customer_name: form.customerName.trim() }),
       status: form.status as BookingState,
       notes: form.notes.trim(),
-      ...(isContract.value
+      ...(noMoney.value
         ? {}
         : {
             ...(recalculatedTotal.value != null ? { price_total: recalculatedTotal.value } : {}),
@@ -273,7 +271,9 @@ const inputClass =
             </h3>
           </div>
           <p class="mb-5 text-sm text-gray-500 dark:text-gray-400">
-            {{ booking.ref }}<template v-if="isContract"> · бронь по договору</template>
+            {{ booking.ref
+            }}<template v-if="booking.isFsDopsy"> · внутренняя бронь FS Dopsy — без оплаты</template
+            ><template v-else-if="booking.hasContract"> · бронь по договору</template>
           </p>
 
           <div
@@ -306,7 +306,7 @@ const inputClass =
 
           <form v-else class="space-y-4" @submit.prevent="save">
             <!-- Customer name -->
-            <div>
+            <div v-if="!booking.isFsDopsy">
               <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                 Клиент
               </label>
@@ -366,7 +366,7 @@ const inputClass =
 
             <!-- Recalculated total: shown only while date/time/field actually differ from the original booking -->
             <p
-              v-if="!isContract && recalculatedTotal != null"
+              v-if="!noMoney && recalculatedTotal != null"
               class="rounded-lg bg-brand-50 px-4 py-2.5 text-sm text-brand-700 dark:bg-brand-500/10 dark:text-brand-300"
             >
               Новая сумма: <span class="font-semibold">{{ formatPrice(recalculatedTotal) }}</span>
@@ -382,19 +382,19 @@ const inputClass =
               </label>
               <select v-model="form.status" :class="inputClass" class="appearance-none pr-11">
                 <option
-                  v-if="!STATUS_OPTIONS.includes(form.status as BookingState)"
+                  v-if="!statusOptions.includes(form.status as BookingState)"
                   :value="form.status"
                 >
                   {{ stateLabel(form.status) }}
                 </option>
-                <option v-for="s in STATUS_OPTIONS" :key="s" :value="s">
+                <option v-for="s in statusOptions" :key="s" :value="s">
                   {{ BOOKING_STATE_LABEL[s] }}
                 </option>
               </select>
             </div>
 
             <!-- Discount: applied amount on the booking vs. the coupon (coupon amount can change later) -->
-            <div v-if="!isContract">
+            <div v-if="!noMoney">
               <p class="mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-400">Скидка</p>
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
@@ -471,7 +471,7 @@ const inputClass =
               ></textarea>
             </div>
 
-            <dl v-if="!isContract" class="flex items-center justify-between gap-3 text-sm">
+            <dl v-if="!noMoney" class="flex items-center justify-between gap-3 text-sm">
               <dt class="text-gray-600 dark:text-gray-400">Счёт Kaspi выставлен на</dt>
               <dd class="font-medium tabular-nums text-gray-800 dark:text-white/90">
                 {{ formatPhone(booking.kaspiPhone ?? '') }}
@@ -479,7 +479,7 @@ const inputClass =
             </dl>
 
             <!-- Payments -->
-            <div v-if="!isContract" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div v-if="!noMoney" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                   Kaspi QR

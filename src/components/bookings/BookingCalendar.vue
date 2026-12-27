@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { Loader2, CalendarX, ChevronLeft, ChevronRight } from 'lucide-vue-next'
 
+import FsDopsyBadge from '@/components/bookings/FsDopsyBadge.vue'
 import type { Booking, Field } from '@/types'
 import {
   toISO,
@@ -349,6 +350,8 @@ function cellInfo(dayIso: string, rowIndex: number): CellInfo {
   )
 }
 
+const cellLabel = (b: Booking) => (b.isFsDopsy ? 'FS Dopsy' : b.customerName || b.customerPhone)
+
 function stateClass(state: string): string {
   if (state === 'confirmed' || state === 'paid') {
     return 'bg-success-100 text-success-800 dark:bg-success-500/15 dark:text-success-300'
@@ -665,7 +668,7 @@ onUnmounted(() => {
       </span>
       <span class="flex items-center gap-1.5">
         <span class="h-3 w-3 rounded-sm bg-warning-400" aria-hidden="true" />
-        Ожидает оплаты
+        Ожидает аванс
       </span>
       <span class="flex items-center gap-1.5">
         <span class="h-3 w-3 rounded-sm bg-blue-light-400" aria-hidden="true" />
@@ -739,7 +742,7 @@ onUnmounted(() => {
             @mouseleave="hideTip"
           >
             <span v-if="cellInfo(d.iso, ri).isMiddle" class="truncate text-sm font-semibold">
-              {{ cellInfo(d.iso, ri).p!.booking.customerName || cellInfo(d.iso, ri).p!.booking.customerPhone }}
+              {{ cellLabel(cellInfo(d.iso, ri).p!.booking) }}
             </span>
           </div>
         </template>
@@ -791,7 +794,7 @@ onUnmounted(() => {
               @mousemove="moveTip($event)"
               @mouseleave="hideTip"
             >
-              {{ b.customerName || b.customerPhone }}
+              {{ cellLabel(b) }}
             </div>
             <div
               v-if="c.bookings.length > 4"
@@ -860,7 +863,7 @@ onUnmounted(() => {
       <p class="text-sm font-semibold text-gray-900 dark:text-white/90">
         {{ hover.customerName }}
       </p>
-      <p class="text-xs text-gray-500">{{ hover.customerPhone }}</p>
+      <p v-if="!hover.isFsDopsy" class="text-xs text-gray-500">{{ hover.customerPhone }}</p>
 
       <dl class="mt-2 space-y-1 text-xs">
         <div class="flex justify-between gap-4">
@@ -881,8 +884,10 @@ onUnmounted(() => {
         </div>
         <div class="flex items-center justify-between gap-4">
           <dt class="text-gray-500">Статус</dt>
-          <dd>
+          <dd class="flex items-center gap-1">
+            <FsDopsyBadge v-if="hover.isFsDopsy" />
             <span
+              v-if="!hover.isFsDopsy || hover.state !== 'confirmed'"
               class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold"
               :class="stateClass(hover.state)"
             >

@@ -5,6 +5,7 @@ import type { Slot, SlotBooking, SlotInterval } from '@/types'
 import { formatPrice, type WeekSlots } from '@/services/booking'
 import { useBookingStore } from '@/stores/booking'
 import { useAuthStore } from '@/stores/auth'
+import FsDopsyBadge from '@/components/bookings/FsDopsyBadge.vue'
 import RepeatModal from './RepeatModal.vue'
 
 const props = defineProps<{
@@ -28,6 +29,7 @@ const auth = useAuthStore()
 // Клиенту на публичной странице занятый слот виден обезличенно: «ЗАНЯТО».
 const canSeeBookingDetails = computed(() => auth.isStaff && !props.hideBookingDetails)
 const BOOKED_LABEL = 'ЗАНЯТО'
+const isFsDopsy = (booking?: SlotBooking) => canSeeBookingDetails.value && !!booking?.isFsDopsy
 
 function toMin(time: string): number {
   const [h, m] = time.split(':').map(Number)
@@ -155,7 +157,7 @@ const gridStyle = computed(() => ({
 
 const BOOKING_STATE_LABEL: Record<string, string> = {
   awaiting_consent: 'Ожидает согласия',
-  awaiting_payment: 'Ожидает оплаты',
+  awaiting_payment: 'Ожидает аванс',
   pending: 'Ожидает',
   confirmed: 'Подтверждено',
   paid: 'Оплачено',
@@ -259,7 +261,11 @@ function hideBooking() {
           :aria-label="`${week.days[ci].label.weekday} ${week.days[ci].label.day}, ${row.label} — ${
             cell.status === 'booked'
               ? `занято${
-                  canSeeBookingDetails && cell.booking?.phone ? `: ${cell.booking.phone}` : ''
+                  isFsDopsy(cell.booking)
+                    ? ': FS Dopsy'
+                    : canSeeBookingDetails && cell.booking?.phone
+                      ? `: ${cell.booking.phone}`
+                      : ''
                 }`
               : repeatStates[cell.id] === 'occurrence'
                 ? 'повтор'
@@ -323,8 +329,7 @@ function hideBooking() {
             v-else-if="cell.status === 'booked'"
             class="block truncate px-1 font-medium"
             :class="large ? 'text-[11px] sm:text-base' : 'text-[7px] sm:text-[10px]'"
-            >{{ BOOKED_LABEL
-            }}</span
+            >{{ isFsDopsy(cell.booking) ? 'FS Dopsy' : BOOKED_LABEL }}</span
           >
         </button>
       </template>
@@ -339,9 +344,9 @@ function hideBooking() {
       :style="{ left: `${tipPos.x + 14}px`, top: `${tipPos.y + 14}px` }"
     >
       <p class="text-sm font-semibold text-gray-900 dark:text-white/90">
-        {{ hoverBooking.phone || 'Занято' }}
+        {{ hoverBooking.isFsDopsy ? 'Внутренняя бронь' : hoverBooking.phone || 'Занято' }}
       </p>
-      <p class="text-xs text-gray-500">{{ hoverBooking.phone }}</p>
+      <p v-if="!hoverBooking.isFsDopsy" class="text-xs text-gray-500">{{ hoverBooking.phone }}</p>
 
       <dl class="mt-2 space-y-1 text-xs">
         <div class="flex justify-between gap-4">
@@ -357,7 +362,10 @@ function hideBooking() {
         <div class="flex justify-between gap-4">
           <dt class="text-gray-500">Статус</dt>
           <dd class="text-gray-700 dark:text-gray-300">
-            {{ BOOKING_STATE_LABEL[hoverBooking.state] ?? hoverBooking.state }}
+            <FsDopsyBadge v-if="hoverBooking.isFsDopsy" />
+            <template v-else>{{
+              BOOKING_STATE_LABEL[hoverBooking.state] ?? hoverBooking.state
+            }}</template>
           </dd>
         </div>
       </dl>

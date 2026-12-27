@@ -47,7 +47,7 @@
       </div>
       <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">Платежей пока нет</p>
       <p class="mt-1 max-w-xs text-xs text-gray-500 dark:text-gray-400">
-        Как только появятся брони, платежи по ним отобразятся здесь.
+        Здесь появятся брони, по которым пришли деньги.
       </p>
     </div>
   </div>
@@ -62,7 +62,7 @@ defineProps<{ bookings: Booking[] }>()
 type PayStatus = 'paid' | 'partial' | 'unpaid'
 
 function paid(b: Booking): number {
-  return b.paidTotal
+  return b.paidReceived
 }
 
 function payStatus(b: Booking): PayStatus {

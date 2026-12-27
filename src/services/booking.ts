@@ -391,6 +391,7 @@ function toSlotBooking(api: BookedSlotApi): SlotBooking {
     end: toDisplayEnd(trimSeconds(api.time_end ?? '')),
     state: api.state,
     notes: api.notes ?? undefined,
+    isFsDopsy: api.is_fs_dopsy ?? false,
   }
 }
 
@@ -548,6 +549,8 @@ export interface BookingBatchPayload {
   reserved_until?: number
   /** Admin/super-admin only: reserve for 24h without consent, ApiPay or avans. */
   hold_without_payment?: boolean
+  /** Только сотрудники: внутренняя бронь клуба. Отправляется лишь со slots и notes. */
+  fs_dopsy?: boolean
   updated_by?: string
   discount_id?: number | null
   /** Токен предзаполнения из ссылки бота: бэкенд атрибутирует бронь боту и, если `phone` не задан, берёт номер из него. */
@@ -965,6 +968,7 @@ function mapBooking(api: BookingApi): Booking {
   const paidKaspiQr = toMoney(api.paid_kaspi_qr)
   const paidCash = toMoney(api.paid_cash)
   const paidAvans = toMoney(api.paid_avans)
+  const paidTotal = paidBot + paidKaspiQr + paidCash + paidAvans
   return {
     id: String(api.id),
     ref: `BK-${api.id}`,
@@ -985,8 +989,10 @@ function mapBooking(api: BookingApi): Booking {
     paidKaspiQr,
     paidCash,
     paidAvans,
-    paidTotal: paidBot + paidKaspiQr + paidCash + paidAvans,
+    paidTotal,
+    paidReceived: api.paid_received == null ? paidTotal : toMoney(api.paid_received),
     hasContract: api.has_contract,
+    isFsDopsy: api.is_fs_dopsy ?? false,
     discountId: api.discount_id == null ? undefined : String(api.discount_id),
     discountAmount: toMoney(api.discount_amount),
     priceBeforeDiscount:
@@ -1204,10 +1210,21 @@ export const BOOKING_STATE_ENUMS = {
 export const BOOKING_STATE_LABEL: Record<BookingState, string> = {
   [BOOKING_STATE_ENUMS.DRAFT]: 'Черновик',
   [BOOKING_STATE_ENUMS.AWAITING_CONSENT]: 'Ожидает согласия',
-  [BOOKING_STATE_ENUMS.AWAITING_PAYMENT]: 'Ожидает оплаты',
+  [BOOKING_STATE_ENUMS.AWAITING_PAYMENT]: 'Ожидает аванс',
   [BOOKING_STATE_ENUMS.CONFIRMED]: 'Подтверждено',
   [BOOKING_STATE_ENUMS.CANCELLED]: 'Отменено',
   [BOOKING_STATE_ENUMS.UNPAID]: 'Не оплачено',
+}
+
+/** Ручной выбор статуса: «Черновик» служебный, а внутреннюю бронь можно только отменить. */
+export function bookingStatusOptions(booking: Pick<Booking, 'isFsDopsy'>): BookingState[] {
+  if (booking.isFsDopsy) return [BOOKING_STATE_ENUMS.CONFIRMED, BOOKING_STATE_ENUMS.CANCELLED]
+  return (Object.keys(BOOKING_STATE_LABEL) as BookingState[]).filter((s) => s !== 'draft')
+}
+
+/** Аванс ещё не пришёл: paid_avans хранит ожидаемую сумму, а не деньги. */
+export function awaitsAvans(booking: Pick<Booking, 'state' | 'paidReceived'>): boolean {
+  return booking.state === BOOKING_STATE_ENUMS.AWAITING_PAYMENT && booking.paidReceived <= 0
 }
 
 // Человекочитаемая подпись статуса брони по сырому state с бэкенда.
@@ -1216,7 +1233,7 @@ export function bookingStateLabel(state: string): string {
   return BOOKING_STATE_LABEL[state as BookingState] ?? state
 }
 
-// Цвет бейджа статуса брони по сырому state с бэкенда. «Ожидает оплаты»
+// Цвет бейджа статуса брони по сырому state с бэкенда. «Ожидает аванс»
 // (awaiting_payment) — предупреждающий цвет; «Ожидает согласия» (awaiting_consent) —
 // информационный голубой: тоже держит слот, но ждёт ответа клиента, а не денег.
 const BOOKING_STATE_CLASS: Record<string, string> = {
