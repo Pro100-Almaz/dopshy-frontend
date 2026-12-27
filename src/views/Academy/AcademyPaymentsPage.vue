@@ -229,7 +229,7 @@ async function confirm(payment: AcademyPayment, confirmed: boolean) {
     <AcademyHeader
       :sport="sport"
       title="Платежи и чеки"
-      subtitle="Бот распознаёт чек автоматически, но подтверждает платёж менеджер — как и требует ТЗ."
+      subtitle="Платёж подтверждает менеджер: бот чеки не проверяет."
     >
       <template #actions>
         <button
@@ -317,7 +317,7 @@ async function confirm(payment: AcademyPayment, confirmed: boolean) {
           :error="loadError"
           :rows="6"
           empty-title="Платежей нет"
-          empty-hint="Чеки появляются здесь после того, как родитель отправил их боту в WhatsApp."
+          empty-hint="Здесь появятся платежи родителей."
           @retry="load"
         >
           <template #icon><Receipt class="h-5 w-5" aria-hidden="true" /></template>

@@ -33,6 +33,7 @@ import {
   type BotType,
 } from '@/services/customer'
 import { ApiError } from '@/services/api'
+import { formatPhone } from '@/services/academy'
 import { canSwitchBot } from '@/services/rbac'
 import { useAuthStore } from '@/stores/auth'
 import {
@@ -112,6 +113,27 @@ watch(isMobile, (mobile) => {
 function managedContact(): Contact | null {
   return actionContact.value ?? detailContact.value
 }
+
+// Номер для счетов Kaspi хранится у клиента отдельно от WhatsApp, в списке контактов его нет.
+// Только просмотр: бэкенд обновляет его сам при выставлении счёта.
+const kaspiText = ref('')
+watch(
+  () => (props.botType === 'arena' ? managedContact()?.phone : undefined),
+  async (phone, _old, onCleanup) => {
+    if (!phone) return
+    let stale = false
+    onCleanup(() => (stale = true))
+    kaspiText.value = 'Загрузка…'
+    let text: string
+    try {
+      text = formatPhone((await findCustomerByPhone(phone))?.kaspi_phone ?? '')
+    } catch {
+      text = 'Не удалось загрузить'
+    }
+    if (!stale) kaspiText.value = text
+  },
+)
+
 // После действия: меню «⋯» закрываем, детали на телефоне оставляем — они уже обновлены.
 function finishAction() {
   actionContact.value = null
@@ -846,6 +868,13 @@ onUnmounted(() => {
           </div>
           <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4">
             <dl class="mt-4 divide-y divide-gray-100 text-theme-sm dark:divide-gray-800">
+              <div
+                v-if="botType === 'arena'"
+                class="flex items-center justify-between gap-4 py-2.5"
+              >
+                <dt class="text-gray-500 dark:text-gray-400">Kaspi номер (для счетов)</dt>
+                <dd class="text-right text-gray-800 dark:text-white/90">{{ kaspiText }}</dd>
+              </div>
               <div class="flex items-center justify-between gap-4 py-2.5">
                 <dt class="text-gray-500 dark:text-gray-400">Регистрация</dt>
                 <dd>
@@ -1053,6 +1082,18 @@ onUnmounted(() => {
                 {{ displayName(actionContact) }}
               </h3>
               <p class="text-xs text-gray-500">Управление данными клиента</p>
+              <dl v-if="botType === 'arena'" class="mt-3 space-y-1.5 text-sm">
+                <div class="flex items-center justify-between gap-4">
+                  <dt class="text-gray-500 dark:text-gray-400">WhatsApp</dt>
+                  <dd class="text-gray-800 dark:text-white/90">
+                    {{ formatPhone(actionContact.phone) }}
+                  </dd>
+                </div>
+                <div class="flex items-center justify-between gap-4">
+                  <dt class="text-gray-500 dark:text-gray-400">Kaspi номер (для счетов)</dt>
+                  <dd class="text-right text-gray-800 dark:text-white/90">{{ kaspiText }}</dd>
+                </div>
+              </dl>
             </div>
             <form v-if="editingCustomer" class="space-y-3" @submit.prevent="saveCustomer">
               <label class="block text-sm"

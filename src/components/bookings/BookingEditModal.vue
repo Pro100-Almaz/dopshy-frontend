@@ -14,6 +14,7 @@ import {
   formatPrice,
   BOOKING_STATE_LABEL,
 } from '@/services/booking'
+import { formatPhone } from '@/services/academy'
 import { ApiError } from '@/services/api'
 import { discountUsageLeft, getDiscount, listDiscounts, type Discount } from '@/services/discounts'
 import { hasPermission } from '@/services/rbac'
@@ -469,6 +470,13 @@ const inputClass =
                 class="h-auto resize-y"
               ></textarea>
             </div>
+
+            <dl v-if="!isContract" class="flex items-center justify-between gap-3 text-sm">
+              <dt class="text-gray-600 dark:text-gray-400">Счёт Kaspi выставлен на</dt>
+              <dd class="font-medium tabular-nums text-gray-800 dark:text-white/90">
+                {{ formatPhone(booking.kaspiPhone ?? '') }}
+              </dd>
+            </dl>
 
             <!-- Payments -->
             <div v-if="!isContract" class="grid grid-cols-1 gap-4 sm:grid-cols-3">

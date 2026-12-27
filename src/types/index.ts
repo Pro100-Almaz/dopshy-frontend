@@ -197,7 +197,7 @@ export interface Booking {
   discountAmount?: number // скидка, применённая к брони (API пока может не отдавать)
   discountId?: string
   priceBeforeDiscount?: number
-  kaspiPhone?: string // номер для оплаты (счёт Kaspi); по умолчанию = customerPhone
+  kaspiPhone?: string // на какой номер выставлен счёт Kaspi; undefined — не выставлен
   consentAt?: string // ISO datetime принятия оферты; undefined — согласия нет
   consentChannel?: ConsentChannel
   paymentMethod?: BookingPaymentMethod
@@ -252,7 +252,7 @@ export interface BookingApi {
   discount_amount?: string | number | null
   price_before_discount?: string | number | null
   // Оферта и оплата. Бэкенд может не отдавать их у старых броней — все опциональны.
-  kaspi_phone?: string | null // номер для оплаты; пусто → phone
+  kaspi_phone?: string | null // на какой номер выставлен счёт Kaspi; пусто — не выставлен
   consent_at?: string | null // ISO datetime или ""
   consent_channel?: ConsentChannel | null
   consent_text_version?: string | null

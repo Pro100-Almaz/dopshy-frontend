@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 
 import type { Booking } from '@/types'
+import { formatPhone } from '@/services/academy'
 import { formatPrice } from '@/services/booking'
 
 // Разбивка оплат брони — общая для окна «Оплаты» и вкладки «Возврат».
@@ -54,6 +55,12 @@ const remaining = computed(() => props.booking.total - paid.value)
       <dt class="text-gray-600 dark:text-gray-400">Итого</dt>
       <dd class="font-medium tabular-nums text-gray-800 dark:text-white/90">
         {{ formatPrice(booking.total) }}
+      </dd>
+    </div>
+    <div class="flex items-center justify-between gap-3 text-sm">
+      <dt class="text-gray-600 dark:text-gray-400">Счёт Kaspi выставлен на</dt>
+      <dd class="font-medium tabular-nums text-gray-800 dark:text-white/90">
+        {{ formatPhone(booking.kaspiPhone ?? '') }}
       </dd>
     </div>
   </dl>
