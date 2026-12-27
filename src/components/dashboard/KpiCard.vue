@@ -2,7 +2,7 @@
   <div
     class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900"
   >
-    <div class="flex items-center justify-between">
+    <div class="flex items-center justify-between gap-2">
       <div
         class="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-500 dark:bg-white/[0.06] dark:text-gray-400"
       >
@@ -11,7 +11,7 @@
       <span
         v-if="trend"
         :class="[
-          'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums',
+          'inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums',
           trendClasses,
         ]"
       >
@@ -64,9 +64,9 @@ const trendClasses = computed(() => {
       return 'bg-success-50 text-success-700 dark:bg-success-500/[0.12] dark:text-success-400'
     case 'down':
     case 'alert':
-      return 'bg-error-50 text-error-600 dark:bg-error-500/[0.12] dark:text-error-400'
+      return 'bg-error-50 text-error-700 dark:bg-error-500/[0.12] dark:text-error-400'
     default:
-      return 'bg-gray-100 text-gray-500 dark:bg-white/[0.06] dark:text-gray-400'
+      return 'bg-gray-100 text-gray-600 dark:bg-white/[0.06] dark:text-gray-400'
   }
 })
 </script>

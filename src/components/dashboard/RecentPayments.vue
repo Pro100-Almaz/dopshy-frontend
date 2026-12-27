@@ -4,7 +4,7 @@
       <h3 class="text-lg font-bold text-gray-900 dark:text-white">Последние платежи</h3>
       <router-link
         to="/bookings"
-        class="rounded-md text-sm font-semibold text-success-600 transition-colors hover:text-success-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success-500 focus-visible:ring-offset-2 dark:text-success-400 dark:focus-visible:ring-offset-gray-900"
+        class="rounded-md text-sm font-semibold text-success-700 transition-colors hover:text-success-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success-500 focus-visible:ring-offset-2 dark:text-success-400 dark:focus-visible:ring-offset-gray-900"
       >
         Все брони
       </router-link>

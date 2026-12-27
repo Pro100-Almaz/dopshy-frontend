@@ -162,7 +162,7 @@ const TABS = computed(() => [
 
 const tabClass = (active: boolean) =>
   [
-    'focus-ring rounded-lg px-3 py-1.5 text-theme-xs font-semibold transition-colors duration-150',
+    'focus-ring inline-flex h-10 items-center rounded-lg px-3 text-theme-xs font-semibold sm:h-7.5 transition-colors duration-150',
     active
       ? 'bg-white text-gray-900 shadow-theme-xs dark:bg-gray-800 dark:text-white'
       : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200',
@@ -283,7 +283,7 @@ async function confirm(payment: AcademyPayment, confirmed: boolean) {
             <div class="relative sm:w-64">
               <label class="sr-only" for="payment-search">Поиск</label>
               <Search
-                class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
+                class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 dark:text-gray-400"
                 aria-hidden="true"
               />
               <input
@@ -415,7 +415,7 @@ async function confirm(payment: AcademyPayment, confirmed: boolean) {
                       @click="openDue(payment)"
                     >
                       {{ payment.due_date ? formatDate(payment.due_date) : 'Задать дату' }}
-                      <Pencil class="h-3 w-3 shrink-0 text-gray-500" aria-hidden="true" />
+                      <Pencil class="h-3 w-3 shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
                     </button>
                     <StatusPill
                       v-if="payment.is_active && overdueDays(payment.due_date) > 0"
@@ -514,7 +514,7 @@ async function confirm(payment: AcademyPayment, confirmed: boolean) {
                       @click="openDue(payment)"
                     >
                       {{ payment.due_date ? formatDate(payment.due_date) : 'Задать дату' }}
-                      <Pencil class="h-3 w-3 shrink-0 text-gray-500" aria-hidden="true" />
+                      <Pencil class="h-3 w-3 shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
                     </button>
                   </dd>
                 </div>
@@ -552,7 +552,7 @@ async function confirm(payment: AcademyPayment, confirmed: boolean) {
                 <button
                   v-if="payment.confirmed !== false"
                   type="button"
-                  :class="[buttonGhost, buttonSize.sm]"
+                  :class="[buttonDanger, buttonSize.sm]"
                   :disabled="savingIds[payment.payment_id]"
                   @click="confirm(payment, false)"
                 >

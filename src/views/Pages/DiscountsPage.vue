@@ -63,16 +63,25 @@ const filteredDiscounts = computed(() =>
 )
 const filterClass = (active: boolean) =>
   [
-    'focus-ring rounded-lg px-3 py-1.5 text-theme-xs font-semibold transition-colors duration-150',
+    'focus-ring inline-flex h-10 items-center rounded-lg px-3 text-theme-xs font-semibold sm:h-7.5 transition-colors duration-150',
     active
       ? 'bg-white text-gray-900 shadow-theme-xs dark:bg-gray-800 dark:text-white'
       : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200',
   ].join(' ')
 
 const statusMeta = {
-  pending: { label: 'Заявлена', class: 'bg-warning-50 text-warning-700' },
-  approved: { label: 'Подтверждена', class: 'bg-success-50 text-success-700' },
-  rejected: { label: 'Отклонена', class: 'bg-error-50 text-error-700' },
+  pending: {
+    label: 'Заявлена',
+    class: 'bg-warning-50 text-warning-700 dark:bg-warning-500/10 dark:text-warning-400',
+  },
+  approved: {
+    label: 'Подтверждена',
+    class: 'bg-success-50 text-success-700 dark:bg-success-500/10 dark:text-success-400',
+  },
+  rejected: {
+    label: 'Отклонена',
+    class: 'bg-error-50 text-error-700 dark:bg-error-500/10 dark:text-error-400',
+  },
 }
 
 async function load() {
@@ -189,11 +198,13 @@ onMounted(load)
               Скидки постоянных клиентов
             </h2>
           </div>
-          <p class="mt-1 text-sm text-gray-500">Заявки, подтверждение и счётчик использований.</p>
+          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            Заявки, подтверждение и счётчик использований.
+          </p>
         </div>
         <button
           v-if="canCreate"
-          class="inline-flex items-center gap-2 rounded-lg bg-success-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-success-700"
+          class="inline-flex items-center gap-2 rounded-lg bg-success-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-success-800"
           @click="openCreate"
         >
           <Plus class="h-4 w-4" />Создать заявку
@@ -220,9 +231,16 @@ onMounted(load)
         </div>
       </div>
       <div class="overflow-x-auto">
-        <p v-if="loading" class="p-8 text-center text-sm text-gray-500">Загрузка…</p>
-        <p v-else-if="error" class="p-8 text-center text-sm text-error-600">{{ error }}</p>
-        <p v-else-if="!filteredDiscounts.length" class="p-8 text-center text-sm text-gray-500">
+        <p v-if="loading" class="p-8 text-center text-sm text-gray-500 dark:text-gray-400">
+          Загрузка…
+        </p>
+        <p v-else-if="error" class="p-8 text-center text-sm text-error-600 dark:text-error-400">
+          {{ error }}
+        </p>
+        <p
+          v-else-if="!filteredDiscounts.length"
+          class="p-8 text-center text-sm text-gray-500 dark:text-gray-400"
+        >
           {{
             activityFilter === 'inactive'
               ? 'Неактивных скидок нет'
@@ -233,7 +251,7 @@ onMounted(load)
         </p>
         <table v-else class="w-full max-md:block">
           <thead
-            class="border-b border-gray-200 bg-gray-50 text-left max-md:hidden text-xs text-gray-500 dark:border-gray-800 dark:bg-white/[0.02]"
+            class="border-b border-gray-200 bg-gray-50 text-left max-md:hidden text-xs text-gray-500 dark:text-gray-400 dark:border-gray-800 dark:bg-white/[0.02]"
           >
             <tr>
               <th class="px-3 py-3 first:pl-6 last:pr-6">Клиент</th>
@@ -254,7 +272,9 @@ onMounted(load)
                 <p class="font-medium break-words text-gray-800 dark:text-white">
                   {{ discount.customer_name || 'Без имени' }}
                 </p>
-                <p class="text-xs text-gray-500">+{{ discount.customer_phone }}</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">
+                  +{{ discount.customer_phone }}
+                </p>
               </td>
               <td
                 class="px-3 py-4 first:pl-6 last:pr-6 max-md:p-0! font-semibold text-gray-800 dark:text-white"
@@ -265,7 +285,9 @@ onMounted(load)
                 <p class="font-medium text-gray-700 dark:text-gray-300">
                   {{ discount.usages_count }} из {{ discount.usage_limit }}
                 </p>
-                <p class="text-xs text-gray-500">Осталось: {{ discountUsageLeft(discount) }}</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">
+                  Осталось: {{ discountUsageLeft(discount) }}
+                </p>
               </td>
               <td class="px-3 py-4 first:pl-6 last:pr-6 max-md:p-0!">
                 <span
@@ -275,7 +297,7 @@ onMounted(load)
                 >
               </td>
               <td
-                class="px-3 py-4 first:pl-6 last:pr-6 max-md:p-0! max-md:col-span-2 wrap-anywhere text-sm text-gray-600 dark:text-gray-300"
+                class="px-3 py-4 first:pl-6 last:pr-6 max-md:p-0! max-md:col-span-2 [overflow-wrap:anywhere] text-sm text-gray-600 dark:text-gray-300"
               >
                 <span class="md:hidden">Назначил: </span
                 >{{ discount.approved_by || discount.created_by || '—' }}
@@ -286,42 +308,42 @@ onMounted(load)
                 <div v-if="isSuperAdmin" class="flex gap-2">
                   <button
                     v-if="discount.status === 'pending'"
-                    class="grid h-9 w-9 place-items-center rounded-lg bg-success-50 text-success-700"
+                    class="grid h-9 w-9 place-items-center rounded-lg bg-success-50 text-success-700 dark:text-success-400 dark:bg-success-500/10"
                     title="Подтвердить"
                     @click="setStatus(discount.id, 'approved')"
                   >
                     <Check class="h-4 w-4" /></button
                   ><button
                     v-if="discount.status === 'pending'"
-                    class="grid h-9 w-9 place-items-center rounded-lg bg-error-50 text-error-700"
+                    class="grid h-9 w-9 place-items-center rounded-lg bg-error-50 text-error-700 dark:text-error-400 dark:bg-error-500/10"
                     title="Отклонить"
                     @click="setStatus(discount.id, 'rejected')"
                   >
                     <X class="h-4 w-4" />
                   </button>
                   <button
-                    class="grid h-9 w-9 place-items-center rounded-lg bg-gray-100 text-gray-700"
+                    class="grid h-9 w-9 place-items-center rounded-lg bg-gray-100 text-gray-700 dark:bg-white/[0.06] dark:text-gray-300"
                     title="Редактировать"
                     @click="openEdit(discount)"
                   >
                     <Pencil class="h-4 w-4" />
                   </button>
                   <button
-                    class="grid h-9 w-9 place-items-center rounded-lg bg-brand-50 text-brand-700"
+                    class="grid h-9 w-9 place-items-center rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400"
                     :title="discount.is_active ? 'Деактивировать' : 'Активировать'"
                     @click="toggleActive(discount)"
                   >
                     <Power class="h-4 w-4" />
                   </button>
                   <button
-                    class="grid h-9 w-9 place-items-center rounded-lg bg-error-50 text-error-700"
+                    class="grid h-9 w-9 place-items-center rounded-lg bg-error-50 text-error-700 dark:text-error-400 dark:bg-error-500/10"
                     title="Удалить"
                     @click="removeDiscount(discount)"
                   >
                     <Trash2 class="h-4 w-4" />
                   </button>
                 </div>
-                <span v-else class="text-xs text-gray-400">—</span>
+                <span v-else class="text-xs text-gray-500 dark:text-gray-400">—</span>
               </td>
             </tr>
           </tbody>
@@ -335,8 +357,10 @@ onMounted(load)
           @submit.prevent="createDiscount"
         >
           <div class="mb-5 flex items-center gap-3">
-            <div class="grid h-10 w-10 place-items-center rounded-full bg-success-50">
-              <BadgePercent class="h-5 w-5 text-success-700" />
+            <div
+              class="grid h-10 w-10 place-items-center rounded-full bg-success-50 dark:bg-success-500/10"
+            >
+              <BadgePercent class="h-5 w-5 text-success-700 dark:text-success-400" />
             </div>
             <div>
               <h3 class="font-semibold text-gray-900 dark:text-white">Новая скидка</h3>
@@ -346,7 +370,7 @@ onMounted(load)
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300"
               >Клиент<select
                 v-model="form.customerId"
-                class="mt-1.5 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3"
+                class="mt-1.5 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 dark:border-gray-700 text-gray-800 dark:text-white/90"
               >
                 <option v-for="customer in customers" :key="customer.id" :value="customer.id">
                   {{ customer.name }} · +{{ customer.phone }}
@@ -357,47 +381,47 @@ onMounted(load)
                 v-model.number="form.amount"
                 type="number"
                 min="1"
-                class="mt-1.5 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3" /></label
+                class="mt-1.5 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 dark:border-gray-700 text-gray-800 dark:text-white/90" /></label
             ><label class="block text-sm font-medium text-gray-700 dark:text-gray-300"
               >Условие<textarea
                 v-model="form.condition"
                 rows="2"
-                class="mt-1.5 w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2"
+                class="mt-1.5 w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 dark:border-gray-700 text-gray-800 dark:text-white/90"
               ></textarea></label
             ><label class="block text-sm font-medium text-gray-700 dark:text-gray-300"
               >Количество использований<input
                 v-model.number="form.usageLimit"
                 type="number"
                 min="1"
-                class="mt-1.5 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3" /></label
+                class="mt-1.5 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 dark:border-gray-700 text-gray-800 dark:text-white/90" /></label
             ><label class="block text-sm font-medium text-gray-700 dark:text-gray-300"
               >Статус<select
                 v-model="form.status"
                 :disabled="!isSuperAdmin"
-                class="mt-1.5 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 disabled:bg-gray-50"
+                class="mt-1.5 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 disabled:bg-gray-50 dark:border-gray-700 dark:disabled:bg-white/[0.04] text-gray-800 dark:text-white/90"
               >
                 <option value="pending">Заявлена</option>
                 <option value="approved">Подтверждена</option>
                 <option value="rejected">Отклонена</option>
               </select></label
             >
-            <p v-if="!isSuperAdmin" class="text-xs font-medium text-error-600">
+            <p v-if="!isSuperAdmin" class="text-xs font-medium text-error-600 dark:text-error-400">
               Только главный админ может менять статус
             </p>
-            <p v-if="createError" class="text-xs font-medium text-error-600">
+            <p v-if="createError" class="text-xs font-medium text-error-600 dark:text-error-400">
               {{ createError }}
             </p>
           </div>
           <div class="mt-6 flex justify-end gap-3">
             <button
               type="button"
-              class="rounded-lg border border-gray-300 px-4 py-2.5 text-sm"
+              class="rounded-lg border border-gray-300 px-4 py-2.5 text-sm dark:border-gray-700 text-gray-800 dark:text-white/90"
               @click="showCreate = false"
             >
               Отмена</button
             ><button
               :disabled="creating"
-              class="rounded-lg bg-success-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+              class="rounded-lg bg-success-700 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
             >
               {{ creating ? 'Создание…' : 'Создать' }}
             </button>
@@ -420,26 +444,26 @@ onMounted(load)
                 v-model.number="editForm.amount"
                 type="number"
                 min="1"
-                class="mt-1.5 h-11 w-full rounded-lg border border-gray-300 px-3" /></label
+                class="mt-1.5 h-11 w-full rounded-lg border border-gray-300 px-3 dark:border-gray-700" /></label
             ><label class="block text-sm font-medium"
               >Условие<textarea
                 v-model="editForm.condition"
                 rows="2"
-                class="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2"
+                class="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2 dark:border-gray-700"
               ></textarea></label
             ><label class="block text-sm font-medium"
               >Лимит использований<input
                 v-model.number="editForm.usageLimit"
                 type="number"
                 :min="editing.usages_count || 1"
-                class="mt-1.5 h-11 w-full rounded-lg border border-gray-300 px-3"
-              /><span class="mt-1 block text-xs text-gray-500"
+                class="mt-1.5 h-11 w-full rounded-lg border border-gray-300 px-3 dark:border-gray-700"
+              /><span class="mt-1 block text-xs text-gray-500 dark:text-gray-400"
                 >Уже использовано: {{ editing.usages_count }}</span
               ></label
             ><label class="block text-sm font-medium"
               >Статус<select
                 v-model="editForm.status"
-                class="mt-1.5 h-11 w-full rounded-lg border border-gray-300 px-3"
+                class="mt-1.5 h-11 w-full rounded-lg border border-gray-300 px-3 dark:border-gray-700"
               >
                 <option value="pending">Заявлена</option>
                 <option value="approved">Подтверждена</option>
@@ -449,20 +473,20 @@ onMounted(load)
               ><input
                 v-model="editForm.isActive"
                 type="checkbox"
-                class="rounded border-gray-300"
+                class="rounded border-gray-300 dark:border-gray-700"
               />Активна</label
             >
           </div>
           <div class="mt-6 flex justify-end gap-3">
             <button
               type="button"
-              class="rounded-lg border px-4 py-2.5 text-sm"
+              class="rounded-lg border px-4 py-2.5 text-sm text-gray-800 dark:text-white/90"
               @click="editing = null"
             >
               Отмена</button
             ><button
               :disabled="saving"
-              class="rounded-lg bg-success-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+              class="rounded-lg bg-success-700 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
             >
               Сохранить
             </button>

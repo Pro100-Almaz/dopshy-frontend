@@ -181,7 +181,10 @@ const remaining = computed(() => total.value - paidTotal.value)
 
         <!-- Loading -->
         <div v-if="loading" class="flex min-h-[180px] items-center justify-center">
-          <Loader2 class="h-7 w-7 animate-spin text-success-600" aria-hidden="true" />
+          <Loader2
+            class="h-7 w-7 animate-spin text-success-700 dark:text-success-400"
+            aria-hidden="true"
+          />
           <span class="sr-only">Загрузка…</span>
         </div>
 
@@ -290,13 +293,13 @@ const remaining = computed(() => total.value - paidTotal.value)
                 class="flex items-center justify-between border-t border-gray-200 pt-2.5 dark:border-gray-800"
               >
                 <dt class="font-semibold text-gray-700 dark:text-gray-300">Оплачено</dt>
-                <dd class="font-semibold text-success-600 dark:text-success-500">
+                <dd class="font-semibold text-success-700 dark:text-success-500">
                   {{ formatPrice(paidTotal) }}
                 </dd>
               </div>
               <div v-if="remaining > 0" class="flex items-center justify-between">
                 <dt class="text-gray-600 dark:text-gray-400">Остаток</dt>
-                <dd class="font-medium text-warning-600 dark:text-warning-400">
+                <dd class="font-medium text-warning-700 dark:text-warning-400">
                   {{ formatPrice(remaining) }}
                 </dd>
               </div>
@@ -311,7 +314,7 @@ const remaining = computed(() => total.value - paidTotal.value)
               v-if="canRequestHoldPayment"
               type="button"
               :disabled="requestingPayment"
-              class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-success-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+              class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-success-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
               @click="startPaymentFlow"
             >
               <Loader2 v-if="requestingPayment" class="h-4 w-4 animate-spin" />
@@ -332,7 +335,7 @@ const remaining = computed(() => total.value - paidTotal.value)
             </h4>
             <dl class="space-y-2 text-theme-sm">
               <div class="flex items-start justify-between gap-4">
-                <dt class="text-gray-600 dark:text-gray-400">Офертамен келісті</dt>
+                <dt class="text-gray-600 dark:text-gray-400">Оферта принята</dt>
                 <dd
                   v-if="detail.consent_at"
                   class="text-right font-medium text-gray-800 dark:text-white/90"
@@ -344,7 +347,7 @@ const remaining = computed(() => total.value - paidTotal.value)
                     >{{ consentChannelLabel }}</span
                   >
                 </dd>
-                <dd v-else class="font-medium text-warning-600 dark:text-warning-400">
+                <dd v-else class="font-medium text-warning-700 dark:text-warning-400">
                   Не дал согласия
                 </dd>
               </div>

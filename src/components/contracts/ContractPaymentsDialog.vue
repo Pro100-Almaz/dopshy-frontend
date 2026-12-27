@@ -346,14 +346,18 @@ onUnmounted(stopPolling)
 <template>
   <dialog
     ref="dialog"
-    class="contract-dialog m-auto w-[min(64rem,96vw)] max-h-[calc(100dvh-1.5rem)] rounded-2xl border border-gray-200 bg-white p-0 text-gray-800 shadow-xl"
+    class="contract-dialog m-auto w-[min(64rem,96vw)] max-h-[calc(100dvh-1.5rem)] rounded-2xl border border-gray-200 bg-white p-0 text-gray-800 shadow-xl dark:border-gray-800 dark:bg-gray-900 dark:text-white/90"
     @close="onClose"
   >
     <div class="flex max-h-[calc(100dvh-1.5rem)] flex-col">
-      <div class="flex items-center justify-between gap-4 border-b border-gray-200 px-5 py-4">
+      <div
+        class="flex items-center justify-between gap-4 border-b border-gray-200 px-5 py-4 dark:border-gray-800"
+      >
         <ModalBackButton v-if="stacked" class="-mr-2" @back="goBack" />
         <div class="min-w-0 flex-1">
-          <h2 class="flex flex-wrap items-center gap-2 text-lg font-bold text-gray-900">
+          <h2
+            class="flex flex-wrap items-center gap-2 text-lg font-bold text-gray-900 dark:text-white"
+          >
             Платежи по контракту #{{ contract?.id }}
             <span
               v-if="plan"
@@ -363,12 +367,14 @@ onUnmounted(stopPolling)
               {{ paymentStatusLabel(plan.payment_status) }}
             </span>
           </h2>
-          <p class="mt-0.5 truncate text-sm text-gray-500">{{ contract?.customer_name }}</p>
+          <p class="mt-0.5 truncate text-sm text-gray-500 dark:text-gray-400">
+            {{ contract?.customer_name }}
+          </p>
         </div>
         <div class="flex items-center gap-1">
           <button
             type="button"
-            class="grid h-9 w-9 place-items-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900 disabled:opacity-40"
+            class="grid h-11 w-11 place-items-center sm:h-9 sm:w-9 rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900 disabled:opacity-40 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
             aria-label="Обновить"
             :disabled="loading"
             @click="load()"
@@ -377,7 +383,7 @@ onUnmounted(stopPolling)
           </button>
           <button
             type="button"
-            class="grid h-9 w-9 place-items-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+            class="grid h-11 w-11 place-items-center sm:h-9 sm:w-9 rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
             aria-label="Закрыть"
             @click="open = false"
           >
@@ -389,30 +395,39 @@ onUnmounted(stopPolling)
       <div class="min-h-0 flex-1 overflow-auto px-5 py-4">
         <div
           v-if="error"
-          class="mb-4 flex items-start gap-2 rounded-lg border border-error-200 bg-error-50 px-4 py-3 text-sm text-gray-700"
+          class="mb-4 flex items-start gap-2 rounded-lg border border-error-200 bg-error-50 px-4 py-3 text-sm text-gray-700 dark:border-error-500/30 dark:bg-error-500/10 dark:text-gray-300"
         >
           <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0 text-error-500" aria-hidden="true" />
           <span>{{ error }}</span>
         </div>
         <div
           v-if="notice"
-          class="mb-4 flex items-start gap-2 rounded-lg border border-success-200 bg-success-50 px-4 py-3 text-sm text-gray-700"
+          class="mb-4 flex items-start gap-2 rounded-lg border border-success-200 bg-success-50 px-4 py-3 text-sm text-gray-700 dark:border-success-500/30 dark:bg-success-500/10 dark:text-gray-300"
         >
-          <CheckCircle2 class="mt-0.5 h-4 w-4 shrink-0 text-success-600" aria-hidden="true" />
+          <CheckCircle2
+            class="mt-0.5 h-4 w-4 shrink-0 text-success-700 dark:text-success-400"
+            aria-hidden="true"
+          />
           <span>{{ notice }}</span>
         </div>
 
         <div v-if="loading && !plan" class="flex min-h-[220px] items-center justify-center">
-          <Loader2 class="h-7 w-7 animate-spin text-success-600" aria-hidden="true" />
+          <Loader2
+            class="h-7 w-7 animate-spin text-success-700 dark:text-success-400"
+            aria-hidden="true"
+          />
         </div>
 
         <template v-else-if="plan">
           <!-- Замена / подключение плана -->
-          <section v-if="planEditing" class="mb-5 rounded-xl border border-gray-200 p-4">
-            <h3 class="mb-1 font-semibold text-gray-900">
+          <section
+            v-if="planEditing"
+            class="mb-5 rounded-xl border border-gray-200 p-4 dark:border-gray-800"
+          >
+            <h3 class="mb-1 font-semibold text-gray-900 dark:text-white">
               {{ hasPlan ? 'Новый план оплаты' : 'Подключить онлайн-оплату' }}
             </h3>
-            <p class="mb-4 text-sm text-gray-500">
+            <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">
               Оплаченные и уже выставленные платежи сохранятся. Новый план покроет остаток:
               {{
                 formatPrice(
@@ -438,14 +453,14 @@ onUnmounted(stopPolling)
             <div class="mt-4 flex justify-end gap-2">
               <button
                 type="button"
-                class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-white/[0.06]"
                 @click="planEditing = false"
               >
                 Отмена
               </button>
               <button
                 type="button"
-                class="inline-flex items-center gap-2 rounded-lg bg-success-600 px-4 py-2 text-sm font-semibold text-white hover:bg-success-700 disabled:opacity-50"
+                class="inline-flex items-center gap-2 rounded-lg bg-success-700 px-4 py-2 text-sm font-semibold text-white hover:bg-success-800 disabled:opacity-50"
                 :disabled="busy === 'plan'"
                 @click="savePlan"
               >
@@ -457,10 +472,10 @@ onUnmounted(stopPolling)
 
           <div
             v-if="!hasPlan && !planEditing"
-            class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-gray-300 px-6 py-10 text-center"
+            class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-gray-300 px-6 py-10 text-center dark:border-gray-700"
           >
             <Wallet class="h-7 w-7 text-gray-400" aria-hidden="true" />
-            <p class="text-gray-600">
+            <p class="text-gray-600 dark:text-gray-400">
               {{
                 plan.payment_status === 'none'
                   ? 'Онлайн-оплата для этого контракта не подключена.'
@@ -470,7 +485,7 @@ onUnmounted(stopPolling)
             <button
               v-if="plan.payment_status !== 'cancelled'"
               type="button"
-              class="rounded-lg bg-success-600 px-4 py-2 text-sm font-semibold text-white hover:bg-success-700"
+              class="rounded-lg bg-success-700 px-4 py-2 text-sm font-semibold text-white hover:bg-success-800"
               @click="startPlanEdit"
             >
               Подключить оплату
@@ -480,27 +495,27 @@ onUnmounted(stopPolling)
           <template v-if="hasPlan">
             <!-- Сводка -->
             <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <div class="rounded-xl border border-gray-200 p-3">
-                <p class="text-xs text-gray-500">Сумма договора</p>
-                <p class="mt-1 text-lg font-bold text-gray-900">
+              <div class="rounded-xl border border-gray-200 p-3 dark:border-gray-800">
+                <p class="text-xs text-gray-500 dark:text-gray-400">Сумма договора</p>
+                <p class="mt-1 text-lg font-bold text-gray-900 dark:text-white">
                   {{ formatPrice(plan.summary.price) }}
                 </p>
               </div>
-              <div class="rounded-xl border border-gray-200 p-3">
-                <p class="text-xs text-gray-500">Оплачено</p>
-                <p class="mt-1 text-lg font-bold text-success-700">
+              <div class="rounded-xl border border-gray-200 p-3 dark:border-gray-800">
+                <p class="text-xs text-gray-500 dark:text-gray-400">Оплачено</p>
+                <p class="mt-1 text-lg font-bold text-success-700 dark:text-success-400">
                   {{ formatPrice(plan.summary.paid) }}
                 </p>
               </div>
-              <div class="rounded-xl border border-gray-200 p-3">
-                <p class="text-xs text-gray-500">Выставлено, не оплачено</p>
-                <p class="mt-1 text-lg font-bold text-warning-600">
+              <div class="rounded-xl border border-gray-200 p-3 dark:border-gray-800">
+                <p class="text-xs text-gray-500 dark:text-gray-400">Выставлено, не оплачено</p>
+                <p class="mt-1 text-lg font-bold text-warning-700 dark:text-warning-400">
                   {{ formatPrice(plan.summary.invoiced_unpaid) }}
                 </p>
               </div>
-              <div class="rounded-xl border border-gray-200 p-3">
-                <p class="text-xs text-gray-500">Осталось оплатить</p>
-                <p class="mt-1 text-lg font-bold text-gray-900">
+              <div class="rounded-xl border border-gray-200 p-3 dark:border-gray-800">
+                <p class="text-xs text-gray-500 dark:text-gray-400">Осталось оплатить</p>
+                <p class="mt-1 text-lg font-bold text-gray-900 dark:text-white">
                   {{ formatPrice(plan.summary.left_to_pay) }}
                 </p>
               </div>
@@ -508,22 +523,22 @@ onUnmounted(stopPolling)
 
             <dl class="mt-4 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
               <div class="flex justify-between gap-4">
-                <dt class="text-gray-500">Схема</dt>
-                <dd class="text-gray-800">{{ modeText }}</dd>
+                <dt class="text-gray-500 dark:text-gray-400">Схема</dt>
+                <dd class="text-gray-800 dark:text-white/90">{{ modeText }}</dd>
               </div>
               <div class="flex justify-between gap-4">
-                <dt class="text-gray-500">Плательщик</dt>
-                <dd class="text-gray-800">{{ plan.billing_phone || '—' }}</dd>
+                <dt class="text-gray-500 dark:text-gray-400">Плательщик</dt>
+                <dd class="text-gray-800 dark:text-white/90">{{ plan.billing_phone || '—' }}</dd>
               </div>
               <div class="flex justify-between gap-4">
-                <dt class="text-gray-500">Способ оплаты</dt>
-                <dd class="text-gray-800">
+                <dt class="text-gray-500 dark:text-gray-400">Способ оплаты</dt>
+                <dd class="text-gray-800 dark:text-white/90">
                   {{ plan.payment_channel ? PAYMENT_CHANNEL_LABEL[plan.payment_channel] : '—' }}
                 </dd>
               </div>
               <div class="flex justify-between gap-4">
-                <dt class="text-gray-500">Следующий платёж</dt>
-                <dd class="text-gray-800">
+                <dt class="text-gray-500 dark:text-gray-400">Следующий платёж</dt>
+                <dd class="text-gray-800 dark:text-white/90">
                   {{ plan.summary.next_due_at ? formatDateTime(plan.summary.next_due_at) : '—' }}
                 </dd>
               </div>
@@ -531,7 +546,7 @@ onUnmounted(stopPolling)
 
             <p
               v-if="plan.payment_channel === 'whatsapp_link'"
-              class="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600"
+              class="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600 dark:bg-white/[0.04] dark:text-gray-400"
             >
               Оплата по ссылке не подтверждается автоматически: проверьте чек клиента и отметьте
               платёж оплаченным.
@@ -541,7 +556,7 @@ onUnmounted(stopPolling)
               <button
                 v-if="plan.payment_status !== 'cancelled'"
                 type="button"
-                class="rounded-lg border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                class="rounded-lg border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-white/[0.06]"
                 @click="startPlanEdit"
               >
                 Изменить план
@@ -549,7 +564,7 @@ onUnmounted(stopPolling)
               <button
                 v-if="planActive"
                 type="button"
-                class="inline-flex items-center gap-2 rounded-lg border border-error-200 px-3 py-2 text-sm font-semibold text-error-600 hover:bg-error-50 disabled:opacity-50"
+                class="inline-flex items-center gap-2 rounded-lg border border-error-200 px-3 py-2 text-sm font-semibold text-error-600 hover:bg-error-50 disabled:opacity-50 dark:border-error-500/30 dark:text-error-400 dark:hover:bg-error-500/10"
                 :disabled="busy === 'stop'"
                 @click="stopPlan"
               >
@@ -562,11 +577,13 @@ onUnmounted(stopPolling)
           <!-- Платежи -->
           <div
             v-if="plan.installments.length"
-            class="mt-5 max-w-full overflow-x-auto rounded-xl border border-gray-200 custom-scrollbar"
+            class="mt-5 max-w-full overflow-x-auto rounded-xl border border-gray-200 custom-scrollbar dark:border-gray-800"
           >
             <table class="min-w-full text-sm">
               <thead>
-                <tr class="border-b border-gray-200 text-left text-theme-xs text-gray-500">
+                <tr
+                  class="border-b border-gray-200 text-left text-theme-xs text-gray-500 dark:border-gray-800 dark:text-gray-400"
+                >
                   <th class="px-3 py-2 font-medium">№</th>
                   <th class="px-3 py-2 font-medium">Дата</th>
                   <th class="px-3 py-2 font-medium">Сумма</th>
@@ -575,10 +592,10 @@ onUnmounted(stopPolling)
                   <th class="px-3 py-2"><span class="sr-only">Действия</span></th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-gray-100">
+              <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
                 <template v-for="(item, index) in plan.installments" :key="item.id">
-                  <tr :class="item.status === 'cancelled' && 'text-gray-400'">
-                    <td class="px-3 py-2.5 text-gray-500">
+                  <tr :class="item.status === 'cancelled' && 'text-gray-500 dark:text-gray-400'">
+                    <td class="px-3 py-2.5 text-gray-500 dark:text-gray-400">
                       {{ index + 1 }}
                       <span v-if="item.booking_id" class="block text-theme-xs">
                         бронь #{{ item.booking_id }}
@@ -602,25 +619,30 @@ onUnmounted(stopPolling)
                       >
                         {{ INSTALLMENT_STATUS_LABEL[item.status] ?? item.status }}
                       </span>
-                      <span v-if="item.attempts" class="block text-theme-xs text-gray-500">
+                      <span
+                        v-if="item.attempts"
+                        class="block text-theme-xs text-gray-500 dark:text-gray-400"
+                      >
                         {{ item.channel ? PAYMENT_CHANNEL_LABEL[item.channel] : '' }}
                         · попытка {{ item.attempts }}/3
                       </span>
                       <span
                         v-if="item.last_error"
-                        class="block max-w-[16rem] truncate text-theme-xs text-gray-400"
+                        class="block max-w-[16rem] truncate text-theme-xs text-gray-500 dark:text-gray-400"
                         :title="item.last_error"
                       >
                         {{ item.last_error }}
                       </span>
                     </td>
-                    <td class="px-3 py-2.5 text-theme-xs text-gray-600">{{ paidText(item) }}</td>
+                    <td class="px-3 py-2.5 text-theme-xs text-gray-600 dark:text-gray-400">
+                      {{ paidText(item) }}
+                    </td>
                     <td class="whitespace-nowrap px-3 py-2.5 text-right">
                       <div class="inline-flex items-center gap-1">
                         <button
                           v-if="item.status === 'scheduled'"
                           type="button"
-                          class="grid h-8 w-8 place-items-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+                          class="grid h-11 w-11 place-items-center sm:h-8 sm:w-8 rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
                           title="Изменить"
                           aria-label="Изменить платёж"
                           @click="startEdit(item)"
@@ -630,7 +652,7 @@ onUnmounted(stopPolling)
                         <button
                           v-if="canSend(item)"
                           type="button"
-                          class="grid h-8 w-8 place-items-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900 disabled:opacity-40"
+                          class="grid h-11 w-11 place-items-center sm:h-8 sm:w-8 rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900 disabled:opacity-40 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
                           :title="sendLabel(item)"
                           :aria-label="sendLabel(item)"
                           :disabled="busy === `send-${item.id}`"
@@ -646,7 +668,7 @@ onUnmounted(stopPolling)
                         <button
                           v-if="['scheduled', 'issued', 'overdue'].includes(item.status)"
                           type="button"
-                          class="rounded-lg px-2 py-1 text-theme-xs font-semibold text-success-700 hover:bg-success-50"
+                          class="rounded-lg px-2 py-1 text-theme-xs font-semibold text-success-700 hover:bg-success-50 dark:text-success-400 dark:hover:bg-success-500/10"
                           @click="startPay(item)"
                         >
                           Оплачено
@@ -655,10 +677,12 @@ onUnmounted(stopPolling)
                     </td>
                   </tr>
 
-                  <tr v-if="editingId === item.id" class="bg-gray-50">
+                  <tr v-if="editingId === item.id" class="bg-gray-50 dark:bg-white/[0.04]">
                     <td colspan="6" class="px-3 py-3">
                       <div class="flex flex-wrap items-end gap-3">
-                        <label class="grid gap-1 text-xs font-medium text-gray-600">
+                        <label
+                          class="grid gap-1 text-xs font-medium text-gray-600 dark:text-gray-400"
+                        >
                           Сумма, ₸
                           <input
                             v-model="editForm.amount"
@@ -669,7 +693,9 @@ onUnmounted(stopPolling)
                             class="contract-input w-40 py-1.5"
                           />
                         </label>
-                        <label class="grid gap-1 text-xs font-medium text-gray-600">
+                        <label
+                          class="grid gap-1 text-xs font-medium text-gray-600 dark:text-gray-400"
+                        >
                           Дата платежа
                           <input
                             v-model="editForm.due_date"
@@ -680,14 +706,14 @@ onUnmounted(stopPolling)
                         <div class="flex gap-2">
                           <button
                             type="button"
-                            class="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                            class="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-white/[0.06]"
                             @click="editingId = null"
                           >
                             Отмена
                           </button>
                           <button
                             type="button"
-                            class="inline-flex items-center gap-2 rounded-lg bg-success-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-success-700 disabled:opacity-50"
+                            class="inline-flex items-center gap-2 rounded-lg bg-success-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-success-800 disabled:opacity-50"
                             :disabled="!!editError || busy === `edit-${item.id}`"
                             @click="saveEdit(item)"
                           >
@@ -700,7 +726,7 @@ onUnmounted(stopPolling)
                           </button>
                         </div>
                       </div>
-                      <p class="mt-2 text-xs text-gray-500">
+                      <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
                         Пустая сумма — расчёт автоматически.
                         <template v-if="plan.payment_mode === 'static'">
                           Остальные платежи пересчитаются.
@@ -710,10 +736,12 @@ onUnmounted(stopPolling)
                     </td>
                   </tr>
 
-                  <tr v-if="payingId === item.id" class="bg-gray-50">
+                  <tr v-if="payingId === item.id" class="bg-gray-50 dark:bg-white/[0.04]">
                     <td colspan="6" class="px-3 py-3">
                       <div class="flex flex-wrap items-end gap-3">
-                        <label class="grid gap-1 text-xs font-medium text-gray-600">
+                        <label
+                          class="grid gap-1 text-xs font-medium text-gray-600 dark:text-gray-400"
+                        >
                           Получено, ₸
                           <input
                             v-model="payForm.amount"
@@ -724,7 +752,7 @@ onUnmounted(stopPolling)
                           />
                         </label>
                         <label
-                          class="grid min-w-[16rem] flex-1 gap-1 text-xs font-medium text-gray-600"
+                          class="grid min-w-[16rem] flex-1 gap-1 text-xs font-medium text-gray-600 dark:text-gray-400"
                         >
                           Комментарий
                           <input
@@ -736,14 +764,14 @@ onUnmounted(stopPolling)
                         <div class="flex gap-2">
                           <button
                             type="button"
-                            class="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                            class="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-white/[0.06]"
                             @click="payingId = null"
                           >
                             Отмена
                           </button>
                           <button
                             type="button"
-                            class="inline-flex items-center gap-2 rounded-lg bg-success-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-success-700 disabled:opacity-50"
+                            class="inline-flex items-center gap-2 rounded-lg bg-success-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-success-800 disabled:opacity-50"
                             :disabled="!!payError || busy === `pay-${item.id}`"
                             @click="savePay(item)"
                           >
@@ -756,7 +784,7 @@ onUnmounted(stopPolling)
                           </button>
                         </div>
                       </div>
-                      <p class="mt-2 text-xs text-gray-500">
+                      <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
                         Другая сумма пересчитает оставшиеся платежи. Оплата всей суммы договора
                         отменит остальные.
                       </p>

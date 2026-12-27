@@ -29,7 +29,7 @@
             >
               <template #icon><Lock :size="18" /></template>
               <template #right>
-                <button type="button" @click="showPwd = !showPwd" class="text-[#94A3B8] transition-colors hover:text-[#64748B]">
+                <button type="button" :aria-label="showPwd ? 'Скрыть пароль' : 'Показать пароль'" @click="showPwd = !showPwd" class="grid h-11 w-11 -mr-3 place-items-center text-[#64748B] transition-colors hover:text-[#0F172A]">
                   <EyeOff v-if="!showPwd" :size="18" /><Eye v-else :size="18" />
                 </button>
               </template>
@@ -45,7 +45,7 @@
             >
               <template #icon><Lock :size="18" /></template>
               <template #right>
-                <button type="button" @click="showConfirm = !showConfirm" class="text-[#94A3B8] transition-colors hover:text-[#64748B]">
+                <button type="button" :aria-label="showConfirm ? 'Скрыть пароль' : 'Показать пароль'" @click="showConfirm = !showConfirm" class="grid h-11 w-11 -mr-3 place-items-center text-[#64748B] transition-colors hover:text-[#0F172A]">
                   <EyeOff v-if="!showConfirm" :size="18" /><Eye v-else :size="18" />
                 </button>
               </template>
@@ -54,7 +54,7 @@
             <button
               type="submit"
               :disabled="loading"
-              class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#10B981] text-sm font-semibold tracking-wide text-white shadow-lg shadow-[#10B981]/25 transition-all duration-200 hover:bg-[#059669] focus:outline-none focus:ring-2 focus:ring-[#10B981] focus:ring-offset-2 disabled:opacity-60"
+              class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#047857] text-sm font-semibold tracking-wide text-white shadow-lg shadow-[#10B981]/25 transition-all duration-200 hover:bg-[#065F46] focus:outline-none focus:ring-2 focus:ring-[#10B981] focus:ring-offset-2 disabled:opacity-60"
             >
               <Loader2 v-if="loading" :size="16" class="animate-spin" />
               СБРОСИТЬ ПАРОЛЬ
@@ -71,7 +71,7 @@
           <p class="mb-8 text-sm text-[#64748B]">Ваш пароль успешно изменён.</p>
           <router-link
             to="/login"
-            class="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#10B981] px-8 text-sm font-semibold text-white shadow-lg shadow-[#10B981]/25 transition-all hover:bg-[#059669]"
+            class="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#047857] px-8 text-sm font-semibold text-white shadow-lg shadow-[#10B981]/25 transition-all hover:bg-[#065F46]"
           >
             ВОЙТИ СЕЙЧАС
           </router-link>

@@ -74,11 +74,11 @@ export const SOURCE_META: Record<SourceKind, { typeLabel: string; badgeClass: st
   },
   landing: {
     typeLabel: 'Лендинг',
-    badgeClass: 'bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400',
+    badgeClass: 'bg-orange-50 text-orange-700 dark:bg-orange-500/15 dark:text-orange-400',
   },
   account: {
     typeLabel: 'Аккаунт',
-    badgeClass: 'bg-blue-light-50 text-blue-light-600 dark:bg-blue-light-500/15 dark:text-blue-light-400',
+    badgeClass: 'bg-blue-light-50 text-blue-light-700 dark:bg-blue-light-500/15 dark:text-blue-light-400',
   },
   other: {
     typeLabel: 'Источник',

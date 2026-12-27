@@ -479,7 +479,7 @@ onUnmounted(() => {
         v-if="canManageGlobalBot && !on && !pending"
         class="flex items-start gap-3 rounded-2xl border border-warning-200 bg-warning-50 px-5 py-4 dark:border-warning-500/30 dark:bg-warning-500/10"
       >
-        <TriangleAlert class="mt-0.5 h-5 w-5 shrink-0 text-warning-600 dark:text-warning-400" />
+        <TriangleAlert class="mt-0.5 h-5 w-5 shrink-0 text-warning-700 dark:text-warning-400" />
         <div class="text-theme-sm text-warning-700 dark:text-warning-400">
           <p class="font-medium">Бот выключен для всех клиентов</p>
           <p class="mt-0.5 text-theme-xs">
@@ -509,8 +509,9 @@ onUnmounted(() => {
             <input
               v-model="query"
               type="search"
-              placeholder="Поиск по имени или телефону"
-              class="h-10 w-full rounded-lg border border-gray-300 bg-transparent pl-9 pr-3 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+              placeholder="Имя или телефон"
+              aria-label="Поиск по имени или телефону"
+              class="h-11 w-full rounded-lg border border-gray-300 bg-transparent pl-9 sm:h-10 pr-3 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
             />
           </div>
         </div>
@@ -523,10 +524,10 @@ onUnmounted(() => {
             v-for="f in FILTERS"
             :key="f.key"
             type="button"
-            class="rounded-full px-3 py-1.5 text-theme-xs font-medium transition-colors"
+            class="inline-flex h-10 items-center gap-1 rounded-full px-3 text-theme-xs font-medium transition-colors sm:h-8"
             :class="
               filter === f.key
-                ? 'bg-success-500 text-white'
+                ? 'bg-success-700 text-white'
                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-white/5 dark:text-gray-300 dark:hover:bg-white/10'
             "
             @click="filter = f.key"
@@ -555,14 +556,20 @@ onUnmounted(() => {
               class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-theme-xs transition-transform"
               :class="on ? 'translate-x-5' : 'translate-x-0.5'"
             >
-              <Loader2 v-if="pending" class="h-3 w-3 animate-spin text-gray-500" />
+              <Loader2
+                v-if="pending"
+                class="h-3 w-3 animate-spin text-gray-500 dark:text-gray-400"
+              />
             </span>
           </button>
         </div>
 
         <!-- Loading -->
         <div v-if="loading" class="flex min-h-[240px] items-center justify-center">
-          <Loader2 class="h-7 w-7 animate-spin text-success-600" aria-hidden="true" />
+          <Loader2
+            class="h-7 w-7 animate-spin text-success-700 dark:text-success-400"
+            aria-hidden="true"
+          />
           <span class="sr-only">Загрузка…</span>
         </div>
 
@@ -634,7 +641,10 @@ onUnmounted(() => {
                         class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-theme-xs transition-transform"
                         :class="on ? 'translate-x-5' : 'translate-x-0.5'"
                       >
-                        <Loader2 v-if="pending" class="h-3 w-3 animate-spin text-gray-500" />
+                        <Loader2
+                          v-if="pending"
+                          class="h-3 w-3 animate-spin text-gray-500 dark:text-gray-400"
+                        />
                       </span>
                     </button>
                   </div>
@@ -709,7 +719,10 @@ onUnmounted(() => {
                     >
                       <CalendarCheck class="h-3 w-3" /> Бронь
                     </span>
-                    <span v-if="!c.texted && !c.has_booking" class="text-theme-xs text-gray-400">
+                    <span
+                      v-if="!c.texted && !c.has_booking"
+                      class="text-theme-xs text-gray-500 dark:text-gray-400"
+                    >
                       —
                     </span>
                   </div>
@@ -738,20 +751,23 @@ onUnmounted(() => {
                     type="button"
                     role="switch"
                     :aria-checked="isRegular(c)"
+                    :aria-label="`Постоянный клиент: ${c.name || c.phone}`"
                     :disabled="!canManageRegular || regularSaving === c.phone"
                     class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-                    :class="isRegular(c) ? 'bg-success-500' : 'bg-gray-300'"
+                    :class="isRegular(c) ? 'bg-success-500' : 'bg-gray-300 dark:bg-gray-700'"
                     @click="toggleRegular(c)"
                   >
                     <span
                       class="h-5 w-5 rounded-full bg-white shadow transition-transform"
                       :class="isRegular(c) ? 'translate-x-5' : 'translate-x-0.5'"
                     ></span></button
-                  ><span v-else class="text-xs text-gray-400">—</span>
+                  ><span v-else class="text-xs text-gray-500 dark:text-gray-400">—</span>
                 </td>
                 <td class="hidden px-5 py-4 sm:px-6 md:table-cell">
                   <button
-                    class="grid h-9 w-9 place-items-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50"
+                    type="button"
+                    :aria-label="`Действия: ${c.name || c.phone}`"
+                    class="grid h-9 w-9 place-items-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-white/[0.06]"
                     @click="openActions(c)"
                   >
                     <MoreVertical class="h-4 w-4" />
@@ -771,10 +787,10 @@ onUnmounted(() => {
           class="flex flex-col gap-3 border-t border-gray-200 px-5 py-4 dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between sm:px-6"
         >
           <p class="text-theme-xs text-gray-500 dark:text-gray-400">Показано {{ rangeLabel }}</p>
-          <nav class="flex items-center gap-1" aria-label="Пагинация">
+          <nav class="flex flex-wrap items-center gap-1" aria-label="Пагинация">
             <button
               type="button"
-              class="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]"
+              class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border sm:h-9 sm:w-9 border-gray-300 text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]"
               :disabled="page <= 1"
               aria-label="Предыдущая страница"
               @click="goTo(page - 1)"
@@ -785,16 +801,16 @@ onUnmounted(() => {
             <template v-for="(item, i) in pageItems" :key="i">
               <span
                 v-if="item === '…'"
-                class="flex h-9 w-9 items-center justify-center text-theme-sm text-gray-400"
+                class="flex h-9 w-6 items-center justify-center text-theme-sm text-gray-500 dark:text-gray-400 sm:w-9"
                 >…</span
               >
               <button
                 v-else
                 type="button"
-                class="flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-theme-sm font-medium transition-colors"
+                class="flex h-11 min-w-11 items-center sm:h-9 sm:min-w-9 justify-center rounded-lg border px-2 text-theme-sm font-medium transition-colors"
                 :class="
                   item === page
-                    ? 'border-success-500 bg-success-500 text-white'
+                    ? 'border-success-700 bg-success-700 text-white'
                     : 'border-gray-300 text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]'
                 "
                 :aria-current="item === page ? 'page' : undefined"
@@ -806,7 +822,7 @@ onUnmounted(() => {
 
             <button
               type="button"
-              class="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]"
+              class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border sm:h-9 sm:w-9 border-gray-300 text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]"
               :disabled="page >= totalPages"
               aria-label="Следующая страница"
               @click="goTo(page + 1)"
@@ -851,7 +867,7 @@ onUnmounted(() => {
                 </h2>
                 <a
                   :href="`tel:+${detailContact.phone}`"
-                  class="text-theme-sm text-success-600 dark:text-success-500"
+                  class="text-theme-sm text-success-700 dark:text-success-500"
                 >
                   {{ detailContact.phone }}
                 </a>
@@ -859,7 +875,7 @@ onUnmounted(() => {
             </div>
             <button
               type="button"
-              class="-mr-2 -mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/5"
+              class="-mr-2 -mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/5 dark:hover:text-white"
               aria-label="Закрыть"
               @click="closeAll"
             >
@@ -962,7 +978,7 @@ onUnmounted(() => {
               v-if="!isRegistered(detailContact)"
               type="button"
               :disabled="registeringCustomer"
-              class="flex h-11 w-full items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold border-success-200 bg-success-50 text-success-700 hover:bg-success-100 disabled:opacity-50 dark:border-success-500/30 dark:bg-success-500/10 dark:text-success-500"
+              class="flex h-11 w-full items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold border-success-200 bg-success-50 text-success-700 hover:bg-success-100 disabled:opacity-50 dark:border-success-500/30 dark:bg-success-500/10 dark:text-success-500 dark:hover:bg-success-500/20"
               @click="registerCustomer"
             >
               <Loader2 v-if="registeringCustomer" class="h-4 w-4 animate-spin" />
@@ -1020,7 +1036,7 @@ onUnmounted(() => {
             </div>
             <button
               type="button"
-              class="-mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/5"
+              class="-mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/5 dark:hover:text-white"
               aria-label="Закрыть"
               :disabled="customerSaving"
               @click="closeAll"
@@ -1060,7 +1076,7 @@ onUnmounted(() => {
             <button
               type="submit"
               :disabled="customerSaving"
-              class="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-success-600 text-sm font-semibold text-white hover:bg-success-700 disabled:opacity-50"
+              class="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-success-700 text-sm font-semibold text-white hover:bg-success-800 disabled:opacity-50"
             >
               <Loader2 v-if="customerSaving" class="h-4 w-4 animate-spin" />
               Сохранить
@@ -1081,7 +1097,7 @@ onUnmounted(() => {
               <h3 class="font-semibold text-gray-900 dark:text-white">
                 {{ displayName(actionContact) }}
               </h3>
-              <p class="text-xs text-gray-500">Управление данными клиента</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400">Управление данными клиента</p>
               <dl v-if="botType === 'arena'" class="mt-3 space-y-1.5 text-sm">
                 <div class="flex items-center justify-between gap-4">
                   <dt class="text-gray-500 dark:text-gray-400">WhatsApp</dt>
@@ -1099,14 +1115,14 @@ onUnmounted(() => {
               <label class="block text-sm"
                 >Имя<input
                   v-model="customerEdit.name"
-                  class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3"
+                  class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 dark:border-gray-700"
               /></label>
               <label class="block text-sm"
                 >Телефон<input
                   v-model="customerEdit.phone"
                   required
                   pattern="7[0-9]+"
-                  class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3"
+                  class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 dark:border-gray-700"
               /></label>
               <div class="flex gap-2">
                 <button
@@ -1117,7 +1133,7 @@ onUnmounted(() => {
                   Отмена</button
                 ><button
                   :disabled="customerSaving"
-                  class="flex-1 rounded-lg bg-success-600 py-2 text-sm font-medium text-white disabled:opacity-50"
+                  class="flex-1 rounded-lg bg-success-700 py-2 text-sm font-medium text-white disabled:opacity-50"
                 >
                   Сохранить
                 </button>
@@ -1127,7 +1143,7 @@ onUnmounted(() => {
               v-if="!editingCustomer && !isRegistered(actionContact)"
               type="button"
               :disabled="registeringCustomer"
-              class="mb-2 flex w-full items-center gap-3 rounded-lg border border-success-200 bg-success-50 px-4 py-3 text-sm font-medium text-success-700 hover:bg-success-100 disabled:opacity-50"
+              class="mb-2 flex w-full items-center gap-3 rounded-lg border border-success-200 bg-success-50 px-4 py-3 text-sm font-medium text-success-700 dark:text-success-400 hover:bg-success-100 disabled:opacity-50 dark:border-success-500/30 dark:bg-success-500/10 dark:hover:bg-success-500/20"
               @click="registerCustomer"
             >
               <Loader2 v-if="registeringCustomer" class="h-4 w-4 animate-spin" />
@@ -1136,7 +1152,7 @@ onUnmounted(() => {
             <button
               v-if="!editingCustomer && canEditContact"
               :disabled="!isRegistered(actionContact)"
-              class="mb-2 flex w-full items-center gap-3 rounded-lg border px-4 py-3 text-sm text-gray-700 hover:bg-gray-50"
+              class="mb-2 flex w-full items-center gap-3 rounded-lg border px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-white/[0.06]"
               :class="!isRegistered(actionContact) ? 'cursor-not-allowed opacity-50' : ''"
               @click="editingCustomer = true"
             >
@@ -1153,7 +1169,7 @@ onUnmounted(() => {
               v-if="!editingCustomer && canDeleteCustomer && isRegistered(actionContact)"
               type="button"
               :disabled="deletingCustomer"
-              class="mt-2 flex w-full items-center gap-3 rounded-lg border border-error-200 px-4 py-3 text-sm text-error-700 hover:bg-error-50 disabled:opacity-50"
+              class="mt-2 flex w-full items-center gap-3 rounded-lg border border-error-200 px-4 py-3 text-sm text-error-700 hover:bg-error-50 disabled:opacity-50 dark:text-error-400 dark:border-error-500/30 dark:hover:bg-error-500/10"
               @click="removeCustomer"
             >
               <Loader2 v-if="deletingCustomer" class="h-4 w-4 animate-spin" />
@@ -1161,7 +1177,7 @@ onUnmounted(() => {
             </button>
             <button
               v-if="!editingCustomer"
-              class="mt-4 w-full rounded-lg bg-gray-100 py-2.5 text-sm font-medium"
+              class="mt-4 w-full rounded-lg bg-gray-100 py-2.5 text-sm font-medium dark:bg-white/[0.06]"
               @click="actionContact = null"
             >
               Закрыть

@@ -213,7 +213,7 @@ function hideBooking() {
       v-if="loading"
       class="absolute inset-0 z-30 flex items-center justify-center bg-white/70 dark:bg-gray-900/70"
     >
-      <Loader2 class="h-7 w-7 animate-spin text-success-600" aria-hidden="true" />
+      <Loader2 class="h-7 w-7 animate-spin text-success-700 dark:text-success-400" aria-hidden="true" />
       <span class="sr-only">Загрузка расписания…</span>
     </div>
 
@@ -228,7 +228,7 @@ function hideBooking() {
         class="sticky top-0 z-10 border-b border-gray-200 bg-white px-1 py-2 dark:border-gray-800 dark:bg-gray-900"
       >
         <div
-          class="uppercase text-gray-500"
+          class="uppercase text-gray-500 dark:text-gray-400"
           :class="large ? 'text-[11px] sm:text-base' : 'text-[8px] sm:text-[11px]'"
         >
           {{ d.label.weekday }}
@@ -244,7 +244,7 @@ function hideBooking() {
       <!-- Hour rows -->
       <template v-for="row in week.rows" :key="row.startMin">
         <div
-          class="sticky left-0 z-10 flex items-center justify-center border-b border-r border-gray-200 bg-white font-medium text-gray-500 dark:border-gray-800 dark:bg-gray-900"
+          class="sticky left-0 z-10 flex items-center justify-center border-b border-r border-gray-200 bg-white font-medium text-gray-500 dark:text-gray-400 dark:border-gray-800 dark:bg-gray-900"
           :class="large ? 'text-[13px] sm:text-lg' : 'text-[9px] sm:text-xs'"
         >
           {{ row.label }}
@@ -278,7 +278,7 @@ function hideBooking() {
             large ? 'h-14 text-sm sm:text-xl' : 'h-11 text-[8px] sm:text-[11px]',
             conflictIds.has(cell.id) && 'ring-2 ring-inset ring-error-500',
             store.isSelected(cell.id)
-              ? 'bg-success-600 font-semibold text-white'
+              ? 'bg-success-700 font-semibold text-white'
               : cell.status === 'booked'
                 ? `${
                     canSeeBookingDetails ? 'cursor-help' : 'cursor-not-allowed'
@@ -346,21 +346,21 @@ function hideBooking() {
       <p class="text-sm font-semibold text-gray-900 dark:text-white/90">
         {{ hoverBooking.isFsDopsy ? 'Внутренняя бронь' : hoverBooking.phone || 'Занято' }}
       </p>
-      <p v-if="!hoverBooking.isFsDopsy" class="text-xs text-gray-500">{{ hoverBooking.phone }}</p>
+      <p v-if="!hoverBooking.isFsDopsy" class="text-xs text-gray-500 dark:text-gray-400">{{ hoverBooking.phone }}</p>
 
       <dl class="mt-2 space-y-1 text-xs">
         <div class="flex justify-between gap-4">
-          <dt class="text-gray-500">Время</dt>
+          <dt class="text-gray-500 dark:text-gray-400">Время</dt>
           <dd class="text-gray-700 dark:text-gray-300">
             {{ hoverBooking.start }}–{{ hoverBooking.end }}
           </dd>
         </div>
         <div v-if="hoverBooking.total != null" class="flex justify-between gap-4">
-          <dt class="text-gray-500">Сумма</dt>
+          <dt class="text-gray-500 dark:text-gray-400">Сумма</dt>
           <dd class="text-gray-700 dark:text-gray-300">{{ formatPrice(hoverBooking.total) }}</dd>
         </div>
         <div class="flex justify-between gap-4">
-          <dt class="text-gray-500">Статус</dt>
+          <dt class="text-gray-500 dark:text-gray-400">Статус</dt>
           <dd class="text-gray-700 dark:text-gray-300">
             <FsDopsyBadge v-if="hoverBooking.isFsDopsy" />
             <template v-else>{{
@@ -372,7 +372,7 @@ function hideBooking() {
 
       <p
         v-if="hoverBooking.notes"
-        class="mt-2 border-t border-gray-100 pt-2 text-xs text-gray-500 dark:border-gray-800"
+        class="mt-2 border-t border-gray-100 pt-2 text-xs text-gray-500 dark:text-gray-400 dark:border-gray-800"
       >
         {{ hoverBooking.notes }}
       </p>

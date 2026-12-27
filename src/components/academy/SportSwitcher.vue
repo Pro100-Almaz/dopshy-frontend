@@ -44,7 +44,7 @@ const links = computed(() =>
       :key="link.key"
       :to="link.to"
       :aria-current="link.active ? 'page' : undefined"
-      class="focus-ring rounded-lg px-3.5 py-1.5 text-theme-sm font-semibold transition-colors duration-150"
+      class="focus-ring inline-flex h-10 items-center rounded-lg px-3.5 text-theme-sm font-semibold sm:h-7.5 transition-colors duration-150"
       :class="
         link.active
           ? 'bg-white text-gray-900 shadow-theme-xs dark:bg-gray-800 dark:text-white'

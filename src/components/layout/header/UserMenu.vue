@@ -51,7 +51,7 @@
             <component
               :is="item.icon"
               :size="18"
-              class="text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+              class="text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-300"
             />
             {{ item.text }}
           </router-link>
@@ -63,7 +63,7 @@
       >
         <LogOut
           :size="18"
-          class="text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+          class="text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-300"
         />
         Выйти
       </button>

@@ -403,7 +403,7 @@ watch(
 <template>
   <dialog
     ref="dialog"
-    class="booking-dialog m-auto w-[min(38rem,94vw)] max-h-[calc(100dvh-1.5rem)] rounded-2xl bg-white p-0 text-gray-800 shadow-xl"
+    class="booking-dialog m-auto w-[min(38rem,94vw)] max-h-[calc(100dvh-1.5rem)] rounded-2xl bg-white p-0 text-gray-800 shadow-xl dark:bg-gray-900 dark:text-white/90"
     @close="props.open && emit('close')"
   >
     <div class="flex max-h-[calc(100dvh-1.5rem)] flex-col">
@@ -420,10 +420,10 @@ watch(
                   : 'Готово'
             }}
           </h2>
-          <p class="text-sm text-gray-500">{{ store.field?.name }}</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400">{{ store.field?.name }}</p>
         </div>
         <button
-          class="-mr-1 shrink-0 rounded-full p-2.5 hover:bg-gray-100"
+          class="-mr-1 shrink-0 rounded-full p-2.5 hover:bg-gray-100 dark:hover:bg-white/[0.06]"
           aria-label="Закрыть"
           @click="emit('close')"
         >
@@ -432,22 +432,27 @@ watch(
       </header>
       <div v-if="step < 3" class="flex gap-2 px-4 pt-4 sm:px-6">
         <i class="h-1 flex-1 rounded bg-success-600"></i
-        ><i class="h-1 flex-1 rounded" :class="step === 2 ? 'bg-success-600' : 'bg-gray-200'"></i>
+        ><i
+          class="h-1 flex-1 rounded"
+          :class="step === 2 ? 'bg-success-600' : 'bg-gray-200 dark:bg-gray-700'"
+        ></i>
       </div>
       <main class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
         <label
           v-if="canFsDopsy && step < 3"
-          class="mb-5 flex cursor-pointer items-start gap-3 rounded-xl border border-brand-200 bg-brand-50 p-4"
+          class="mb-5 flex cursor-pointer items-start gap-3 rounded-xl border border-brand-200 bg-brand-50 p-4 dark:border-brand-500/30 dark:bg-brand-500/10"
         >
           <input
             v-model="fsDopsy"
             type="checkbox"
             :disabled="busy"
-            class="mt-1 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+            class="mt-1 rounded border-gray-300 text-brand-600 focus:ring-brand-500 dark:border-gray-700 dark:text-brand-400"
           />
           <span>
             <b class="block text-sm">FS Dopsy — внутренняя бронь (0 ₸)</b>
-            <small class="text-gray-600">Без клиента, аванса, счёта и сообщений в WhatsApp.</small>
+            <small class="text-gray-600 dark:text-gray-400"
+              >Без клиента, аванса, счёта и сообщений в WhatsApp.</small
+            >
           </span>
         </label>
         <section v-if="step === 1 && !fsDopsy" class="space-y-5">
@@ -468,29 +473,36 @@ watch(
                 <Search class="h-4 w-4" />Проверить
               </button>
             </div>
-            <p v-if="form.phone && !canCheckPhone" class="mt-1 text-xs text-error-600">
+            <p
+              v-if="form.phone && !canCheckPhone"
+              class="mt-1 text-xs text-error-600 dark:text-error-400"
+            >
               Введите номер телефона
             </p>
-            <p v-else-if="error" class="mt-1 text-xs text-error-600">{{ error }}</p>
+            <p v-else-if="error" class="mt-1 text-xs text-error-600 dark:text-error-400">
+              {{ error }}
+            </p>
           </div>
           <div
             v-if="customer"
-            class="flex items-center gap-3 rounded-xl border border-success-200 bg-success-50 p-4"
+            class="flex items-center gap-3 rounded-xl border border-success-200 bg-success-50 p-4 dark:border-success-500/30 dark:bg-success-500/10"
           >
-            <UserRound class="h-8 w-8 rounded-full bg-white p-1.5 text-success-700" />
+            <UserRound
+              class="h-8 w-8 rounded-full bg-white p-1.5 text-success-700 dark:bg-gray-900 dark:text-success-400"
+            />
             <div>
               <b>{{ customer.name }}</b>
-              <p class="text-sm text-gray-500">+{{ customer.phone }}</p>
+              <p class="text-sm text-gray-500 dark:text-gray-400">+{{ customer.phone }}</p>
             </div>
-            <CheckCircle2 class="ml-auto h-5 w-5 text-success-600" />
+            <CheckCircle2 class="ml-auto h-5 w-5 text-success-600 dark:text-success-400" />
           </div>
           <div v-else-if="checked" class="rounded-xl border border-dashed p-5 text-center">
-            <p class="text-sm text-gray-600">
+            <p class="text-sm text-gray-600 dark:text-gray-400">
               {{ customer ? 'Клиент ещё не зарегистрирован' : 'Клиент не найден' }}
             </p>
             <button
               type="button"
-              class="mt-3 rounded-lg bg-success-600 px-4 py-2 text-sm text-white"
+              class="mt-3 rounded-lg bg-success-700 px-4 py-2 text-sm text-white"
               @click="customerModal = true"
             >
               Создать клиента
@@ -507,14 +519,14 @@ watch(
             >
               <div>
                 <b class="text-sm">{{ row.date }} · {{ row.time_start }}–{{ row.time_end }}</b>
-                <p v-if="!fsDopsy" class="text-xs text-gray-500">
+                <p v-if="!fsDopsy" class="text-xs text-gray-500 dark:text-gray-400">
                   {{ formatPrice(store.intervals[i]?.price ?? 0) }}
                 </p>
               </div>
-              <label v-if="!fsDopsy" class="text-xs text-gray-500"
+              <label v-if="!fsDopsy" class="text-xs text-gray-500 dark:text-gray-400"
                 >Скидка<select
                   v-model="selected[i]"
-                  class="select-arrow mt-1 h-10 w-full rounded-lg border bg-white pl-3 pr-9 text-sm"
+                  class="select-arrow mt-1 h-10 w-full rounded-lg border bg-white pl-3 pr-9 text-sm dark:bg-gray-900"
                   @change="recalcPrepayment"
                 >
                   <option :value="null">Без скидки</option>
@@ -535,7 +547,7 @@ watch(
             <span></span
             ><button
               v-if="canCreateDiscount"
-              class="inline-flex items-center gap-1 text-sm font-medium text-success-700"
+              class="inline-flex items-center gap-1 text-sm font-medium text-success-700 dark:text-success-400"
               @click="openDiscountModal"
             >
               <BadgePercent class="h-4 w-4" />Создать скидку
@@ -543,22 +555,22 @@ watch(
           </div>
           <p
             v-if="discountCreated"
-            class="flex items-center gap-2 rounded-lg bg-success-50 p-3 text-sm text-success-700"
+            class="flex items-center gap-2 rounded-lg bg-success-50 p-3 text-sm text-success-700 dark:bg-success-500/10 dark:text-success-400"
           >
             <CheckCircle2 class="h-4 w-4" />Заявка создана
           </p>
           <label
             v-if="canHoldWithoutPayment && !fsDopsy"
-            class="flex cursor-pointer items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4"
+            class="flex cursor-pointer items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-500/30 dark:bg-amber-500/10"
           >
             <input
               v-model="holdWithoutPayment"
               type="checkbox"
-              class="mt-1 rounded border-gray-300 text-amber-600 focus:ring-amber-500"
+              class="mt-1 rounded border-gray-300 text-amber-600 focus:ring-amber-500 dark:border-gray-700 dark:text-amber-400"
             />
             <span>
               <b class="block text-sm">Удержать слот 24 часа без оплаты</b>
-              <small class="text-gray-600"
+              <small class="text-gray-600 dark:text-gray-400"
                 >Счёт и аванс не создаются. Если оплату не запустить, слот освободится автоматически
                 через 24 часа.</small
               >
@@ -571,7 +583,7 @@ watch(
               min="0"
               :max="finalTotal"
               class="mt-1 h-11 w-full rounded-lg border px-4"
-            /><small class="text-gray-500"
+            /><small class="text-gray-500 dark:text-gray-400"
               >По умолчанию: до {{ formatPrice(PREPAYMENT_PER_SLOT) }}</small
             ></label
           >
@@ -589,26 +601,28 @@ watch(
               <button
                 type="button"
                 :disabled="!kaspiValid || kaspiState === 'checking' || kaspiVerified"
-                class="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg border border-success-600 px-4 text-success-700 disabled:border-gray-200 disabled:text-gray-400"
+                class="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg border border-success-600 px-4 text-success-700 disabled:border-gray-200 disabled:text-gray-400 dark:text-success-400 dark:disabled:border-gray-800"
                 @click="checkKaspi"
               >
                 <Loader2 v-if="kaspiState === 'checking'" class="h-4 w-4 animate-spin" />
                 <BadgeCheck v-else class="h-4 w-4" />Проверить
               </button>
             </div>
-            <small v-if="form.kaspiPhone && !kaspiValid" class="text-error-600"
+            <small v-if="form.kaspiPhone && !kaspiValid" class="text-error-600 dark:text-error-400"
               >Введите номер полностью: +7 XXX XXX XX XX</small
             >
-            <small v-else-if="kaspiVerified" class="font-medium text-success-700"
+            <small
+              v-else-if="kaspiVerified"
+              class="font-medium text-success-700 dark:text-success-400"
               >Kaspi найден<template v-if="kaspiName"> — {{ kaspiName }}</template
               >. Счёт уйдёт на этот номер.</small
             >
             <small
               v-else-if="kaspiState === 'invalid' || kaspiState === 'error'"
-              class="text-error-600"
+              class="text-error-600 dark:text-error-400"
               >{{ kaspiMessage }}</small
             >
-            <small v-else class="text-gray-500"
+            <small v-else class="text-gray-500 dark:text-gray-400"
               >Проверьте номер: пока Kaspi не подтверждён, бронь создать нельзя. На него уйдёт счёт
               на аванс.</small
             >
@@ -620,13 +634,13 @@ watch(
               class="mt-1 w-full rounded-lg border px-4 py-2"
             ></textarea>
           </label>
-          <dl class="space-y-2 rounded-xl bg-gray-50 p-4 text-sm">
+          <dl class="space-y-2 rounded-xl bg-gray-50 p-4 text-sm dark:bg-white/[0.04]">
             <template v-if="!fsDopsy">
               <div class="flex justify-between">
                 <dt>Стоимость</dt>
                 <dd>{{ formatPrice(store.projectedTotal) }}</dd>
               </div>
-              <div class="flex justify-between text-success-700">
+              <div class="flex justify-between text-success-700 dark:text-success-400">
                 <dt>Скидка</dt>
                 <dd>− {{ formatPrice(discountTotal) }}</dd>
               </div>
@@ -639,21 +653,23 @@ watch(
               <dd>{{ formatPrice(fsDopsy ? 0 : finalTotal) }}</dd>
             </div>
           </dl>
-          <p v-if="error" class="text-sm text-error-600">{{ error }}</p>
+          <p v-if="error" class="text-sm text-error-600 dark:text-error-400">{{ error }}</p>
         </section>
         <section v-else class="py-10 text-center">
-          <CheckCircle2 class="mx-auto h-14 w-14 text-success-600" />
+          <CheckCircle2 class="mx-auto h-14 w-14 text-success-600 dark:text-success-400" />
           <h3 class="mt-3 text-xl font-bold">Бронь создана</h3>
-          <p v-if="fsDopsy" class="text-sm text-gray-500">
+          <p v-if="fsDopsy" class="text-sm text-gray-500 dark:text-gray-400">
             Бронь FS Dopsy создана: 0 ₸, без аванса и сообщений клиенту.
           </p>
-          <p v-else-if="holdCreated" class="text-sm text-gray-500">
+          <p v-else-if="holdCreated" class="text-sm text-gray-500 dark:text-gray-400">
             Слот удерживается 24 часа без оплаты и без счёта
           </p>
-          <p v-else class="text-sm text-gray-500">Предоплата {{ formatPrice(prepayment) }}</p>
+          <p v-else class="text-sm text-gray-500 dark:text-gray-400">
+            Предоплата {{ formatPrice(prepayment) }}
+          </p>
           <div
             v-if="consentPending"
-            class="mx-auto mt-5 flex max-w-sm items-start gap-3 rounded-xl border border-blue-light-200 bg-blue-light-50 p-4 text-left text-sm text-blue-light-700"
+            class="mx-auto mt-5 flex max-w-sm items-start gap-3 rounded-xl border border-blue-light-200 bg-blue-light-50 p-4 text-left text-sm text-blue-light-700 dark:border-blue-light-500/30 dark:bg-blue-light-500/10 dark:text-blue-light-300"
           >
             <MessageCircle class="mt-0.5 h-5 w-5 shrink-0" />
             <p>
@@ -671,20 +687,20 @@ watch(
         ><button
           v-if="step === 1"
           :disabled="!customerReady && !fsDopsy"
-          class="inline-flex items-center gap-2 rounded-full bg-success-600 px-6 py-3 font-semibold text-white disabled:bg-gray-200"
+          class="inline-flex items-center gap-2 rounded-full bg-success-700 px-6 py-3 font-semibold text-white disabled:bg-gray-200 dark:disabled:bg-gray-800"
           @click="goNext"
         >
           Далее<ArrowRight class="h-4 w-4" /></button
         ><button
           v-else-if="step === 2"
           :disabled="busy || (!fsDopsy && !holdWithoutPayment && !kaspiVerified)"
-          class="inline-flex items-center gap-2 rounded-full bg-success-600 px-6 py-3 font-semibold text-white disabled:opacity-50"
+          class="inline-flex items-center gap-2 rounded-full bg-success-700 px-6 py-3 font-semibold text-white disabled:opacity-50"
           @click="submit"
         >
           <Loader2 v-if="busy" class="h-4 w-4 animate-spin" />Создать бронь</button
         ><button
           v-else
-          class="rounded-full bg-success-600 px-6 py-3 font-semibold text-white"
+          class="rounded-full bg-success-700 px-6 py-3 font-semibold text-white"
           @click="finish"
         >
           Готово
@@ -694,7 +710,7 @@ watch(
   </dialog>
   <dialog
     ref="customerDialog"
-    class="nested-dialog m-auto w-[min(27rem,92vw)] max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
+    class="nested-dialog m-auto w-[min(27rem,92vw)] max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6 dark:bg-gray-900"
     @close="customerModal = false"
     @cancel.prevent="customerModal = false"
   >
@@ -708,15 +724,15 @@ watch(
         >Телефон<input
           :value="form.phone"
           disabled
-          class="mt-1 h-11 w-full rounded-lg border bg-gray-50 px-4"
+          class="mt-1 h-11 w-full rounded-lg border bg-gray-50 px-4 dark:bg-white/[0.04]"
       /></label>
-      <p v-if="error" class="mt-3 text-sm text-error-600">{{ error }}</p>
+      <p v-if="error" class="mt-3 text-sm text-error-600 dark:text-error-400">{{ error }}</p>
       <div class="mt-5 flex justify-end gap-2">
         <button type="button" class="rounded-lg border px-4 py-2" @click="customerModal = false">
           Отмена</button
         ><button
           :disabled="customerCreating || !canCheckPhone"
-          class="inline-flex items-center gap-2 rounded-lg bg-success-600 px-4 py-2 text-white disabled:opacity-50"
+          class="inline-flex items-center gap-2 rounded-lg bg-success-700 px-4 py-2 text-white disabled:opacity-50"
         >
           <Loader2 v-if="customerCreating" class="h-4 w-4 animate-spin" />Создать
         </button>
@@ -725,7 +741,7 @@ watch(
   </dialog>
   <dialog
     ref="discountDialog"
-    class="nested-dialog m-auto w-[min(28rem,92vw)] max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
+    class="nested-dialog m-auto w-[min(28rem,92vw)] max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6 dark:bg-gray-900"
     @close="discountModal = false"
     @cancel.prevent="discountModal = false"
   >
@@ -735,7 +751,7 @@ watch(
         >Клиент<input
           :value="customer?.name"
           disabled
-          class="mt-1 h-11 w-full rounded-lg border bg-gray-50 px-4" /></label
+          class="mt-1 h-11 w-full rounded-lg border bg-gray-50 px-4 dark:bg-white/[0.04]" /></label
       ><label class="mt-3 block text-sm"
         >Сумма<input
           v-model.number="draft.amount"
@@ -758,23 +774,25 @@ watch(
         >Статус<select
           v-model="draft.status"
           :disabled="!isSuper"
-          class="mt-1 h-11 w-full rounded-lg border px-4 disabled:bg-gray-50"
+          class="mt-1 h-11 w-full rounded-lg border px-4 disabled:bg-gray-50 dark:disabled:bg-white/[0.04]"
         >
-          <option value="pending">Pending</option>
-          <option value="approved">Approved</option>
-          <option value="rejected">Rejected</option>
+          <option value="pending">Заявлена</option>
+          <option value="approved">Подтверждена</option>
+          <option value="rejected">Отклонена</option>
         </select></label
       >
-      <p v-if="!isSuper" class="mt-2 text-xs text-error-600">
+      <p v-if="!isSuper" class="mt-2 text-xs text-error-600 dark:text-error-400">
         Только главный админ может менять статус
       </p>
-      <p v-if="discountError" class="mt-3 text-sm text-error-600">{{ discountError }}</p>
+      <p v-if="discountError" class="mt-3 text-sm text-error-600 dark:text-error-400">
+        {{ discountError }}
+      </p>
       <div class="mt-5 flex justify-end gap-2">
         <button type="button" class="rounded-lg border px-4 py-2" @click="discountModal = false">
           Отмена</button
         ><button
           :disabled="discountCreating || !discountDraftValid"
-          class="inline-flex items-center gap-2 rounded-lg bg-success-600 px-4 py-2 text-white disabled:cursor-not-allowed disabled:opacity-50"
+          class="inline-flex items-center gap-2 rounded-lg bg-success-700 px-4 py-2 text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Loader2 v-if="discountCreating" class="h-4 w-4 animate-spin" />Создать
         </button>

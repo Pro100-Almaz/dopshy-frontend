@@ -35,7 +35,7 @@ const remaining = computed(() => props.booking.total - paid.value)
       class="mt-1 flex items-center justify-between border-t border-gray-200 pt-3 text-sm dark:border-gray-800"
     >
       <dt class="font-semibold text-gray-700 dark:text-gray-300">Оплачено</dt>
-      <dd class="font-semibold tabular-nums text-success-600 dark:text-success-500">
+      <dd class="font-semibold tabular-nums text-success-700 dark:text-success-500">
         {{ formatPrice(paid) }}
       </dd>
     </div>
@@ -47,7 +47,7 @@ const remaining = computed(() => props.booking.total - paid.value)
     </div>
     <div class="flex items-center justify-between text-sm">
       <dt class="text-gray-600 dark:text-gray-400">Остаток</dt>
-      <dd class="font-medium tabular-nums text-warning-600 dark:text-warning-400">
+      <dd class="font-medium tabular-nums text-warning-700 dark:text-warning-400">
         {{ formatPrice(remaining) }}
       </dd>
     </div>

@@ -768,7 +768,7 @@ function lessonsPerWeek(group: GroupView): string {
 
 const tabClass = (active: boolean) =>
   [
-    'focus-ring inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-theme-sm font-semibold transition-colors duration-150',
+    'focus-ring inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 sm:h-7.5 text-theme-sm font-semibold transition-colors duration-150',
     active
       ? 'bg-white text-gray-900 shadow-theme-xs dark:bg-gray-800 dark:text-white'
       : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200',
@@ -944,7 +944,7 @@ function groupColorClass(group: GroupView): string {
         <div>
           <h2 :class="panelTitle">Неделя</h2>
           <p :class="panelHint">
-            {{ formatDayMonth(week[0].date) }} - {{ formatDayMonth(week[6].date) }}. Нажмите на
+            {{ formatDayMonth(week[0].date) }} - {{ formatDayMonth(week[6].date) }} · нажмите на
             занятие, чтобы открыть карточку группы.
           </p>
         </div>
@@ -961,11 +961,11 @@ function groupColorClass(group: GroupView): string {
         <template #icon><CalendarDays class="h-5 w-5" aria-hidden="true" /></template>
 
         <div class="overflow-x-auto">
-          <div class="grid min-w-[72rem] grid-cols-7">
+          <div class="grid min-w-[56rem] grid-cols-7">
             <div
               v-for="day in week"
               :key="`head-${day.index}`"
-              class="border-b border-r border-gray-200 bg-white py-3.5 text-center text-theme-sm font-medium uppercase text-gray-500 last:border-r-0 dark:border-gray-800 dark:bg-gray-900"
+              class="border-b border-r border-gray-200 bg-white py-3.5 text-center text-theme-sm font-medium uppercase text-gray-500 dark:text-gray-400 last:border-r-0 dark:border-gray-800 dark:bg-gray-900"
             >
               {{ day.short }}
             </div>
@@ -973,14 +973,14 @@ function groupColorClass(group: GroupView): string {
             <div
               v-for="day in week"
               :key="day.index"
-              class="min-h-[24rem] border-r border-b border-gray-100 p-4 align-top last:border-r-0 dark:border-gray-800/70"
+              class="min-h-[24rem] border-r border-b border-gray-100 p-2 align-top last:border-r-0 dark:border-gray-800/70"
               :class="day.today ? 'bg-pitch-50/60 dark:bg-pitch-500/10' : ''"
             >
               <div class="mb-3.5 flex justify-end">
                 <span
                   class="grid h-10 w-10 place-items-center rounded-full font-semibold"
                   :class="
-                    day.today ? 'bg-pitch-600 text-white' : 'text-gray-700 dark:text-gray-300'
+                    day.today ? 'bg-pitch-700 text-white' : 'text-gray-700 dark:text-gray-300'
                   "
                 >
                   {{ day.date.getDate() }}
@@ -993,7 +993,7 @@ function groupColorClass(group: GroupView): string {
                   :key="`${entry.group.key}-${entry.lesson.dayLabel}-${entry.lesson.start}`"
                   type="button"
                   :aria-pressed="entry.group.key === scheduleSelectedGroup?.key"
-                  class="focus-ring block w-full truncate rounded-lg px-4 py-2.5 text-left font-medium transition-colors"
+                  class="focus-ring block w-full rounded-lg px-2.5 py-2 text-left text-theme-sm font-medium transition-colors"
                   :class="[
                     groupColorClass(entry.group),
                     entry.group.key === scheduleSelectedGroup?.key
@@ -1002,11 +1002,13 @@ function groupColorClass(group: GroupView): string {
                   ]"
                   @click="selectScheduleGroup(entry.group)"
                 >
-                  <span class="tabular-nums">{{ formatTime(entry.lesson.start) }}</span>
-                  {{ entry.group.name }}
+                  <span class="block text-theme-xs tabular-nums">{{
+                    formatTime(entry.lesson.start)
+                  }}</span>
+                  <span class="block [overflow-wrap:anywhere]">{{ entry.group.name }}</span>
                 </button>
               </div>
-              <p v-else class="text-theme-sm text-gray-400 dark:text-gray-500">Нет занятий</p>
+              <p v-else class="text-theme-xs text-gray-500 dark:text-gray-400">Нет занятий</p>
             </div>
           </div>
         </div>
@@ -1260,15 +1262,15 @@ function groupColorClass(group: GroupView): string {
                 <p class="text-theme-xs font-semibold uppercase text-gray-600 dark:text-gray-400">
                   Занятия
                 </p>
-                <ul class="mt-2 grid gap-2 sm:grid-cols-2">
+                <ul class="mt-2 grid gap-2 sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">
                   <li
                     v-for="lesson in selectedGroup.lessons"
                     :key="`${lesson.dayLabel}-${lesson.start}`"
                     class="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-theme-sm text-gray-800 dark:border-gray-800 dark:text-gray-200"
                   >
-                    <CalendarDays class="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+                    <CalendarDays class="h-4 w-4 shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
                     <span class="min-w-0 flex-1 truncate">{{ lesson.dayLabel }}</span>
-                    <Clock3 class="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+                    <Clock3 class="h-4 w-4 shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
                     <span class="tabular-nums">{{
                       formatTimeRange(lesson.start, lesson.end)
                     }}</span>
@@ -1359,8 +1361,8 @@ function groupColorClass(group: GroupView): string {
                 {{ groupForm.mode === 'create' ? 'Создать группу' : 'Изменить группу' }}
               </h2>
             </div>
-            <button type="button" :class="[buttonGhost, buttonSize.sm]" @click="closeGroupForm">
-              <X class="h-3.5 w-3.5" aria-hidden="true" />
+            <button type="button" aria-label="Закрыть" :class="[buttonGhost, buttonSize.sm]" @click="closeGroupForm">
+              <X class="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
@@ -1369,7 +1371,7 @@ function groupColorClass(group: GroupView): string {
               <label :class="labelClass" for="group-name">Название группы</label>
               <input id="group-name" v-model="groupForm.name" type="text" :class="input" />
             </div>
-            <div>
+            <div class="sm:col-span-2">
               <label :class="labelClass" for="group-cap">Вместимость</label>
               <input
                 id="group-cap"
@@ -1404,7 +1406,7 @@ function groupColorClass(group: GroupView): string {
             </div>
             <div>
               <label :class="labelClass" for="group-trainer">
-                Основной тренер<span class="text-error-600"> *</span>
+                Основной тренер<span class="text-error-600 dark:text-error-400"> *</span>
               </label>
               <select id="group-trainer" v-model="groupForm.trainerId" :class="selectNative">
                 <option value="" disabled>Выберите тренера</option>
@@ -1464,7 +1466,7 @@ function groupColorClass(group: GroupView): string {
               <input
                 v-model="groupForm.active"
                 type="checkbox"
-                class="h-4 w-4 rounded border-gray-300 text-pitch-600 focus:ring-pitch-500"
+                class="h-4 w-4 rounded border-gray-300 text-pitch-700 dark:text-pitch-400 focus:ring-pitch-500"
               />
               Активная группа
             </label>
@@ -1478,16 +1480,15 @@ function groupColorClass(group: GroupView): string {
                 :key="day.index"
                 type="button"
                 :aria-pressed="groupForm.selectedDays.includes(day.index)"
-                class="focus-ring flex min-h-12 flex-col items-center justify-center rounded-lg border py-2 text-theme-sm font-bold transition-colors"
+                class="focus-ring flex h-11 items-center justify-center rounded-lg border text-theme-sm font-bold transition-colors"
                 :class="
                   groupForm.selectedDays.includes(day.index)
-                    ? 'border-pitch-600 bg-pitch-600 text-white'
+                    ? 'border-pitch-700 bg-pitch-700 text-white'
                     : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:bg-transparent dark:text-gray-300 dark:hover:bg-white/[0.04]'
                 "
                 @click="toggleTrainingDay(day.index)"
               >
-                <span>{{ day.short.slice(0, 1) }}</span>
-                <span class="mt-0.5 text-[10px] font-medium opacity-75">{{ day.short }}</span>
+                {{ day.short }}
               </button>
             </div>
 
@@ -1555,7 +1556,7 @@ function groupColorClass(group: GroupView): string {
                 class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-theme-xs font-medium text-gray-700 dark:border-gray-800 dark:text-gray-300"
               >
                 {{ WEEKDAYS[weekday].short }}
-                <span class="tabular-nums text-gray-500">
+                <span class="tabular-nums text-gray-500 dark:text-gray-400">
                   {{ groupForm.generalStart || '--:--' }} - {{ groupForm.generalEnd || '--:--' }}
                 </span>
               </span>
@@ -1621,7 +1622,7 @@ function groupColorClass(group: GroupView): string {
           <div class="mt-6 flex justify-end gap-2">
             <button
               type="button"
-              :class="[buttonSecondary, buttonSize.sm]"
+              :class="[buttonSecondary, buttonSize.md]"
               :disabled="groupForm.saving"
               @click="closeGroupForm"
             >
@@ -1629,7 +1630,7 @@ function groupColorClass(group: GroupView): string {
             </button>
             <button
               type="submit"
-              :class="[buttonPrimary, buttonSize.sm]"
+              :class="[buttonPrimary, buttonSize.md]"
               :disabled="groupForm.saving"
             >
               <LoaderCircle
@@ -1675,7 +1676,7 @@ function groupColorClass(group: GroupView): string {
           <div class="mt-6 flex justify-end gap-2">
             <button
               type="button"
-              :class="[buttonSecondary, buttonSize.sm]"
+              :class="[buttonSecondary, buttonSize.md]"
               :disabled="deleteSaving"
               @click="closeDeleteConfirm"
             >
@@ -1683,7 +1684,7 @@ function groupColorClass(group: GroupView): string {
             </button>
             <button
               type="button"
-              :class="[buttonDanger, buttonSize.sm]"
+              :class="[buttonDanger, buttonSize.md]"
               :disabled="deleteSaving"
               @click="disableGroup"
             >
@@ -1711,14 +1712,14 @@ function groupColorClass(group: GroupView): string {
                 {{ selectedGroup.name }}
               </p>
             </div>
-            <button type="button" :class="[buttonGhost, buttonSize.sm]" @click="closeAssign">
-              <X class="h-3.5 w-3.5" aria-hidden="true" />
+            <button type="button" aria-label="Закрыть" :class="[buttonGhost, buttonSize.sm]" @click="closeAssign">
+              <X class="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
           <div class="relative mb-4">
             <Search
-              class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
+              class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 dark:text-gray-400"
               aria-hidden="true"
             />
             <input

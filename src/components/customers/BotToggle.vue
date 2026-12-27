@@ -75,7 +75,7 @@ async function toggle() {
         class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-theme-xs transition-transform"
         :class="on ? 'translate-x-5' : 'translate-x-0.5'"
       >
-        <Loader2 v-if="pending" class="h-3 w-3 animate-spin text-gray-500" />
+        <Loader2 v-if="pending" class="h-3 w-3 animate-spin text-gray-500 dark:text-gray-400" />
       </span>
     </button>
 

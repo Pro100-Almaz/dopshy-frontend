@@ -85,9 +85,9 @@ function timeOf(value: string): string {
       >
         <template #icon><Banknote class="h-5 w-5" aria-hidden="true" /></template>
         <template v-if="log">
-          <div class="overflow-x-auto">
-            <table class="w-full min-w-[44rem]">
-              <thead>
+          <div class="md:overflow-x-auto">
+            <table class="w-full max-md:block md:min-w-[44rem]">
+              <thead class="max-md:sr-only">
                 <tr class="border-b border-gray-200 dark:border-gray-800">
                   <th :class="th">Время</th>
                   <th :class="th">Ученик</th>
@@ -97,29 +97,30 @@ function timeOf(value: string): string {
                   <th :class="th">Кто принял</th>
                 </tr>
               </thead>
-              <tbody class="text-theme-sm text-gray-800 dark:text-gray-200">
+              <tbody class="text-theme-sm max-md:block text-gray-800 dark:text-gray-200">
                 <tr
                   v-for="item in log.payments"
                   :key="item.subscription_id"
-                  class="border-b border-gray-100 dark:border-gray-800/70"
+                  class="border-b border-gray-100 max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-1 max-md:px-5 max-md:py-3.5 dark:border-gray-800/70"
                 >
-                  <td :class="[td, 'tabular-nums']">{{ timeOf(item.confirmed_at) }}</td>
-                  <td :class="[td, 'font-semibold text-gray-900 dark:text-white']">
+                  <td :class="[td, 'tabular-nums max-md:order-6 max-md:p-0! max-md:text-right']">{{ timeOf(item.confirmed_at) }}</td>
+                  <td :class="[td, 'font-semibold text-gray-900 [overflow-wrap:anywhere] max-md:order-1 max-md:p-0! dark:text-white']">
                     {{ item.student_name || '—' }}
                   </td>
-                  <td :class="td">
+                  <td :class="[td, 'max-md:order-3 max-md:p-0!']">
                     {{ item.type_name || '—' }}
                     <StatusPill v-if="markOf(item.status)" class="whitespace-nowrap">
                       {{ markOf(item.status) }}
                     </StatusPill>
                   </td>
-                  <td :class="[td, 'whitespace-nowrap text-right font-semibold tabular-nums']">
+                  <td :class="[td, 'whitespace-nowrap text-right font-semibold tabular-nums max-md:order-2 max-md:p-0!']">
                     {{ formatTenge(item.amount) }}
                   </td>
-                  <td :class="td">
+                  <td :class="[td, 'max-md:order-4 max-md:p-0! max-md:text-right']">
                     {{ PAYMENT_METHOD_LABELS[item.payment_method] ?? item.payment_method }}
                   </td>
-                  <td :class="td">
+                  <td :class="[td, 'max-md:order-5 max-md:p-0!']">
+                    <span class="text-gray-600 dark:text-gray-400 md:hidden">Кто принял: </span>
                     {{ item.confirmed_by_name || item.confirmed_by_email || '—' }}
                   </td>
                 </tr>

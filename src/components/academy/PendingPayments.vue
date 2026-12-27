@@ -88,10 +88,10 @@ function onCancelled() {
         </p>
       </div>
     </div>
-    <p v-if="notice" class="px-5 pt-4 text-theme-sm text-pitch-700 sm:px-6" role="status">
+    <p v-if="notice" class="px-5 pt-4 text-theme-sm text-pitch-700 dark:text-pitch-400 sm:px-6" role="status">
       {{ notice }}
     </p>
-    <p v-if="actionError" class="px-5 pt-4 text-theme-sm text-error-700 sm:px-6" role="alert">
+    <p v-if="actionError" class="px-5 pt-4 text-theme-sm text-error-700 sm:px-6 dark:text-error-400" role="alert">
       {{ actionError }}
     </p>
     <StateBlock

@@ -168,7 +168,7 @@
               <template #label-right>
                 <router-link
                   to="/forgot-password"
-                  class="text-xs text-[#10B981] hover:text-[#059669] font-medium transition-colors focus:outline-none focus:underline"
+                  class="text-xs text-[#047857] hover:text-[#065F46] font-medium transition-colors focus:outline-none focus:underline"
                 >
                   Забыли пароль?
                 </router-link>
@@ -177,7 +177,7 @@
                 <button
                   type="button"
                   @click="showPassword = !showPassword"
-                  class="text-[#94A3B8] hover:text-[#64748B] transition-colors focus:outline-none"
+                  class="grid h-11 w-11 -mr-3 place-items-center text-[#64748B] hover:text-[#0F172A] transition-colors focus:outline-none"
                   :aria-label="
                     showPassword ? 'Скрыть пароль' : 'Показать пароль'
                   "
@@ -227,7 +227,7 @@
             <button
               type="submit"
               :disabled="authStore.loading"
-              class="w-full h-12 rounded-xl bg-[#10B981] hover:bg-[#059669] active:bg-[#047857] text-white font-semibold text-sm tracking-wide shadow-lg shadow-[#10B981]/25 hover:shadow-[#059669]/30 transition-all duration-200 flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-[#10B981] focus:ring-offset-2 disabled:opacity-60"
+              class="w-full h-12 rounded-xl bg-[#047857] hover:bg-[#065F46] active:bg-[#065F46] text-white font-semibold text-sm tracking-wide shadow-lg shadow-[#10B981]/25 hover:shadow-[#059669]/30 transition-all duration-200 flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-[#10B981] focus:ring-offset-2 disabled:opacity-60"
             >
               <Loader2
                 v-if="authStore.loading"
@@ -252,11 +252,11 @@
           </form>
 
           <!-- Help text -->
-          <p class="text-center text-sm text-[#94A3B8] mt-8">
+          <p class="text-center text-sm text-[#64748B] mt-8">
             Проблемы со входом?
             <button
               type="button"
-              class="text-[#10B981] hover:text-[#059669] font-medium transition-colors focus:outline-none focus:underline"
+              class="text-[#047857] hover:text-[#065F46] font-medium transition-colors focus:outline-none focus:underline"
             >
               Техническая поддержка
             </button>

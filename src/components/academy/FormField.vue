@@ -8,7 +8,7 @@ defineProps<{ id: string; label: string; required?: boolean; error?: string; hin
 <template>
   <div>
     <label :class="labelClass" :for="id">
-      {{ label }}<span v-if="required" class="text-error-600" title="Обязательное поле"> *</span>
+      {{ label }}<span v-if="required" class="text-error-600 dark:text-error-400" title="Обязательное поле"> *</span>
     </label>
     <slot />
     <p v-if="error" class="mt-1 text-theme-xs text-error-700 dark:text-error-400" role="alert">

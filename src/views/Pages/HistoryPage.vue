@@ -293,7 +293,7 @@ onUnmounted(() => {
               class="rounded-full px-3 py-1.5 text-theme-xs font-medium transition-colors"
               :class="
                 channel === c.key
-                  ? 'bg-success-500 text-white'
+                  ? 'bg-success-700 text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-white/5 dark:text-gray-300 dark:hover:bg-white/10'
               "
               @click="channel = c.key"
@@ -310,7 +310,7 @@ onUnmounted(() => {
                 v-model="startDate"
                 :config="startConfig"
                 placeholder="дд.мм.гггг"
-                class="h-9 w-full min-w-0 rounded-lg border border-gray-300 bg-transparent px-2.5 text-theme-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 sm:w-32"
+                class="h-11 w-full min-w-0 sm:h-9 rounded-lg border border-gray-300 bg-transparent px-2.5 text-theme-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 sm:w-32"
               />
             </div>
             <div class="flex flex-1 items-center gap-1.5 sm:flex-none">
@@ -319,7 +319,7 @@ onUnmounted(() => {
                 v-model="endDate"
                 :config="endConfig"
                 placeholder="дд.мм.гггг"
-                class="h-9 w-full min-w-0 rounded-lg border border-gray-300 bg-transparent px-2.5 text-theme-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 sm:w-32"
+                class="h-11 w-full min-w-0 sm:h-9 rounded-lg border border-gray-300 bg-transparent px-2.5 text-theme-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 sm:w-32"
               />
             </div>
             <button
@@ -335,7 +335,7 @@ onUnmounted(() => {
 
         <!-- Loading -->
         <div v-if="loading" class="flex min-h-[280px] items-center justify-center">
-          <Loader2 class="h-7 w-7 animate-spin text-success-600" aria-hidden="true" />
+          <Loader2 class="h-7 w-7 animate-spin text-success-700 dark:text-success-400" aria-hidden="true" />
           <span class="sr-only">Загрузка…</span>
         </div>
 
@@ -371,8 +371,8 @@ onUnmounted(() => {
 
         <!-- Table -->
         <div v-else class="max-w-full overflow-x-auto custom-scrollbar">
-          <table class="min-w-full">
-            <thead>
+          <table class="min-w-full max-md:block">
+            <thead class="max-md:sr-only">
               <tr class="border-b border-gray-200 dark:border-gray-700">
                 <th class="px-5 py-3 text-left sm:px-6">
                   <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">Дата</p>
@@ -389,11 +389,11 @@ onUnmounted(() => {
               </tr>
             </thead>
 
-            <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+            <tbody class="divide-y max-md:block divide-gray-200 dark:divide-gray-700">
               <tr
                 v-for="e in rows"
                 :key="e.id"
-                class="transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500/40"
+                class="transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-1.5 max-md:px-5 max-md:py-3.5 focus-visible:ring-brand-500/40"
                 :class="
                   e.booking_id !== null
                     ? 'cursor-pointer hover:bg-gray-50 dark:hover:bg-white/[0.02]'
@@ -407,14 +407,14 @@ onUnmounted(() => {
                 @keydown.space.prevent="e.booking_id !== null && (selectedBookingId = e.booking_id)"
               >
                 <!-- Date -->
-                <td class="whitespace-nowrap px-5 py-4 sm:px-6">
+                <td class="whitespace-nowrap px-5 py-4 max-md:order-1 max-md:p-0! sm:px-6">
                   <span class="block text-gray-600 text-theme-sm dark:text-gray-300">
                     {{ formatDateTime(e.created_at) }}
                   </span>
                 </td>
 
                 <!-- Source -->
-                <td class="whitespace-nowrap px-5 py-4 sm:px-6">
+                <td class="whitespace-nowrap px-5 py-4 max-md:order-4 max-md:col-span-2 max-md:p-0! sm:px-6">
                   <span
                     class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-theme-xs font-medium"
                     :class="e.meta.badgeClass"
@@ -426,7 +426,7 @@ onUnmounted(() => {
                 </td>
 
                 <!-- Booking id -->
-                <td class="whitespace-nowrap px-5 py-4 sm:px-6">
+                <td class="whitespace-nowrap px-5 py-4 max-md:order-2 max-md:p-0! sm:px-6">
                   <span class="text-gray-500 text-theme-sm dark:text-gray-400">
                     <template v-if="e.booking_id !== null">#{{ e.booking_id }}</template>
                     <template v-else-if="e.discount_id !== null"
@@ -440,7 +440,7 @@ onUnmounted(() => {
                 </td>
 
                 <!-- Description -->
-                <td class="px-5 py-4 sm:px-6">
+                <td class="px-5 py-4 max-md:order-3 max-md:col-span-2 max-md:p-0! sm:px-6">
                   <span class="block text-gray-800 text-theme-sm dark:text-white/90">
                     {{ e.description }}
                   </span>
@@ -456,10 +456,10 @@ onUnmounted(() => {
           class="flex flex-col gap-3 border-t border-gray-200 px-5 py-4 dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between sm:px-6"
         >
           <p class="text-theme-xs text-gray-500 dark:text-gray-400">Показано {{ rangeLabel }}</p>
-          <nav class="flex items-center gap-1" aria-label="Пагинация">
+          <nav class="flex flex-wrap items-center gap-1" aria-label="Пагинация">
             <button
               type="button"
-              class="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]"
+              class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border sm:h-9 sm:w-9 border-gray-300 text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]"
               :disabled="page <= 1"
               aria-label="Предыдущая страница"
               @click="goTo(page - 1)"
@@ -470,16 +470,16 @@ onUnmounted(() => {
             <template v-for="(item, i) in pageItems" :key="i">
               <span
                 v-if="item === '…'"
-                class="flex h-9 w-9 items-center justify-center text-theme-sm text-gray-400"
+                class="flex h-9 w-6 items-center justify-center text-theme-sm text-gray-500 dark:text-gray-400 sm:w-9"
                 >…</span
               >
               <button
                 v-else
                 type="button"
-                class="flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-theme-sm font-medium transition-colors"
+                class="flex h-11 min-w-11 items-center sm:h-9 sm:min-w-9 justify-center rounded-lg border px-2 text-theme-sm font-medium transition-colors"
                 :class="
                   item === page
-                    ? 'border-success-500 bg-success-500 text-white'
+                    ? 'border-success-700 bg-success-700 text-white'
                     : 'border-gray-300 text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]'
                 "
                 :aria-current="item === page ? 'page' : undefined"
@@ -491,7 +491,7 @@ onUnmounted(() => {
 
             <button
               type="button"
-              class="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]"
+              class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border sm:h-9 sm:w-9 border-gray-300 text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]"
               :disabled="page >= totalPages"
               aria-label="Следующая страница"
               @click="goTo(page + 1)"

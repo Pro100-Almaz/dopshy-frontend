@@ -279,7 +279,7 @@ const STATUS_TABS: { value: 'all' | TrialOutcome; label: string }[] = [
 
 const tabClass = (active: boolean) =>
   [
-    'focus-ring rounded-lg px-3 py-1.5 text-theme-xs font-semibold transition-colors duration-150',
+    'focus-ring inline-flex h-10 items-center rounded-lg px-3 text-theme-xs font-semibold sm:h-7.5 transition-colors duration-150',
     active
       ? 'bg-white text-gray-900 shadow-theme-xs dark:bg-gray-800 dark:text-white'
       : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200',
@@ -339,7 +339,7 @@ const tabClass = (active: boolean) =>
     <section :class="panel">
       <!-- Фильтры -->
       <div class="border-b border-gray-200 px-5 py-4 dark:border-gray-800 sm:px-6">
-        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex flex-col items-start gap-3">
           <div
             role="tablist"
             aria-label="Статус пробного"
@@ -364,7 +364,7 @@ const tabClass = (active: boolean) =>
             </button>
           </div>
 
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div class="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <div class="relative sm:w-52">
               <label class="sr-only" for="trial-group">Группа</label>
               <select id="trial-group" v-model="filters.groupId" :class="select">
@@ -385,7 +385,7 @@ const tabClass = (active: boolean) =>
             <div class="relative sm:w-64">
               <label class="sr-only" for="trial-search">Поиск</label>
               <Search
-                class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
+                class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 dark:text-gray-400"
                 aria-hidden="true"
               />
               <input
@@ -457,17 +457,17 @@ const tabClass = (active: boolean) =>
             </div>
 
             <!-- Таблица: десктоп -->
-            <table class="hidden w-full xl:table">
+            <table class="hidden w-full table-fixed xl:table">
               <!-- Заголовки только для скринридеров. sr-only на самом <thead>
                    выносит секцию таблицы из потока (position: absolute), и Chrome
                    из-за этого не отрисовывал страницу целиком до ресайза. -->
               <thead>
                 <tr>
-                  <th class="p-0"><span class="sr-only">Ребёнок</span></th>
-                  <th class="p-0"><span class="sr-only">Контакт</span></th>
-                  <th class="p-0"><span class="sr-only">Занятие</span></th>
-                  <th class="p-0"><span class="sr-only">Статус</span></th>
-                  <th class="p-0"><span class="sr-only">Действия</span></th>
+                  <th class="w-[23%] p-0"><span class="sr-only">Ребёнок</span></th>
+                  <th class="w-[18%] p-0"><span class="sr-only">Контакт</span></th>
+                  <th class="w-[16%] p-0"><span class="sr-only">Занятие</span></th>
+                  <th class="w-[19%] p-0"><span class="sr-only">Статус</span></th>
+                  <th class="w-[24%] p-0"><span class="sr-only">Действия</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -476,7 +476,7 @@ const tabClass = (active: boolean) =>
                   :key="row.trial.trial_id"
                   class="border-b border-gray-100 transition-colors last:border-0 hover:bg-gray-50 dark:border-gray-800/70 dark:hover:bg-white/[0.02]"
                 >
-                  <td :class="[td, 'w-[24%]']">
+                  <td :class="td">
                     <PersonCell
                       :name="row.trial.child_name"
                       :age="row.trial.child_age"
@@ -491,7 +491,7 @@ const tabClass = (active: boolean) =>
                     </p>
                   </td>
 
-                  <td :class="[td, 'w-[19%]']">
+                  <td :class="td">
                     <ContactActions
                       :phone="row.trial.phone"
                       :language="normalizeLanguage(row.trial.language)"
@@ -502,7 +502,7 @@ const tabClass = (active: boolean) =>
                     />
                   </td>
 
-                  <td :class="[td, 'w-[19%]']">
+                  <td :class="td">
                     <span class="block text-theme-sm font-medium text-gray-900 dark:text-white">
                       {{ row.groupName }}
                     </span>
@@ -517,7 +517,7 @@ const tabClass = (active: boolean) =>
                     </span>
                   </td>
 
-                  <td :class="[td, 'w-[20%]']">
+                  <td :class="td">
                     <StatusPill :tone="row.tone">{{ row.outcomeLabel }}</StatusPill>
                     <p
                       v-if="row.botMessage"
@@ -532,7 +532,7 @@ const tabClass = (active: boolean) =>
                     </p>
                   </td>
 
-                  <td :class="[td, 'w-[18%]']">
+                  <td :class="td">
                     <div class="flex flex-col items-start gap-2">
                       <AttendanceControl
                         :trial="row.trial"

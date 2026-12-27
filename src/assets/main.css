@@ -223,6 +223,11 @@ layer(base);
   ::file-selector-button {
     border-color: var(--color-gray-200, currentColor);
   }
+  .dark *,
+  .dark ::after,
+  .dark ::before {
+    border-color: var(--color-gray-700);
+  }
   button:not(:disabled),
   [role='button']:not(:disabled) {
     cursor: pointer;
@@ -286,7 +291,7 @@ layer(base);
   width: 100%;
   border-radius: 0.5rem;
   border: 1px solid var(--color-gray-300);
-  background: white;
+  background-color: white;
   padding: 0.625rem 0.875rem;
   font-size: 0.875rem;
   color: var(--color-gray-800);
@@ -298,13 +303,24 @@ layer(base);
   }
 
   &:disabled {
-    background: var(--color-gray-50);
+    background-color: var(--color-gray-50);
     color: var(--color-gray-500);
+  }
+
+  .dark & {
+    border-color: var(--color-gray-700);
+    background-color: var(--color-gray-900);
+    color: white;
+
+    &:disabled {
+      background-color: var(--color-gray-800);
+      color: var(--color-gray-400);
+    }
   }
 }
 
 @utility menu-item {
-  @apply relative flex items-center w-full gap-3 px-3 py-2 font-medium rounded-lg text-theme-sm;
+  @apply relative flex items-center w-full gap-3 px-3 py-2 font-medium rounded-lg text-theme-sm max-lg:min-h-11;
 }
 
 @utility menu-item-active {

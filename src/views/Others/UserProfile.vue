@@ -46,29 +46,29 @@
 
         <dl class="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
           <div>
-            <dt class="mb-1 text-xs font-medium uppercase tracking-wide text-gray-400">Имя</dt>
+            <dt class="mb-1 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Имя</dt>
             <dd class="text-sm font-medium text-gray-800 dark:text-white/90">
               {{ user?.name || '—' }}
             </dd>
           </div>
           <div>
-            <dt class="mb-1 text-xs font-medium uppercase tracking-wide text-gray-400">Эл. почта</dt>
+            <dt class="mb-1 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Эл. почта</dt>
             <dd class="text-sm font-medium text-gray-800 dark:text-white/90">
               {{ user?.email || '—' }}
             </dd>
           </div>
           <div>
-            <dt class="mb-1 text-xs font-medium uppercase tracking-wide text-gray-400">Телефон</dt>
+            <dt class="mb-1 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Телефон</dt>
             <dd class="text-sm font-medium text-gray-800 dark:text-white/90">
               {{ user?.phone || 'Не указан' }}
             </dd>
           </div>
           <div>
-            <dt class="mb-1 text-xs font-medium uppercase tracking-wide text-gray-400">Роль</dt>
+            <dt class="mb-1 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Роль</dt>
             <dd class="text-sm font-medium text-gray-800 dark:text-white/90">{{ roleLabel }}</dd>
           </div>
           <div>
-            <dt class="mb-1 text-xs font-medium uppercase tracking-wide text-gray-400">ID аккаунта</dt>
+            <dt class="mb-1 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">ID аккаунта</dt>
             <dd class="text-sm font-medium text-gray-800 dark:text-white/90">
               {{ user?.id || '—' }}
             </dd>

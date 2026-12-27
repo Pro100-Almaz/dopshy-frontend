@@ -70,24 +70,26 @@ function setSchedule(schedule: PlanDraft['schedule']) {
         class="rounded-xl border px-4 py-3 text-left transition-colors"
         :class="
           draft.mode === m.value
-            ? 'border-success-600 bg-success-50 ring-1 ring-success-600'
-            : 'border-gray-200 hover:bg-gray-50'
+            ? 'border-success-600 bg-success-50 ring-1 ring-success-600 dark:bg-success-500/10'
+            : 'border-gray-200 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-white/[0.06]'
         "
         :aria-pressed="draft.mode === m.value"
         @click="draft.mode = m.value"
       >
-        <span class="block text-sm font-semibold text-gray-900">{{ m.title }}</span>
-        <span class="mt-0.5 block text-xs text-gray-500">{{ m.hint }}</span>
+        <span class="block text-sm font-semibold text-gray-900 dark:text-white">{{ m.title }}</span>
+        <span class="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">{{ m.hint }}</span>
       </button>
     </div>
 
     <template v-if="draft.mode === 'static'">
-      <div class="inline-flex w-fit rounded-lg bg-gray-100 p-1 text-sm">
+      <div class="inline-flex w-fit rounded-lg bg-gray-100 p-1 text-sm dark:bg-white/[0.06]">
         <button
           type="button"
           class="rounded-md px-3 py-1.5 font-medium"
           :class="
-            draft.schedule === 'frequency' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
+            draft.schedule === 'frequency'
+              ? 'bg-white text-gray-900 shadow-sm dark:bg-gray-900 dark:text-white'
+              : 'text-gray-500 dark:text-gray-400'
           "
           @click="setSchedule('frequency')"
         >
@@ -96,23 +98,27 @@ function setSchedule(schedule: PlanDraft['schedule']) {
         <button
           type="button"
           class="rounded-md px-3 py-1.5 font-medium"
-          :class="draft.schedule === 'dates' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'"
+          :class="
+            draft.schedule === 'dates'
+              ? 'bg-white text-gray-900 shadow-sm dark:bg-gray-900 dark:text-white'
+              : 'text-gray-500 dark:text-gray-400'
+          "
           @click="setSchedule('dates')"
         >
           Свои даты
         </button>
       </div>
 
-      <div v-if="draft.schedule === 'frequency'" class="grid gap-4 sm:grid-cols-3">
-        <label class="grid gap-1.5 text-sm font-medium text-gray-700">
+      <div v-if="draft.schedule === 'frequency'" class="grid items-start gap-4 sm:grid-cols-3">
+        <label class="grid gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">
           Периодичность
-          <select v-model="draft.frequency" class="contract-input">
+          <select v-model="draft.frequency" class="contract-input select-arrow">
             <option v-for="[value, label] in FREQUENCIES" :key="value" :value="value">
               {{ label }}
             </option>
           </select>
         </label>
-        <label class="grid gap-1.5 text-sm font-medium text-gray-700">
+        <label class="grid gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">
           Количество платежей
           <input
             v-model="draft.installments"
@@ -124,7 +130,7 @@ function setSchedule(schedule: PlanDraft['schedule']) {
             class="contract-input"
           />
         </label>
-        <label class="grid gap-1.5 text-sm font-medium text-gray-700">
+        <label class="grid gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">
           Первый платёж
           <input
             v-model="draft.first_due_date"
@@ -133,14 +139,18 @@ function setSchedule(schedule: PlanDraft['schedule']) {
             :max="endDate"
             class="contract-input"
           />
-          <span class="text-xs font-normal text-gray-500"> Пусто — с даты начала договора </span>
+          <span class="text-xs font-normal text-gray-500 dark:text-gray-400">
+            Пусто — с даты начала договора
+          </span>
         </label>
       </div>
 
       <div v-else class="grid gap-2">
-        <p class="text-sm font-medium text-gray-700">Даты платежей</p>
+        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Даты платежей</p>
         <div v-for="(date, index) in draft.due_dates" :key="index" class="flex items-center gap-2">
-          <span class="w-6 text-right text-sm text-gray-500">{{ index + 1 }}.</span>
+          <span class="w-6 text-right text-sm text-gray-500 dark:text-gray-400"
+            >{{ index + 1 }}.</span
+          >
           <input
             :value="date"
             type="date"
@@ -151,7 +161,7 @@ function setSchedule(schedule: PlanDraft['schedule']) {
           />
           <button
             type="button"
-            class="grid h-9 w-9 place-items-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+            class="grid h-11 w-11 place-items-center sm:h-9 sm:w-9 rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/[0.06] dark:hover:text-gray-200"
             aria-label="Удалить дату"
             @click="removeDate(index)"
           >
@@ -160,7 +170,7 @@ function setSchedule(schedule: PlanDraft['schedule']) {
         </div>
         <button
           type="button"
-          class="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-success-700 hover:underline"
+          class="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-success-700 hover:underline dark:text-success-400"
           @click="addDate"
         >
           <Plus class="h-4 w-4" aria-hidden="true" />
@@ -168,13 +178,13 @@ function setSchedule(schedule: PlanDraft['schedule']) {
         </button>
       </div>
 
-      <p class="text-xs text-gray-500">
+      <p class="text-xs text-gray-500 dark:text-gray-400">
         Каждый платёж отправляется в 13:00 по Алматы в свою дату. Суммы по умолчанию делятся
         поровну, остаток — на последний платёж.
       </p>
     </template>
 
-    <p v-else-if="draft.mode === 'dynamic'" class="text-sm text-gray-600">
+    <p v-else-if="draft.mode === 'dynamic'" class="text-sm text-gray-600 dark:text-gray-400">
       Платёж создаётся на каждую бронь договора и отправляется, когда бронь заканчивается. Сумма
       считается в момент отправки: остаток по договору делится на ещё не отправленные платежи.
     </p>

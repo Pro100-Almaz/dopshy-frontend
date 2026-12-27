@@ -355,20 +355,23 @@ function onEditClose() {
 
     <div
       v-if="errorMessage"
-      class="mb-4 flex items-start gap-2 rounded-lg border border-error-200 bg-error-50 px-4 py-3 text-sm text-gray-700"
+      class="mb-4 flex items-start gap-2 rounded-lg border border-error-200 bg-error-50 px-4 py-3 text-sm text-gray-700 dark:border-error-500/30 dark:bg-error-500/10 dark:text-gray-300"
     >
       <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0 text-error-500" aria-hidden="true" />
       <span>{{ errorMessage }}</span>
     </div>
     <div
       v-if="successMessage"
-      class="mb-4 flex items-start gap-2 rounded-lg border border-success-200 bg-success-50 px-4 py-3 text-sm text-gray-700"
+      class="mb-4 flex items-start gap-2 rounded-lg border border-success-200 bg-success-50 px-4 py-3 text-sm text-gray-700 dark:border-success-500/30 dark:bg-success-500/10 dark:text-gray-300"
     >
-      <CheckCircle2 class="mt-0.5 h-4 w-4 shrink-0 text-success-600" aria-hidden="true" />
+      <CheckCircle2
+        class="mt-0.5 h-4 w-4 shrink-0 text-success-700 dark:text-success-400"
+        aria-hidden="true"
+      />
       <span class="flex-1">{{ successMessage }}</span>
       <button
         type="button"
-        class="text-gray-400 hover:text-gray-700"
+        class="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
         aria-label="Скрыть"
         @click="successMessage = ''"
       >
@@ -397,12 +400,12 @@ function onEditClose() {
               v-model="search"
               type="search"
               placeholder="Поиск по клиенту или телефону"
-              class="h-10 w-full rounded-lg border border-gray-300 bg-transparent pl-9 pr-3 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+              class="h-11 w-full rounded-lg border border-gray-300 bg-transparent pl-9 sm:h-10 pr-3 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
             />
           </div>
           <button
             type="button"
-            class="inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-success-600 px-4 text-sm font-semibold text-white hover:bg-success-700"
+            class="inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap sm:h-10 rounded-lg bg-success-700 px-4 text-sm font-semibold text-white hover:bg-success-800"
             @click="openCreate"
           >
             <Plus class="h-4 w-4" aria-hidden="true" />
@@ -412,7 +415,10 @@ function onEditClose() {
       </div>
 
       <div v-if="loading" class="flex min-h-[260px] items-center justify-center">
-        <Loader2 class="h-7 w-7 animate-spin text-success-600" aria-hidden="true" />
+        <Loader2
+          class="h-7 w-7 animate-spin text-success-700 dark:text-success-400"
+          aria-hidden="true"
+        />
       </div>
 
       <div
@@ -505,7 +511,7 @@ function onEditClose() {
                     </span>
                     <span
                       v-if="contract.notes"
-                      class="mt-0.5 hidden max-w-[12rem] truncate text-theme-xs italic text-gray-400 md:block"
+                      class="mt-0.5 hidden max-w-[12rem] truncate text-theme-xs italic text-gray-500 dark:text-gray-400 md:block"
                       :title="contract.notes"
                     >
                       {{ contract.notes }}
@@ -552,7 +558,7 @@ function onEditClose() {
                 <div class="relative inline-flex">
                   <button
                     type="button"
-                    class="grid h-9 w-9 place-items-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/5"
+                    class="grid h-9 w-9 place-items-center rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/5 dark:hover:text-white"
                     aria-label="Действия"
                     @click="toggleActions(contract.id, $event)"
                   >
@@ -588,7 +594,7 @@ function onEditClose() {
                       </button>
                       <button
                         type="button"
-                        class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-error-600 hover:bg-error-50 disabled:opacity-50"
+                        class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-error-600 hover:bg-error-50 disabled:opacity-50 dark:text-error-400 dark:hover:bg-error-500/10"
                         :disabled="deletingId === contract.id"
                         @click="onDelete(contract)"
                       >
@@ -619,7 +625,7 @@ function onEditClose() {
         <div class="flex items-center gap-2">
           <button
             type="button"
-            class="grid h-9 w-9 place-items-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 dark:border-gray-700 dark:text-gray-300"
+            class="grid h-11 w-11 place-items-center rounded-lg border sm:h-9 sm:w-9 border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.06]"
             :disabled="!hasPrev || loading"
             aria-label="Предыдущая страница"
             @click="prevPage"
@@ -628,7 +634,7 @@ function onEditClose() {
           </button>
           <button
             type="button"
-            class="grid h-9 w-9 place-items-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 dark:border-gray-700 dark:text-gray-300"
+            class="grid h-11 w-11 place-items-center rounded-lg border sm:h-9 sm:w-9 border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.06]"
             :disabled="!hasNext || loading"
             aria-label="Следующая страница"
             @click="nextPage"
@@ -661,7 +667,7 @@ function onEditClose() {
             </div>
             <button
               type="button"
-              class="-mr-2 -mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/5"
+              class="-mr-2 -mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/5 dark:hover:text-white"
               aria-label="Закрыть"
               @click="detailContract = null"
             >
@@ -684,7 +690,7 @@ function onEditClose() {
                 <a
                   v-if="detailContract.phone"
                   :href="`tel:${detailContract.phone}`"
-                  class="text-theme-xs text-success-600 dark:text-success-500"
+                  class="text-theme-xs text-success-700 dark:text-success-500"
                 >
                   {{ detailContract.phone }}
                 </a>
@@ -748,7 +754,7 @@ function onEditClose() {
           <div class="shrink-0 border-t border-gray-100 px-5 py-4 dark:border-gray-800 grid gap-2">
             <button
               type="button"
-              class="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-success-600 px-4 text-sm font-semibold text-white hover:bg-success-700"
+              class="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-success-700 px-4 text-sm font-semibold text-white hover:bg-success-800"
               @click="openPayments(detailContract)"
             >
               <Wallet class="h-4 w-4" aria-hidden="true" />
@@ -765,7 +771,7 @@ function onEditClose() {
               </button>
               <button
                 type="button"
-                class="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-error-200 px-4 text-sm font-semibold text-error-600 hover:bg-error-50 disabled:opacity-50 dark:border-error-500/30 dark:hover:bg-error-500/10"
+                class="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-error-200 px-4 text-sm font-semibold text-error-600 hover:bg-error-50 disabled:opacity-50 dark:border-error-500/30 dark:hover:bg-error-500/10 dark:text-error-400"
                 :disabled="deletingId === detailContract.id"
                 @click="onDelete(detailContract)"
               >
@@ -790,18 +796,20 @@ function onEditClose() {
 
     <dialog
       ref="editDialog"
-      class="contract-dialog m-auto w-[min(38rem,94vw)] max-h-[calc(100dvh-1.5rem)] rounded-2xl border border-gray-200 bg-white p-0 text-gray-800 shadow-xl"
+      class="contract-dialog m-auto w-[min(38rem,94vw)] max-h-[calc(100dvh-1.5rem)] rounded-2xl border border-gray-200 bg-white p-0 text-gray-800 shadow-xl dark:border-gray-800 dark:bg-gray-900 dark:text-white/90"
       @close="onEditClose"
     >
       <div class="flex max-h-[calc(100dvh-1.5rem)] flex-col">
-        <div class="flex items-center justify-between gap-4 border-b border-gray-200 px-5 py-4">
+        <div
+          class="flex items-center justify-between gap-4 border-b border-gray-200 px-5 py-4 dark:border-gray-800"
+        >
           <div class="flex min-w-0 items-center gap-1">
             <ModalBackButton v-if="detailContract" @back="cancelEdit" />
-            <h2 class="text-lg font-bold text-gray-900">Изменить контракт</h2>
+            <h2 class="text-lg font-bold text-gray-900 dark:text-white">Изменить контракт</h2>
           </div>
           <button
             type="button"
-            class="grid h-9 w-9 place-items-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+            class="grid h-9 w-9 place-items-center rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/[0.06] dark:hover:text-white"
             aria-label="Закрыть"
             @click="editOpen = false"
           >
@@ -810,32 +818,32 @@ function onEditClose() {
         </div>
         <div class="min-h-0 flex-1 overflow-auto px-4 py-4 sm:px-5">
           <div class="grid gap-4">
-            <label class="grid gap-1.5 text-sm font-medium text-gray-700">
+            <label class="grid gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">
               Клиент или компания
               <input v-model="form.customer_name" class="contract-input" />
             </label>
-            <label class="grid gap-1.5 text-sm font-medium text-gray-700">
+            <label class="grid gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">
               Телефон
               <input v-model="form.phone" type="tel" class="contract-input" />
             </label>
             <div class="grid gap-4 sm:grid-cols-2">
-              <label class="grid gap-1.5 text-sm font-medium text-gray-700">
+              <label class="grid gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">
                 Начало
                 <input v-model="form.start_date" type="date" class="contract-input" />
               </label>
-              <label class="grid gap-1.5 text-sm font-medium text-gray-700">
+              <label class="grid gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">
                 Окончание
                 <input v-model="form.end_date" type="date" class="contract-input" />
               </label>
             </div>
             <div class="grid gap-4 sm:grid-cols-2">
-              <label class="grid gap-1.5 text-sm font-medium text-gray-700">
+              <label class="grid gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">
                 Сумма договора
                 <input v-model="form.price" type="number" min="1" step="1" class="contract-input" />
               </label>
-              <label class="grid gap-1.5 text-sm font-medium text-gray-700">
+              <label class="grid gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">
                 Статус
-                <select v-model="form.status" class="contract-input">
+                <select v-model="form.status" class="contract-input select-arrow">
                   <option
                     v-for="(label, status) in CONTRACT_STATUS_LABEL"
                     :key="status"
@@ -846,7 +854,7 @@ function onEditClose() {
                 </select>
               </label>
             </div>
-            <label class="grid gap-1.5 text-sm font-medium text-gray-700">
+            <label class="grid gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">
               Заметка
               <textarea v-model="form.notes" rows="3" class="contract-input resize-none" />
             </label>
@@ -854,17 +862,19 @@ function onEditClose() {
           <p v-if="formTouched && formError" class="mt-4 text-sm text-error-500">{{ formError }}</p>
           <p v-if="editError" class="mt-4 text-sm text-error-500">{{ editError }}</p>
         </div>
-        <div class="flex items-center justify-end gap-2 border-t border-gray-200 px-5 py-4">
+        <div
+          class="flex items-center justify-end gap-2 border-t border-gray-200 px-5 py-4 dark:border-gray-800"
+        >
           <button
             type="button"
-            class="rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+            class="rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-white/[0.06]"
             @click="cancelEdit"
           >
             Отмена
           </button>
           <button
             type="button"
-            class="inline-flex items-center gap-2 rounded-lg bg-success-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-success-700 disabled:opacity-50"
+            class="inline-flex items-center gap-2 rounded-lg bg-success-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-success-800 disabled:opacity-50"
             :disabled="saving"
             @click="submitEdit"
           >

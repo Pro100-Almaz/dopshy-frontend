@@ -179,7 +179,7 @@ function onBackdropClick(e: MouseEvent) {
         <button
           type="button"
           :disabled="store.count === 0"
-          class="rounded-full bg-success-600 px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-success-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
+          class="rounded-full bg-success-700 px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-success-800 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
           @click="emit('close')"
         >
           Готово

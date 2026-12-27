@@ -515,18 +515,20 @@ onUnmounted(() => {
 <template>
   <dialog
     ref="dialog"
-    class="contract-dialog m-auto w-[min(72rem,96vw)] max-h-[calc(100dvh-1.5rem)] rounded-2xl border border-gray-200 bg-white p-0 text-gray-800 shadow-xl"
+    class="contract-dialog m-auto w-[min(72rem,96vw)] max-h-[calc(100dvh-1.5rem)] rounded-2xl border border-gray-200 bg-white p-0 text-gray-800 shadow-xl dark:border-gray-800 dark:bg-gray-900 dark:text-white/90"
     @close="onClose"
   >
     <div class="flex max-h-[calc(100dvh-1.5rem)] flex-col">
-      <div class="flex items-center justify-between gap-4 border-b border-gray-200 px-5 py-4">
+      <div
+        class="flex items-center justify-between gap-4 border-b border-gray-200 px-5 py-4 dark:border-gray-800"
+      >
         <div>
-          <h2 class="text-lg font-bold text-gray-900">Новый контракт</h2>
-          <p class="mt-0.5 text-sm text-gray-500">{{ STEPS[step - 1].hint }}</p>
+          <h2 class="text-lg font-bold text-gray-900 dark:text-white">Новый контракт</h2>
+          <p class="mt-0.5 text-sm text-gray-500 dark:text-gray-400">{{ STEPS[step - 1].hint }}</p>
         </div>
         <button
           type="button"
-          class="grid h-9 w-9 place-items-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+          class="grid h-11 w-11 place-items-center sm:h-9 sm:w-9 rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
           aria-label="Закрыть"
           @click="open = false"
         >
@@ -542,10 +544,10 @@ onUnmounted(() => {
               class="w-full truncate rounded-lg px-2 py-2 text-center font-medium sm:px-3 sm:text-left"
               :class="
                 step === s.step
-                  ? 'bg-success-50 text-success-700'
+                  ? 'bg-success-50 text-success-700 dark:bg-success-500/10 dark:text-success-400'
                   : s.step < step
-                    ? 'bg-gray-50 text-gray-700 hover:bg-gray-100'
-                    : 'bg-gray-50 text-gray-400'
+                    ? 'bg-gray-50 text-gray-700 hover:bg-gray-100 dark:bg-white/[0.04] dark:text-gray-300 dark:hover:bg-white/[0.06]'
+                    : 'bg-gray-50 text-gray-500 dark:bg-white/[0.04] dark:text-gray-400'
               "
               :aria-current="step === s.step ? 'step' : undefined"
               @click="goTo(s.step)"
@@ -558,11 +560,11 @@ onUnmounted(() => {
 
         <!-- 1. Клиент -->
         <div v-if="step === 1" class="grid gap-4 lg:grid-cols-2">
-          <label class="grid gap-1.5 text-sm font-medium text-gray-700">
+          <label class="grid gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">
             Клиент или компания
             <input v-model="form.customer_name" maxlength="100" class="contract-input" />
           </label>
-          <label class="grid gap-1.5 text-sm font-medium text-gray-700">
+          <label class="grid gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">
             Телефон
             <input
               v-model="form.phone"
@@ -571,7 +573,9 @@ onUnmounted(() => {
               class="contract-input"
             />
           </label>
-          <label class="grid gap-1.5 text-sm font-medium text-gray-700 lg:col-span-2">
+          <label
+            class="grid gap-1.5 text-sm font-medium text-gray-700 lg:col-span-2 dark:text-gray-300"
+          >
             Заметка
             <textarea v-model="form.notes" rows="3" class="contract-input resize-none" />
           </label>
@@ -579,11 +583,11 @@ onUnmounted(() => {
 
         <!-- 2. Период -->
         <div v-else-if="step === 2" class="grid gap-4 lg:grid-cols-2">
-          <label class="grid gap-1.5 text-sm font-medium text-gray-700">
+          <label class="grid gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">
             Начало
             <input v-model="form.start_date" type="date" class="contract-input" />
           </label>
-          <label class="grid gap-1.5 text-sm font-medium text-gray-700">
+          <label class="grid gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">
             Окончание
             <input
               v-model="form.end_date"
@@ -608,40 +612,48 @@ onUnmounted(() => {
           class="grid gap-4 lg:min-h-[34rem] lg:grid-cols-[16rem_minmax(0,1fr)]"
         >
           <aside class="space-y-4">
-            <label class="grid gap-1.5 text-sm font-medium text-gray-700">
+            <label class="grid gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">
               Поле
-              <select v-model="selectedFieldId" class="contract-input">
+              <select v-model="selectedFieldId" class="contract-input select-arrow">
                 <option v-for="field in fields" :key="field.id" :value="field.id">
                   {{ field.name }}
                 </option>
               </select>
             </label>
 
-            <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
-              <p class="text-xs text-gray-500">Период договора</p>
-              <p class="mt-1 text-sm font-semibold text-gray-900">{{ periodLabel }}</p>
+            <div
+              class="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-white/[0.04]"
+            >
+              <p class="text-xs text-gray-500 dark:text-gray-400">Период договора</p>
+              <p class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">
+                {{ periodLabel }}
+              </p>
               <button
                 type="button"
-                class="mt-1 text-xs font-semibold text-success-700 hover:underline"
+                class="mt-1 text-xs font-semibold text-success-700 hover:underline dark:text-success-400"
                 @click="goTo(2)"
               >
                 Изменить период
               </button>
             </div>
 
-            <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
-              <p class="text-xs text-gray-500">Выбрано интервалов</p>
-              <p class="mt-1 text-2xl font-bold text-gray-900">
+            <div
+              class="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-white/[0.04]"
+            >
+              <p class="text-xs text-gray-500 dark:text-gray-400">Выбрано интервалов</p>
+              <p class="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
                 {{ bookingStore.intervals.length }}
               </p>
-              <p class="mt-1 text-sm text-gray-500">{{ bookingStore.count }} получасовых слотов</p>
-              <p class="mt-2 text-xs text-gray-500">
+              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                {{ bookingStore.count }} получасовых слотов
+              </p>
+              <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
                 Правый клик (или удержание) по интервалу — повтор до конца договора.
               </p>
               <button
                 v-if="bookingStore.count > 0"
                 type="button"
-                class="mt-3 text-sm font-semibold text-gray-500 underline-offset-2 hover:text-gray-900 hover:underline"
+                class="mt-3 text-sm font-semibold text-gray-500 underline-offset-2 hover:text-gray-900 hover:underline dark:text-gray-400 dark:hover:text-white"
                 @click="bookingStore.clearSlots"
               >
                 Очистить
@@ -650,7 +662,7 @@ onUnmounted(() => {
 
             <button
               type="button"
-              class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-white/[0.06]"
               :disabled="checking || !batchSlots.length || slotsOutOfPeriod"
               @click="runCheck"
             >
@@ -661,26 +673,33 @@ onUnmounted(() => {
 
             <div
               v-if="checkResult?.free"
-              class="flex items-start gap-2 rounded-lg bg-success-50 px-3 py-2 text-sm text-success-700"
+              class="flex items-start gap-2 rounded-lg bg-success-50 px-3 py-2 text-sm text-success-700 dark:bg-success-500/10 dark:text-success-400"
             >
               <CheckCircle2 class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Все слоты свободны. Броней: {{ checkResult.occurrences }}</span>
             </div>
             <p v-if="checkError" class="text-sm text-error-500">{{ checkError }}</p>
 
-            <div v-if="conflicts.length" class="rounded-lg border border-error-200 bg-error-50 p-3">
-              <p class="flex items-center gap-1.5 text-sm font-semibold text-error-700">
+            <div
+              v-if="conflicts.length"
+              class="rounded-lg border border-error-200 bg-error-50 p-3 dark:border-error-500/30 dark:bg-error-500/10"
+            >
+              <p
+                class="flex items-center gap-1.5 text-sm font-semibold text-error-700 dark:text-error-400"
+              >
                 <AlertTriangle class="h-4 w-4" aria-hidden="true" />
                 Заняты ({{ conflicts.length }})
               </p>
-              <ul class="mt-2 max-h-48 space-y-1 overflow-auto text-xs text-gray-700">
+              <ul
+                class="mt-2 max-h-48 space-y-1 overflow-auto text-xs text-gray-700 dark:text-gray-300"
+              >
                 <li
                   v-for="c in conflicts"
                   :key="`${c.field}-${c.date}-${c.time_start}`"
                   class="flex justify-between gap-2"
                 >
                   <span>{{ dayFullLabel(c.date) }}</span>
-                  <span class="text-gray-500">
+                  <span class="text-gray-500 dark:text-gray-400">
                     {{ c.time_start }}–{{ c.time_end }} · {{ fieldName(c.field) }}
                   </span>
                 </li>
@@ -692,22 +711,22 @@ onUnmounted(() => {
             <div class="flex items-center justify-between gap-3">
               <button
                 type="button"
-                class="grid h-9 w-9 place-items-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40"
+                class="grid h-11 w-11 place-items-center sm:h-9 sm:w-9 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 dark:border-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.06]"
                 :disabled="pageOffset <= 0"
                 aria-label="Предыдущая неделя"
                 @click="shiftWeek(-1)"
               >
                 <ChevronLeft class="h-4 w-4" aria-hidden="true" />
               </button>
-              <p class="text-sm font-semibold text-gray-700">
+              <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">
                 {{ rangeLabel }}
-                <span class="font-normal text-gray-400">
+                <span class="font-normal text-gray-500 dark:text-gray-400">
                   · неделя {{ pageOffset + 1 }} из {{ maxOffset + 1 }}
                 </span>
               </p>
               <button
                 type="button"
-                class="grid h-9 w-9 place-items-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40"
+                class="grid h-11 w-11 place-items-center sm:h-9 sm:w-9 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 dark:border-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.06]"
                 :disabled="pageOffset >= maxOffset"
                 aria-label="Следующая неделя"
                 @click="shiftWeek(1)"
@@ -731,55 +750,64 @@ onUnmounted(() => {
         <!-- 5. Сумма и плательщик -->
         <div v-else class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div class="grid content-start gap-4">
-            <label class="grid gap-1.5 text-sm font-medium text-gray-700">
+            <label class="grid gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">
               Сумма договора, ₸
               <input v-model="form.price" type="number" min="1" step="1" class="contract-input" />
             </label>
             <PlanPayerFields v-if="hasPlan" v-model="plan" :fallback-phone="form.phone.trim()" />
-            <p v-else class="text-sm text-gray-500">
+            <p v-else class="text-sm text-gray-500 dark:text-gray-400">
               Без онлайн-оплаты: счета не выставляются, оплату ведёт менеджер.
             </p>
           </div>
 
-          <section v-if="hasPlan" class="rounded-xl border border-gray-200">
-            <div class="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-3">
-              <p class="text-sm font-semibold text-gray-900">
+          <section v-if="hasPlan" class="rounded-xl border border-gray-200 dark:border-gray-800">
+            <div
+              class="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-3 dark:border-gray-800"
+            >
+              <p class="text-sm font-semibold text-gray-900 dark:text-white">
                 График платежей
-                <span v-if="preview" class="font-normal text-gray-500">
+                <span v-if="preview" class="font-normal text-gray-500 dark:text-gray-400">
                   · {{ preview.installments_count }}
                 </span>
               </p>
               <Loader2
                 v-if="previewLoading"
-                class="h-4 w-4 animate-spin text-success-600"
+                class="h-4 w-4 animate-spin text-success-700 dark:text-success-400"
                 aria-hidden="true"
               />
               <label
                 v-else-if="plan.mode === 'static' && preview"
-                class="flex items-center gap-2 text-sm text-gray-600"
+                class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400"
               >
-                <input v-model="customAmounts" type="checkbox" class="rounded text-success-600" />
+                <input
+                  v-model="customAmounts"
+                  type="checkbox"
+                  class="rounded text-success-700 dark:text-success-400"
+                />
                 Свои суммы
               </label>
             </div>
 
             <p v-if="previewError" class="px-4 py-3 text-sm text-error-500">{{ previewError }}</p>
-            <p v-else-if="!preview" class="px-4 py-3 text-sm text-gray-500">
+            <p v-else-if="!preview" class="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">
               Укажите сумму договора, чтобы увидеть график.
             </p>
             <template v-else>
-              <p v-if="plan.mode === 'dynamic'" class="px-4 pt-3 text-xs text-gray-500">
+              <p
+                v-if="plan.mode === 'dynamic'"
+                class="px-4 pt-3 text-xs text-gray-500 dark:text-gray-400"
+              >
                 Ориентировочно: точная сумма считается в момент отправки каждого платежа.
               </p>
-              <ul class="max-h-80 divide-y divide-gray-100 overflow-auto">
+              <ul class="max-h-80 divide-y divide-gray-100 overflow-auto dark:divide-gray-800">
                 <li
                   v-for="(item, index) in preview.installments"
                   :key="item.seq"
                   class="flex items-center justify-between gap-3 px-4 py-2 text-sm"
                 >
-                  <span class="text-gray-500">
+                  <span class="text-gray-500 dark:text-gray-400">
                     {{ index + 1 }}.
-                    <span class="text-gray-700">
+                    <span class="text-gray-700 dark:text-gray-300">
                       {{ item.due_at ? formatDueDate(item.due_at) : 'После брони' }}
                     </span>
                   </span>
@@ -793,15 +821,17 @@ onUnmounted(() => {
                     :aria-label="`Сумма платежа ${index + 1}`"
                     @input="setAmount(index, ($event.target as HTMLInputElement).value)"
                   />
-                  <span v-else class="font-medium text-gray-900">
+                  <span v-else class="font-medium text-gray-900 dark:text-white">
                     {{ item.amount != null ? formatPrice(item.amount) : '—' }}
                   </span>
                 </li>
               </ul>
               <p
                 v-if="customAmounts"
-                class="border-t border-gray-100 px-4 py-2 text-right text-sm"
-                :class="amountsSum === priceNumber ? 'text-gray-500' : 'text-error-500'"
+                class="border-t border-gray-100 px-4 py-2 text-right text-sm dark:border-gray-800"
+                :class="
+                  amountsSum === priceNumber ? 'text-gray-500 dark:text-gray-400' : 'text-error-500'
+                "
               >
                 Итого {{ formatPrice(amountsSum) }} из {{ formatPrice(priceNumber || 0) }}
               </p>
@@ -815,14 +845,14 @@ onUnmounted(() => {
 
         <div
           v-if="submitError"
-          class="mt-4 flex flex-wrap items-start gap-2 rounded-lg border border-error-200 bg-error-50 px-4 py-3 text-sm text-gray-700"
+          class="mt-4 flex flex-wrap items-start gap-2 rounded-lg border border-error-200 bg-error-50 px-4 py-3 text-sm text-gray-700 dark:border-error-500/30 dark:bg-error-500/10 dark:text-gray-300"
         >
           <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0 text-error-500" aria-hidden="true" />
           <span class="flex-1">{{ submitError }}</span>
           <button
             v-if="submitCode === 'NO_KASPI'"
             type="button"
-            class="font-semibold text-success-700 hover:underline"
+            class="font-semibold text-success-700 hover:underline dark:text-success-400"
             @click="useWhatsappLink"
           >
             Отправлять ссылкой в WhatsApp
@@ -830,13 +860,18 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <div class="flex items-center justify-between gap-4 border-t border-gray-200 px-5 py-4">
+      <div
+        class="flex items-center justify-between gap-4 border-t border-gray-200 px-5 py-4 dark:border-gray-800"
+      >
         <div>
-          <p class="text-xs text-gray-500">Сумма договора</p>
-          <p class="text-xl font-bold text-gray-900">
+          <p class="text-xs text-gray-500 dark:text-gray-400">Сумма договора</p>
+          <p class="text-xl font-bold text-gray-900 dark:text-white">
             {{ formatPrice(priceNumber || 0) }}
           </p>
-          <p v-if="preview?.installments[0]?.due_at && step === 5" class="text-xs text-gray-500">
+          <p
+            v-if="preview?.installments[0]?.due_at && step === 5"
+            class="text-xs text-gray-500 dark:text-gray-400"
+          >
             Первый платёж {{ formatDateTime(preview.installments[0].due_at) }}
           </p>
         </div>
@@ -844,7 +879,7 @@ onUnmounted(() => {
           <button
             v-if="step > 1"
             type="button"
-            class="rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+            class="rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-white/[0.06]"
             :disabled="saving"
             @click="back"
           >
@@ -853,7 +888,7 @@ onUnmounted(() => {
           <button
             v-if="step < 5"
             type="button"
-            class="inline-flex items-center gap-2 rounded-lg bg-success-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-success-700 disabled:opacity-50"
+            class="inline-flex items-center gap-2 rounded-lg bg-success-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-success-800 disabled:opacity-50"
             :disabled="checking"
             @click="next"
           >
@@ -863,7 +898,7 @@ onUnmounted(() => {
           <button
             v-else
             type="button"
-            class="inline-flex items-center gap-2 rounded-lg bg-success-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-success-700 disabled:opacity-50"
+            class="inline-flex items-center gap-2 rounded-lg bg-success-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-success-800 disabled:opacity-50"
             :disabled="saving"
             @click="submit"
           >

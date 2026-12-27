@@ -139,7 +139,7 @@ async function confirm() {
               <p class="text-sm font-semibold text-gray-900 dark:text-white/90">
                 Пересечение с бронями
               </p>
-              <p class="mt-0.5 text-xs text-gray-500">
+              <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
                 Интервал {{ interval.start }}–{{ interval.end }} занят в эти даты:
               </p>
             </div>
@@ -153,7 +153,7 @@ async function confirm() {
               <span class="font-medium text-gray-800 dark:text-gray-200">{{
                 dayFullLabel(c.date)
               }}</span>
-              <span class="truncate text-gray-500">{{ c.booking.start }}–{{ c.booking.end }}</span>
+              <span class="truncate text-gray-500 dark:text-gray-400">{{ c.booking.start }}–{{ c.booking.end }}</span>
             </li>
           </ul>
           <button
@@ -169,12 +169,12 @@ async function confirm() {
         <template v-else>
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <Repeat class="h-4 w-4 text-success-600" aria-hidden="true" />
+              <Repeat class="h-4 w-4 text-success-700 dark:text-success-400" aria-hidden="true" />
               <h3 class="text-sm font-bold text-gray-900 dark:text-white/90">Повтор интервала</h3>
             </div>
             <button
               type="button"
-              class="grid h-7 w-7 place-items-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800"
+              class="grid h-9 w-9 place-items-center rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800"
               aria-label="Закрыть"
               @click="emit('close')"
             >
@@ -184,20 +184,20 @@ async function confirm() {
 
           <dl class="mt-3 space-y-1.5 text-xs">
             <div class="flex justify-between gap-4">
-              <dt class="text-gray-500">Время</dt>
+              <dt class="text-gray-500 dark:text-gray-400">Время</dt>
               <dd class="font-medium text-gray-800 dark:text-gray-200">
                 {{ interval.start }}–{{ interval.end }}
               </dd>
             </div>
             <div class="flex justify-between gap-4">
-              <dt class="text-gray-500">Начало</dt>
+              <dt class="text-gray-500 dark:text-gray-400">Начало</dt>
               <dd class="font-medium text-gray-800 dark:text-gray-200">
                 {{ dayFullLabel(interval.date) }}
               </dd>
             </div>
           </dl>
 
-          <label class="mt-3 block text-[11px] font-semibold uppercase text-gray-500">Режим</label>
+          <label class="mt-3 block text-[11px] font-semibold uppercase text-gray-500 dark:text-gray-400">Режим</label>
           <select
             v-model="mode"
             class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-success-600 focus:outline-none focus:ring-1 focus:ring-success-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
@@ -208,7 +208,7 @@ async function confirm() {
           <template v-if="mode !== 'none'">
             <label
               for="repeat-until"
-              class="mt-3 block text-[11px] font-semibold uppercase text-gray-500"
+              class="mt-3 block text-[11px] font-semibold uppercase text-gray-500 dark:text-gray-400"
               >Повторять до</label
             >
             <input
@@ -219,7 +219,7 @@ async function confirm() {
               :max="maxUntil"
               class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-success-600 focus:outline-none focus:ring-1 focus:ring-success-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
             />
-            <p class="mt-2 text-xs text-gray-500">
+            <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
               {{ occurrenceCount }} {{ occurrenceCount === 1 ? 'вхождение' : 'вхождений' }}
             </p>
           </template>
@@ -235,7 +235,7 @@ async function confirm() {
             <button
               type="button"
               :disabled="checking"
-              class="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-success-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-success-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+              class="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-success-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-success-800 disabled:cursor-not-allowed disabled:bg-gray-300"
               @click="confirm"
             >
               <Loader2 v-if="checking" class="h-4 w-4 animate-spin" aria-hidden="true" />

@@ -30,12 +30,12 @@ const isMissed = computed(() => props.outcome === 'missed')
 const locked = computed(() => props.outcome === 'subscribed')
 
 const segment =
-  'focus-ring-inset relative inline-flex h-8 items-center gap-1 whitespace-nowrap px-2.5 text-theme-xs font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60'
+  'focus-ring-inset relative inline-flex h-11 items-center gap-1 whitespace-nowrap px-2 text-theme-xs font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60 sm:h-8'
 </script>
 
 <template>
   <div
-    class="inline-flex overflow-hidden rounded-lg border border-gray-300 dark:border-gray-700"
+    class="inline-flex max-w-full overflow-hidden rounded-lg border border-gray-300 dark:border-gray-700"
     role="group"
     :aria-label="`Отметка посещения: ${trial.child_name}`"
   >
@@ -44,7 +44,7 @@ const segment =
       :class="[
         segment,
         isAttended
-          ? 'bg-pitch-600 text-white hover:bg-pitch-700'
+          ? 'bg-pitch-700 text-white hover:bg-pitch-800'
           : 'bg-white text-gray-700 hover:bg-gray-50 dark:bg-transparent dark:text-gray-300 dark:hover:bg-white/[0.06]',
       ]"
       :aria-pressed="isAttended"

@@ -31,7 +31,7 @@ const pretty = computed(() => formatPhone(props.phone))
 const paused = computed(() => props.handoff?.paused === true)
 
 const iconAction =
-  'focus-ring inline-flex h-7 w-7 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-white'
+  'focus-ring inline-flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-white sm:h-7 sm:w-7'
 </script>
 
 <template>

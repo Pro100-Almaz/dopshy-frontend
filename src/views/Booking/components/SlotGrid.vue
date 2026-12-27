@@ -36,7 +36,7 @@ const emit = defineEmits<{ toggle: [slot: Slot] }>()
           class="mb-2 w-full flex flex-col items-center justify-center rounded-md border px-2 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success-600"
           :class="
             selectedIds.includes(slot.id)
-              ? 'border-success-600 bg-success-600 text-white'
+              ? 'border-success-700 bg-success-700 text-white'
               : slot.status === 'available'
                 ? 'border-gray-300 bg-white text-gray-700 hover:border-success-400'
                 : 'cursor-not-allowed border-transparent bg-gray-100 text-gray-400'

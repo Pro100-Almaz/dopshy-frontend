@@ -50,6 +50,7 @@ import {
   label as labelClass,
   panel,
   select,
+  selectNative,
   td,
   th,
 } from '@/components/academy/ui'
@@ -845,7 +846,7 @@ const MODES = [
 
 const tabClass = (active: boolean) =>
   [
-    'focus-ring rounded-lg px-3.5 py-1.5 text-theme-sm font-semibold transition-colors duration-150',
+    'focus-ring inline-flex h-10 items-center rounded-lg px-3.5 text-theme-sm font-semibold sm:h-7.5 transition-colors duration-150',
     active
       ? 'bg-white text-gray-900 shadow-theme-xs dark:bg-gray-800 dark:text-white'
       : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200',
@@ -884,7 +885,7 @@ const tabClass = (active: boolean) =>
 
     <section :class="panel">
       <div class="border-b border-gray-200 px-5 py-4 dark:border-gray-800 sm:px-6">
-        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex flex-col items-start gap-3">
           <div
             role="tablist"
             aria-label="Статус абонемента"
@@ -903,7 +904,7 @@ const tabClass = (active: boolean) =>
             </button>
           </div>
 
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div class="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <div v-if="scopeOptions.length > 1" class="relative sm:w-44">
               <label class="sr-only" for="student-scope">Вид спорта</label>
               <select id="student-scope" v-model="scopeSelection" :class="select">
@@ -924,7 +925,7 @@ const tabClass = (active: boolean) =>
             <div class="relative sm:w-64">
               <label class="sr-only" for="student-search">Поиск</label>
               <Search
-                class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
+                class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 dark:text-gray-400"
                 aria-hidden="true"
               />
               <input
@@ -1024,7 +1025,7 @@ const tabClass = (active: boolean) =>
               </td>
               <td :class="[td, 'w-[18%]']">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <StatusPill v-if="groupNameOf(student)" tone="neutral" class="wrap-anywhere">
+                  <StatusPill v-if="groupNameOf(student)" tone="neutral" class="[overflow-wrap:anywhere]">
                     {{ groupNameOf(student) }}
                   </StatusPill>
                   <span v-else class="text-theme-xs text-gray-600 dark:text-gray-400">
@@ -1150,7 +1151,7 @@ const tabClass = (active: boolean) =>
 
             <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5">
-                <StatusPill v-if="groupNameOf(student)" tone="neutral" class="wrap-anywhere">
+                <StatusPill v-if="groupNameOf(student)" tone="neutral" class="[overflow-wrap:anywhere]">
                   {{ groupNameOf(student) }}
                 </StatusPill>
                 <span v-else class="text-theme-xs text-gray-600 dark:text-gray-400">
@@ -1241,8 +1242,8 @@ const tabClass = (active: boolean) =>
             <div>
               <h2 class="text-lg font-bold text-gray-900 dark:text-white">Добавить ученика</h2>
             </div>
-            <button type="button" :class="[buttonGhost, buttonSize.sm]" @click="closeCreate">
-              <X class="h-3.5 w-3.5" aria-hidden="true" />
+            <button type="button" aria-label="Закрыть" :class="[buttonGhost, buttonSize.sm]" @click="closeCreate">
+              <X class="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
@@ -1285,7 +1286,7 @@ const tabClass = (active: boolean) =>
             <div v-if="!showAllSports" class="sm:col-span-2">
               <label :class="labelClass" for="academy-user-group">Группа</label>
               <div class="relative">
-                <select id="academy-user-group" v-model="createForm.groupId" :class="select">
+                <select id="academy-user-group" v-model="createForm.groupId" :class="selectNative">
                   <option value="" :disabled="!canViewAllSports">
                     {{ canViewAllSports ? 'Без группы' : 'Выберите группу' }}
                   </option>
@@ -1310,7 +1311,7 @@ const tabClass = (active: boolean) =>
                 <select
                   id="academy-user-experience"
                   v-model="createForm.experience"
-                  :class="select"
+                  :class="selectNative"
                 >
                   <option value="">Не указан</option>
                   <option value="Beginner">Начинающий</option>
@@ -1326,7 +1327,7 @@ const tabClass = (active: boolean) =>
                 <select
                   id="academy-user-school-shift"
                   v-model="createForm.schoolShift"
-                  :class="select"
+                  :class="selectNative"
                 >
                   <option value="">Не указана</option>
                   <option value="morning">Утро</option>
@@ -1347,7 +1348,7 @@ const tabClass = (active: boolean) =>
           <div class="mt-6 flex justify-end gap-2">
             <button
               type="button"
-              :class="[buttonSecondary, buttonSize.sm]"
+              :class="[buttonSecondary, buttonSize.md]"
               :disabled="createSaving"
               @click="closeCreate"
             >
@@ -1355,7 +1356,7 @@ const tabClass = (active: boolean) =>
             </button>
             <button
               type="button"
-              :class="[buttonPrimary, buttonSize.sm]"
+              :class="[buttonPrimary, buttonSize.md]"
               :disabled="createSaving"
               @click="saveCreate"
             >
@@ -1385,8 +1386,8 @@ const tabClass = (active: boolean) =>
                 Имя и телефон родителя изменятся у всех его детей.
               </p>
             </div>
-            <button type="button" :class="[buttonGhost, buttonSize.sm]" @click="closeEdit">
-              <X class="h-3.5 w-3.5" aria-hidden="true" />
+            <button type="button" aria-label="Закрыть" :class="[buttonGhost, buttonSize.sm]" @click="closeEdit">
+              <X class="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
@@ -1463,7 +1464,7 @@ const tabClass = (active: boolean) =>
                 <select
                   id="edit-academy-user-experience"
                   v-model="editForm.experience"
-                  :class="select"
+                  :class="selectNative"
                 >
                   <option value="">Не указан</option>
                   <option value="Beginner">Начинающий</option>
@@ -1479,7 +1480,7 @@ const tabClass = (active: boolean) =>
                 <select
                   id="edit-academy-user-school-shift"
                   v-model="editForm.schoolShift"
-                  :class="select"
+                  :class="selectNative"
                 >
                   <option value="">Не указана</option>
                   <option value="morning">Утро</option>
@@ -1500,13 +1501,13 @@ const tabClass = (active: boolean) =>
           <div class="mt-6 flex justify-end gap-2">
             <button
               type="button"
-              :class="[buttonSecondary, buttonSize.sm]"
+              :class="[buttonSecondary, buttonSize.md]"
               :disabled="editSaving"
               @click="closeEdit"
             >
               Отмена
             </button>
-            <button type="submit" :class="[buttonPrimary, buttonSize.sm]" :disabled="editSaving">
+            <button type="submit" :class="[buttonPrimary, buttonSize.md]" :disabled="editSaving">
               <LoaderCircle
                 v-if="editSaving"
                 class="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
@@ -1532,8 +1533,8 @@ const tabClass = (active: boolean) =>
                 {{ assigningStudent.name }}
               </p>
             </div>
-            <button type="button" :class="[buttonGhost, buttonSize.sm]" @click="closeGroupAssign">
-              <X class="h-3.5 w-3.5" aria-hidden="true" />
+            <button type="button" aria-label="Закрыть" :class="[buttonGhost, buttonSize.sm]" @click="closeGroupAssign">
+              <X class="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
@@ -1562,7 +1563,7 @@ const tabClass = (active: boolean) =>
 
           <div class="relative mb-4">
             <Search
-              class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
+              class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 dark:text-gray-400"
               aria-hidden="true"
             />
             <input
@@ -1603,7 +1604,7 @@ const tabClass = (active: boolean) =>
                 type="radio"
                 name="student-group-assignment"
                 :value="String(group.id)"
-                class="h-4 w-4 border-gray-300 text-pitch-600 focus:ring-pitch-500"
+                class="h-4 w-4 border-gray-300 text-pitch-700 dark:text-pitch-400 focus:ring-pitch-500"
               />
             </label>
             <p
@@ -1625,7 +1626,7 @@ const tabClass = (active: boolean) =>
           <div class="mt-6 flex justify-end gap-2">
             <button
               type="button"
-              :class="[buttonSecondary, buttonSize.sm]"
+              :class="[buttonSecondary, buttonSize.md]"
               :disabled="groupAssigning"
               @click="closeGroupAssign"
             >
@@ -1633,7 +1634,7 @@ const tabClass = (active: boolean) =>
             </button>
             <button
               type="submit"
-              :class="[buttonPrimary, buttonSize.sm]"
+              :class="[buttonPrimary, buttonSize.md]"
               :disabled="groupAssigning"
             >
               <LoaderCircle

@@ -18,7 +18,7 @@ const PERIODS: { key: BookingPeriod; label: string; icon: Component; iconBg: str
     key: 'today',
     label: 'Сегодня',
     icon: CalendarCheck,
-    iconBg: 'bg-success-50 text-success-600 dark:bg-success-500/15',
+    iconBg: 'bg-success-50 text-success-700 dark:text-success-400 dark:bg-success-500/15',
   },
   {
     key: 'week',
@@ -30,7 +30,7 @@ const PERIODS: { key: BookingPeriod; label: string; icon: Component; iconBg: str
     key: 'month',
     label: 'В этом месяце',
     icon: CalendarDays,
-    iconBg: 'bg-warning-50 text-warning-600 dark:bg-warning-500/15',
+    iconBg: 'bg-warning-50 text-warning-700 dark:bg-warning-500/15',
   },
   {
     key: 'all_time',
@@ -62,7 +62,7 @@ const stats = computed(() => {
       v-for="p in PERIODS"
       :key="p.key"
       type="button"
-      class="rounded-2xl border bg-white p-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success-600 dark:bg-gray-900"
+      class="flex flex-col rounded-2xl border bg-white p-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success-600 dark:bg-gray-900"
       :class="
         p.key === modelValue
           ? 'border-success-600 ring-1 ring-success-600'
@@ -71,7 +71,7 @@ const stats = computed(() => {
       :aria-pressed="p.key === modelValue"
       @click="emit('update:modelValue', p.key)"
     >
-      <div class="flex items-center justify-between">
+      <div class="flex w-full items-center justify-between gap-2">
         <div :class="p.iconBg" class="flex h-11 w-11 items-center justify-center rounded-xl">
           <component :is="p.icon" :size="20" class="text-current" />
         </div>

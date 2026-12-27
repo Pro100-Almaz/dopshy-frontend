@@ -545,7 +545,7 @@ onUnmounted(() => {
           class="rounded-full px-4 py-2 text-sm font-medium transition-colors"
           :class="
             viewMode === 'calendar'
-              ? 'bg-success-600 text-white'
+              ? 'bg-success-700 text-white'
               : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800'
           "
           :aria-pressed="viewMode === 'calendar'"
@@ -558,7 +558,7 @@ onUnmounted(() => {
           class="rounded-full px-4 py-2 text-sm font-medium transition-colors"
           :class="
             viewMode === 'list'
-              ? 'bg-success-600 text-white'
+              ? 'bg-success-700 text-white'
               : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800'
           "
           :aria-pressed="viewMode === 'list'"
@@ -611,8 +611,9 @@ onUnmounted(() => {
             <input
               v-model="search"
               type="search"
-              placeholder="Поиск по номеру, имени или телефону"
-              class="h-10 w-full rounded-lg border border-gray-300 bg-transparent pl-9 pr-3 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+              placeholder="Номер, имя или телефон"
+              aria-label="Поиск по номеру, имени или телефону"
+              class="h-11 w-full rounded-lg border border-gray-300 bg-transparent pl-9 sm:h-10 pr-3 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
             />
           </div>
         </div>
@@ -624,10 +625,10 @@ onUnmounted(() => {
             v-for="field in fieldOptions"
             :key="field.id"
             type="button"
-            class="rounded-full px-3 py-1.5 text-theme-xs font-medium transition-colors"
+            class="inline-flex h-10 items-center gap-1 rounded-full px-3 text-theme-xs font-medium transition-colors sm:h-8"
             :class="
               fieldFilter === field.id
-                ? 'bg-success-500 text-white'
+                ? 'bg-success-700 text-white'
                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-white/5 dark:text-gray-300 dark:hover:bg-white/10'
             "
             @click="fieldFilter = field.id"
@@ -660,7 +661,7 @@ onUnmounted(() => {
               </button>
               <button
                 type="button"
-                class="rounded-lg bg-success-600 px-3 py-2 text-theme-xs font-medium text-white transition-colors hover:bg-success-700 disabled:opacity-60"
+                class="rounded-lg bg-success-700 px-3 py-2 text-theme-xs font-medium text-white transition-colors hover:bg-success-800 disabled:opacity-60"
                 :disabled="!pendingInlineEdits.length"
                 @click="openInlineConfirm"
               >
@@ -672,7 +673,10 @@ onUnmounted(() => {
 
         <!-- Loading -->
         <div v-if="tableLoading" class="flex min-h-[240px] items-center justify-center">
-          <Loader2 class="h-7 w-7 animate-spin text-success-600" aria-hidden="true" />
+          <Loader2
+            class="h-7 w-7 animate-spin text-success-700 dark:text-success-400"
+            aria-hidden="true"
+          />
           <span class="sr-only">Загрузка…</span>
         </div>
 
@@ -839,7 +843,7 @@ onUnmounted(() => {
                           <td
                             v-for="n in 5"
                             :key="n"
-                            class="hidden px-2 py-4 align-top text-gray-400 md:table-cell"
+                            class="hidden px-2 py-4 align-top text-gray-500 dark:text-gray-400 md:table-cell"
                           >
                             —
                           </td>
@@ -1044,7 +1048,7 @@ onUnmounted(() => {
             </div>
             <button
               type="button"
-              class="-mr-2 -mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/5"
+              class="-mr-2 -mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/5 dark:hover:text-white"
               aria-label="Закрыть"
               @click="closeAll"
             >
@@ -1060,7 +1064,7 @@ onUnmounted(() => {
               <a
                 v-else-if="detailBooking.customerPhone"
                 :href="`tel:${detailBooking.customerPhone}`"
-                class="text-theme-xs text-success-600 dark:text-success-500"
+                class="text-theme-xs text-success-700 dark:text-success-500"
               >
                 {{ detailBooking.customerPhone }}
               </a>
@@ -1095,8 +1099,8 @@ onUnmounted(() => {
                   <dd
                     :class="
                       detailBooking.discountAmount
-                        ? 'font-medium text-success-700'
-                        : 'text-gray-400'
+                        ? 'font-medium text-success-700 dark:text-success-400'
+                        : 'text-gray-500 dark:text-gray-400'
                     "
                   >
                     {{
@@ -1242,7 +1246,7 @@ onUnmounted(() => {
               </button>
               <button
                 type="button"
-                class="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-success-600 px-4 text-sm font-semibold text-white hover:bg-success-700"
+                class="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-success-700 px-4 text-sm font-semibold text-white hover:bg-success-800"
                 @click="openInlineConfirm"
               >
                 <Save class="h-4 w-4" aria-hidden="true" />
@@ -1346,7 +1350,7 @@ onUnmounted(() => {
             </button>
             <button
               type="button"
-              class="inline-flex items-center gap-2 rounded-lg bg-success-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-success-700 disabled:opacity-60"
+              class="inline-flex items-center gap-2 rounded-lg bg-success-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-success-800 disabled:opacity-60"
               :disabled="savingInlineEdits"
               @click="saveInlineEdits"
             >

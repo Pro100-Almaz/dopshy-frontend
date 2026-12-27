@@ -195,7 +195,7 @@ onUnmounted(() => {
       >
         <!-- Loading fields -->
         <div v-if="fieldsLoading" class="flex min-h-[60vh] items-center justify-center">
-          <Loader2 class="h-8 w-8 animate-spin text-success-600" aria-hidden="true" />
+          <Loader2 class="h-8 w-8 animate-spin text-success-700 dark:text-success-400" aria-hidden="true" />
           <span class="sr-only">Загрузка…</span>
         </div>
 
@@ -226,9 +226,9 @@ onUnmounted(() => {
           <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h1
-                class="font-bebas text-[clamp(2rem,5vw,3.25rem)] leading-[0.95] tracking-wide text-gray-900 dark:text-white/90"
+                class="text-2xl font-bold text-gray-900 dark:text-white"
               >
-                РАСПИСАНИЕ СЛОТОВ
+                Расписание слотов
               </h1>
               <p class="mt-2 text-gray-600 dark:text-gray-400">
                 Выберите поле и неделю, чтобы посмотреть загруженность.
@@ -238,8 +238,8 @@ onUnmounted(() => {
 
           <!-- Field selector -->
           <section class="mt-8">
-            <h2 class="mb-3 font-bebas text-xl tracking-wide text-gray-900 dark:text-white/90">
-              ПОЛЕ
+            <h2 class="mb-3 text-base font-semibold text-gray-900 dark:text-white">
+              Поле
             </h2>
 
             <div class="flex flex-wrap gap-2">
@@ -247,16 +247,16 @@ onUnmounted(() => {
                 v-for="f in fields"
                 :key="f.id"
                 type="button"
-                class="flex flex-col items-start rounded-lg border px-3 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success-600 sm:px-4 sm:py-2.5"
+                class="flex h-11 items-center rounded-lg border px-4 text-left sm:h-10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success-600"
                 :class="
                   f.id === selectedFieldId
-                    ? 'border-success-600 bg-success-600 text-white'
+                    ? 'border-success-700 bg-success-700 text-white'
                     : 'border-gray-300 text-gray-600 hover:border-gray-400 dark:border-gray-700 dark:text-gray-400 dark:hover:border-gray-500'
                 "
                 :aria-pressed="f.id === selectedFieldId"
                 @click="selectField(f.id)"
               >
-                <span class="font-bebas text-base leading-none tracking-wide sm:text-lg">{{ f.name }}</span>
+                <span class="text-sm font-semibold">{{ f.name }}</span>
               </button>
             </div>
           </section>
@@ -264,8 +264,8 @@ onUnmounted(() => {
           <!-- Schedule (week grid — тот же дизайн, что и на странице поля) -->
           <section class="mt-8">
             <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 class="font-bebas text-2xl tracking-wide text-gray-900 dark:text-white/90">
-                РАСПИСАНИЕ
+              <h2 class="text-base font-semibold text-gray-900 dark:text-white">
+                Неделя
               </h2>
 
               <!-- Week navigation -->
@@ -274,7 +274,7 @@ onUnmounted(() => {
               >
                 <button
                   type="button"
-                  class="grid h-8 w-8 place-items-center rounded-full text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent dark:text-gray-400 dark:hover:bg-gray-800"
+                  class="grid h-11 w-11 place-items-center sm:h-9 sm:w-9 rounded-full text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent dark:text-gray-400 dark:hover:bg-gray-800"
                   :disabled="pageOffset <= 0"
                   aria-label="Раньше"
                   @click="prevWeek"
@@ -287,7 +287,7 @@ onUnmounted(() => {
                 >
                 <button
                   type="button"
-                  class="grid h-8 w-8 place-items-center rounded-full text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent dark:text-gray-400 dark:hover:bg-gray-800"
+                  class="grid h-11 w-11 place-items-center sm:h-9 sm:w-9 rounded-full text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent dark:text-gray-400 dark:hover:bg-gray-800"
                   aria-label="Позже"
                   @click="nextWeek"
                 >
@@ -309,7 +309,7 @@ onUnmounted(() => {
               </button>
             </div>
             <WeekGrid v-else :week="week" :loading="slotsLoading" allow-repeat />
-            <p class="mt-2 text-xs text-gray-400">
+            <p class="mt-2 text-xs text-gray-600 dark:text-gray-400">
               Совет: выделите слоты, затем кликните правой кнопкой по интервалу, чтобы задать повтор.
             </p>
           </section>
@@ -324,7 +324,7 @@ onUnmounted(() => {
               class="mb-3 max-h-32 space-y-2 overflow-y-auto pr-1"
             >
               <div v-for="g in grouped" :key="g.date">
-                <p class="text-[11px] font-semibold uppercase text-gray-500">{{ g.label }}</p>
+                <p class="text-[11px] font-semibold uppercase text-gray-500 dark:text-gray-400">{{ g.label }}</p>
                 <ul class="mt-1 space-y-1">
                   <li
                     v-for="iv in g.intervals"
@@ -335,7 +335,7 @@ onUnmounted(() => {
                       {{ iv.start }}–{{ iv.end }}
                       <Repeat
                         v-if="store.ruleFor(iv.id)"
-                        class="h-3 w-3 text-success-600"
+                        class="h-3 w-3 text-success-700 dark:text-success-400"
                         aria-hidden="true"
                       />
                     </span>
@@ -357,7 +357,7 @@ onUnmounted(() => {
               <button
                 type="button"
                 :disabled="store.count === 0"
-                class="ml-auto flex shrink-0 items-center justify-center gap-2 rounded-full bg-success-600 px-6 py-3 font-bebas text-lg tracking-wide text-white transition-colors hover:bg-success-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
+                class="ml-auto flex shrink-0 items-center justify-center gap-2 rounded-full bg-success-700 px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-success-800 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
                 @click="showBookingModal = true"
               >
                 Забронировать <ArrowRight class="h-5 w-5" aria-hidden="true" />
@@ -370,56 +370,56 @@ onUnmounted(() => {
       <aside class="hidden lg:block">
         <div
           v-if="selectedField"
-          class="sticky top-24 rounded-2xl border border-gray-200 bg-white p-6 shadow-theme-sm"
+          class="sticky top-24 rounded-2xl border border-gray-200 bg-white p-6 shadow-theme-sm dark:border-gray-800 dark:bg-gray-900"
         >
-          <h2 class="font-bebas text-2xl tracking-wide text-gray-900">ВАШ ВЫБОР</h2>
-          <p class="mt-1 text-sm text-gray-500">{{ selectedField.name }}</p>
+          <h2 class="text-lg font-bold text-gray-900 dark:text-white">Ваш выбор</h2>
+          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ selectedField.name }}</p>
 
-          <dl class="mt-5 flex flex-wrap gap-x-8 gap-y-3 text-sm text-gray-700">
-            <div class="flex items-center gap-2">
-              <Ruler class="h-4 w-4 text-success-600" aria-hidden="true" />
-              <dt class="sr-only">Размер</dt>
+          <dl class="mt-5 flex flex-wrap gap-x-8 gap-y-3 text-sm text-gray-700 dark:text-gray-300">
+            <div v-if="selectedField.sizeMeters" class="flex items-center gap-2">
+              <Ruler class="h-4 w-4 text-success-700 dark:text-success-400" aria-hidden="true" />
+              <dt>Размер:</dt>
               <dd>{{ selectedField.sizeMeters }}</dd>
             </div>
             <div class="flex items-center gap-2">
-              <Users class="h-4 w-4 text-success-600" aria-hidden="true" />
-              <dt class="sr-only">Вместимость</dt>
+              <Users class="h-4 w-4 text-success-700 dark:text-success-400" aria-hidden="true" />
+              <dt>Вместимость:</dt>
               <dd>{{ selectedField.capacity }}</dd>
             </div>
           </dl>
 
-          <div v-if="store.count === 0" class="mt-6 text-sm text-gray-500">
+          <div v-if="store.count === 0" class="mt-6 text-sm text-gray-500 dark:text-gray-400">
             Выберите слоты в расписании.
           </div>
           <div v-else class="mt-5 space-y-4">
             <div v-for="g in grouped" :key="g.date">
-              <p class="text-xs font-semibold uppercase text-gray-500">{{ g.label }}</p>
+              <p class="text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">{{ g.label }}</p>
               <ul class="mt-1.5 space-y-1.5">
                 <li
                   v-for="iv in g.intervals"
                   :key="iv.id"
                   class="flex items-center justify-between gap-2 text-sm"
                 >
-                  <span class="flex min-w-0 flex-col text-gray-700">
+                  <span class="flex min-w-0 flex-col text-gray-700 dark:text-gray-300">
                     <span class="flex items-center gap-1.5">
                       {{ iv.start }}–{{ iv.end }}
                       <Repeat
                         v-if="store.ruleFor(iv.id)"
-                        class="h-3 w-3 text-success-600"
+                        class="h-3 w-3 text-success-700 dark:text-success-400"
                         aria-hidden="true"
                       />
                     </span>
                     <span
                       v-if="store.ruleFor(iv.id)"
-                      class="text-[10px] text-success-700"
+                      class="text-[10px] text-success-700 dark:text-success-400"
                     >
                       {{ REPEAT_MODE_LABEL[store.ruleFor(iv.id)!.mode] }} · до
                       {{ store.ruleFor(iv.id)!.until }} · ×{{ iv.count }}
                     </span>
                   </span>
-                  <span class="shrink-0 text-right text-gray-600">
+                  <span class="shrink-0 text-right text-gray-600 dark:text-gray-400">
                     {{ formatPrice(iv.lineTotal) }}
-                    <span v-if="iv.count > 1" class="block text-[10px] text-gray-400">
+                    <span v-if="iv.count > 1" class="block text-xs text-gray-500 dark:text-gray-400">
                       {{ formatPrice(iv.price) }} × {{ iv.count }}
                     </span>
                   </span>
@@ -428,15 +428,15 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <div class="mt-6 flex items-center justify-between border-t border-gray-200 pt-4">
-            <span class="text-sm text-gray-500">Итого</span>
-            <span class="text-2xl font-bold text-gray-900">{{ formatPrice(store.projectedTotal) }}</span>
+          <div class="mt-6 flex items-center justify-between border-t border-gray-200 pt-4 dark:border-gray-800">
+            <span class="text-sm text-gray-500 dark:text-gray-400">Итого</span>
+            <span class="text-2xl font-bold text-gray-900 dark:text-white">{{ formatPrice(store.projectedTotal) }}</span>
           </div>
 
           <button
             type="button"
             :disabled="store.count === 0"
-            class="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-success-600 px-6 py-3.5 font-bebas text-xl tracking-wide text-white transition-colors hover:bg-success-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
+            class="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-success-700 px-6 py-3.5 text-base font-semibold text-white transition-colors hover:bg-success-800 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-gray-800"
             @click="showBookingModal = true"
           >
             Забронировать <ArrowRight class="h-5 w-5" aria-hidden="true" />

@@ -22,12 +22,12 @@ export const panelHint = 'mt-0.5 text-theme-xs text-gray-600 dark:text-gray-400'
 export const input =
   'h-11 w-full rounded-lg border border-gray-300 bg-white px-3.5 text-sm text-gray-900 placeholder:text-gray-500 focus-ring focus:border-pitch-500 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500 dark:disabled:bg-gray-800'
 
-/** Компактное поле для фильтров. */
+/** Компактное поле для фильтров: 40px, на телефоне 44px под палец. */
 export const inputSm =
-  'h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-500 focus-ring focus:border-pitch-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500'
+  'h-11 sm:h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-500 focus-ring focus:border-pitch-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500'
 
 export const select =
-  'select-arrow h-10 w-full rounded-lg border border-gray-300 bg-white pl-3 pr-9 text-sm text-gray-900 focus-ring focus:border-pitch-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white'
+  'select-arrow h-11 sm:h-10 w-full rounded-lg border border-gray-300 bg-white pl-3 pr-9 text-sm text-gray-900 focus-ring focus:border-pitch-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white'
 
 /** Список внутри формы — высотой с обычное поле. */
 export const selectNative =
@@ -40,12 +40,12 @@ const buttonBase =
   'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-medium transition-colors duration-150 focus-ring disabled:cursor-not-allowed disabled:opacity-55'
 
 export const buttonSize = {
-  sm: 'h-9 px-3 text-theme-xs',
+  sm: 'h-11 px-3 text-theme-xs sm:h-10',
   md: 'h-11 px-4 text-theme-sm',
 } as const
 
 /** Основное действие: единственная зелёная кнопка в блоке. */
-export const buttonPrimary = `${buttonBase} bg-pitch-600 text-white hover:bg-pitch-700 active:bg-pitch-800`
+export const buttonPrimary = `${buttonBase} bg-pitch-700 text-white hover:bg-pitch-800 active:bg-pitch-900`
 
 /** Второстепенное действие рядом с основным. */
 export const buttonSecondary = `${buttonBase} border border-gray-300 bg-white text-gray-800 hover:bg-gray-50 active:bg-gray-100 dark:border-gray-700 dark:bg-transparent dark:text-gray-200 dark:hover:bg-white/[0.04]`

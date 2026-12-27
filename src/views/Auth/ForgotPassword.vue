@@ -43,7 +43,7 @@
             <button
               type="submit"
               :disabled="loading"
-              class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#10B981] text-sm font-semibold tracking-wide text-white shadow-lg shadow-[#10B981]/25 transition-all duration-200 hover:bg-[#059669] focus:outline-none focus:ring-2 focus:ring-[#10B981] focus:ring-offset-2 disabled:opacity-60"
+              class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#047857] text-sm font-semibold tracking-wide text-white shadow-lg shadow-[#10B981]/25 transition-all duration-200 hover:bg-[#065F46] focus:outline-none focus:ring-2 focus:ring-[#10B981] focus:ring-offset-2 disabled:opacity-60"
             >
               <Loader2 v-if="loading" :size="16" class="animate-spin" />
               ОТПРАВИТЬ ССЫЛКУ

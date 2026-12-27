@@ -35,7 +35,7 @@ defineEmits<{ close: [] }>()
             :class="[buttonGhost, buttonSize.sm]"
             @click="$emit('close')"
           >
-            <X class="h-3.5 w-3.5" aria-hidden="true" />
+            <X class="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
         <slot />

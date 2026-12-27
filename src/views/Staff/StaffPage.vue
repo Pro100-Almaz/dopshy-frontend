@@ -18,7 +18,7 @@ import {
   panelHeader,
   panelHint,
   panelTitle,
-  select,
+  selectNative,
   td,
   th,
 } from '@/components/academy/ui'
@@ -339,8 +339,8 @@ async function confirmDelete() {
             <h2 class="text-lg font-bold text-gray-900 dark:text-white">
               {{ editing ? 'Изменить сотрудника' : 'Добавить сотрудника' }}
             </h2>
-            <button type="button" :class="[buttonGhost, buttonSize.sm]" @click="closeForm">
-              <X class="h-3.5 w-3.5" aria-hidden="true" />
+            <button type="button" aria-label="Закрыть" :class="[buttonGhost, buttonSize.sm]" @click="closeForm">
+              <X class="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
@@ -365,7 +365,7 @@ async function confirmDelete() {
             </div>
             <div>
               <label :class="labelClass" for="staff-role">Роль</label>
-              <select id="staff-role" v-model="form.role" :class="select">
+              <select id="staff-role" v-model="form.role" :class="selectNative">
                 <option v-for="role in STAFF_ROLES" :key="role" :value="role">
                   {{ STAFF_ROLE_LABELS[role] }}
                 </option>
@@ -375,7 +375,7 @@ async function confirmDelete() {
               <input
                 v-model="form.isActive"
                 type="checkbox"
-                class="h-4 w-4 rounded border-gray-300 text-pitch-600 focus:ring-pitch-500"
+                class="h-4 w-4 rounded border-gray-300 text-pitch-700 dark:text-pitch-400 focus:ring-pitch-500"
               />
               Активен
             </label>
@@ -383,7 +383,7 @@ async function confirmDelete() {
               <input
                 v-model="form.isVerified"
                 type="checkbox"
-                class="h-4 w-4 rounded border-gray-300 text-pitch-600 focus:ring-pitch-500"
+                class="h-4 w-4 rounded border-gray-300 text-pitch-700 dark:text-pitch-400 focus:ring-pitch-500"
               />
               Подтверждён
             </label>
@@ -400,13 +400,13 @@ async function confirmDelete() {
           <div class="mt-6 flex justify-end gap-2">
             <button
               type="button"
-              :class="[buttonSecondary, buttonSize.sm]"
+              :class="[buttonSecondary, buttonSize.md]"
               :disabled="formSaving"
               @click="closeForm"
             >
               Отмена
             </button>
-            <button type="submit" :class="[buttonPrimary, buttonSize.sm]" :disabled="formSaving">
+            <button type="submit" :class="[buttonPrimary, buttonSize.md]" :disabled="formSaving">
               <LoaderCircle
                 v-if="formSaving"
                 class="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
@@ -429,7 +429,7 @@ async function confirmDelete() {
           <div class="mt-6 flex justify-end gap-2">
             <button
               type="button"
-              :class="[buttonSecondary, buttonSize.sm]"
+              :class="[buttonSecondary, buttonSize.md]"
               :disabled="deleteSaving"
               @click="closeDelete"
             >
@@ -437,7 +437,7 @@ async function confirmDelete() {
             </button>
             <button
               type="button"
-              :class="[buttonDanger, buttonSize.sm]"
+              :class="[buttonDanger, buttonSize.md]"
               :disabled="deleteSaving"
               @click="confirmDelete"
             >

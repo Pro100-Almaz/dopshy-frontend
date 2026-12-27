@@ -16,7 +16,7 @@
             <button
               v-if="step === 'dates'"
               type="button"
-              class="grid h-9 w-9 place-items-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-white"
+              class="grid h-9 w-9 place-items-center rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-white"
               aria-label="Назад"
               @click="back"
             >
@@ -30,7 +30,7 @@
 
             <button
               type="button"
-              class="grid h-9 w-9 place-items-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-white"
+              class="grid h-9 w-9 place-items-center rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-white"
               aria-label="Закрыть"
               @click="close"
             >
@@ -121,7 +121,7 @@
                   <button
                     type="button"
                     :disabled="generating"
-                    class="inline-flex items-center justify-center gap-2 rounded-full bg-success-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-success-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+                    class="inline-flex items-center justify-center gap-2 rounded-full bg-success-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-success-800 disabled:cursor-not-allowed disabled:bg-gray-300"
                     @click="generate"
                   >
                     <Loader2 v-if="generating" class="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -136,7 +136,7 @@
                 class="flex min-h-[20rem] flex-col items-center justify-center p-6 text-center"
               >
                 <div
-                  class="grid h-16 w-16 place-items-center rounded-full bg-success-50 text-success-600 dark:bg-success-500/10"
+                  class="grid h-16 w-16 place-items-center rounded-full bg-success-50 text-success-700 dark:text-success-400 dark:bg-success-500/10"
                 >
                   <CheckCircle2 class="h-9 w-9" aria-hidden="true" />
                 </div>

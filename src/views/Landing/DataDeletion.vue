@@ -14,7 +14,7 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-50 overflow-x-hidden" style="font-family: 'Rubik Mono One', sans-serif">
+  <div class="min-h-screen bg-gray-50 overflow-x-hidden">
     <!-- Navbar -->
     <nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-sm border-b border-gray-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -28,7 +28,7 @@ function handleSubmit() {
         </a>
         <a
           href="/"
-          class="text-sm text-gray-500 hover:text-success-600 transition-colors font-semibold uppercase tracking-wider"
+          class="shrink-0 whitespace-nowrap text-sm text-gray-600 hover:text-success-700 transition-colors font-semibold"
         >
           ← На главную
         </a>

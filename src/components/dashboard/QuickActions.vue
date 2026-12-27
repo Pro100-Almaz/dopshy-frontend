@@ -7,7 +7,7 @@
         to="/field-slots"
         class="group flex flex-col items-center gap-2.5 rounded-xl border border-success-300 bg-success-50 p-4 text-center transition-colors duration-150 hover:border-success-400 hover:bg-success-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:border-success-500/40 dark:bg-success-500/[0.08] dark:hover:bg-success-500/15 dark:focus-visible:ring-offset-gray-900"
       >
-        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-success-600 text-white">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-success-700 text-white">
           <CalendarPlus :size="20" :stroke-width="1.75" />
         </div>
         <span class="text-xs font-semibold text-success-700 dark:text-success-400">Новое бронирование</span>

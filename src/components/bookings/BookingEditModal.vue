@@ -307,18 +307,34 @@ const inputClass =
           <form v-else class="space-y-4" @submit.prevent="save">
             <!-- Customer name -->
             <div v-if="!booking.isFsDopsy">
-              <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+              <label
+                for="booking-edit-customername"
+                class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >
                 Клиент
               </label>
-              <input v-model="form.customerName" type="text" :class="inputClass" />
+              <input
+                id="booking-edit-customername"
+                v-model="form.customerName"
+                type="text"
+                :class="inputClass"
+              />
             </div>
 
             <!-- Field -->
             <div>
-              <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+              <label
+                for="booking-edit-fieldid"
+                class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >
                 Поле
               </label>
-              <select v-model="form.fieldId" :class="inputClass" class="select-arrow pr-11">
+              <select
+                id="booking-edit-fieldid"
+                v-model="form.fieldId"
+                :class="inputClass"
+                class="select-arrow pr-11"
+              >
                 <option v-if="!fields.length" :value="form.fieldId">
                   Поле №{{ form.fieldId }}
                 </option>
@@ -330,19 +346,26 @@ const inputClass =
 
             <!-- Date -->
             <div>
-              <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+              <label
+                for="booking-edit-date"
+                class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >
                 Дата
               </label>
-              <input v-model="form.date" type="date" :class="inputClass" />
+              <input id="booking-edit-date" v-model="form.date" type="date" :class="inputClass" />
             </div>
 
             <!-- Times -->
             <div class="grid grid-cols-2 gap-4">
               <div>
-                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                <label
+                  for="booking-edit-start"
+                  class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                >
                   Начало
                 </label>
                 <input
+                  id="booking-edit-start"
                   v-model="form.start"
                   type="time"
                   step="1800"
@@ -351,10 +374,14 @@ const inputClass =
                 />
               </div>
               <div>
-                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                <label
+                  for="booking-edit-end"
+                  class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                >
                   Конец
                 </label>
                 <input
+                  id="booking-edit-end"
                   v-model="form.end"
                   type="time"
                   step="1800"
@@ -377,10 +404,18 @@ const inputClass =
 
             <!-- Status -->
             <div>
-              <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+              <label
+                for="booking-edit-status"
+                class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >
                 Статус
               </label>
-              <select v-model="form.status" :class="inputClass" class="select-arrow pr-11">
+              <select
+                id="booking-edit-status"
+                v-model="form.status"
+                :class="inputClass"
+                class="select-arrow pr-11"
+              >
                 <option
                   v-if="!statusOptions.includes(form.status as BookingState)"
                   :value="form.status"
@@ -539,7 +574,7 @@ const inputClass =
               <button
                 type="submit"
                 :disabled="saving"
-                class="inline-flex items-center gap-2 rounded-lg bg-success-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-success-700 disabled:opacity-60"
+                class="inline-flex items-center gap-2 rounded-lg bg-success-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-success-800 disabled:opacity-60"
               >
                 <Loader2 v-if="saving" class="h-4 w-4 animate-spin" />
                 Сохранить

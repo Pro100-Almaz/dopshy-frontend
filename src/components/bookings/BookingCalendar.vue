@@ -503,10 +503,10 @@ onUnmounted(() => {
           :key="v.key"
           type="button"
           :disabled="v.disabled"
-          class="rounded-full px-4 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+          class="inline-flex h-10 items-center rounded-full px-4 text-sm sm:h-8 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40"
           :class="
             view === v.key
-              ? 'bg-success-600 text-white'
+              ? 'bg-success-700 text-white'
               : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800'
           "
           :aria-pressed="view === v.key"
@@ -520,7 +520,7 @@ onUnmounted(() => {
       <div v-if="view === 'week'" class="flex items-center gap-2">
         <button
           type="button"
-          class="rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-white/[0.03]"
+          class="inline-flex h-11 items-center rounded-lg border border-gray-200 px-3 text-sm sm:h-9 font-medium text-gray-600 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-white/[0.03]"
           @click="toToday"
         >
           Сегодня
@@ -530,7 +530,7 @@ onUnmounted(() => {
         >
           <button
             type="button"
-            class="grid h-8 w-8 place-items-center rounded-full text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+            class="grid h-10 w-10 place-items-center sm:h-8 sm:w-8 rounded-full text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
             aria-label="Предыдущая неделя"
             @click="prevWeek"
           >
@@ -542,7 +542,7 @@ onUnmounted(() => {
           >
           <button
             type="button"
-            class="grid h-8 w-8 place-items-center rounded-full text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+            class="grid h-10 w-10 place-items-center sm:h-8 sm:w-8 rounded-full text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
             aria-label="Следующая неделя"
             @click="nextWeek"
           >
@@ -555,7 +555,7 @@ onUnmounted(() => {
       <div v-else-if="view === 'month'" class="flex items-center gap-2">
         <button
           type="button"
-          class="rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-white/[0.03]"
+          class="inline-flex h-11 items-center rounded-lg border border-gray-200 px-3 text-sm sm:h-9 font-medium text-gray-600 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-white/[0.03]"
           @click="monthToToday"
         >
           Сегодня
@@ -565,7 +565,7 @@ onUnmounted(() => {
         >
           <button
             type="button"
-            class="grid h-8 w-8 place-items-center rounded-full text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+            class="grid h-10 w-10 place-items-center sm:h-8 sm:w-8 rounded-full text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
             aria-label="Предыдущий месяц"
             @click="prevMonth"
           >
@@ -577,7 +577,7 @@ onUnmounted(() => {
           >
           <button
             type="button"
-            class="grid h-8 w-8 place-items-center rounded-full text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+            class="grid h-10 w-10 place-items-center sm:h-8 sm:w-8 rounded-full text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
             aria-label="Следующий месяц"
             @click="nextMonth"
           >
@@ -590,7 +590,7 @@ onUnmounted(() => {
           min="2000"
           max="2100"
           aria-label="Год"
-          class="h-9 w-20 rounded-lg border border-gray-300 bg-transparent px-3 text-sm text-gray-700 focus:border-success-500 focus:outline-none focus:ring-2 focus:ring-success-500/20 dark:border-gray-700 dark:text-gray-300"
+          class="h-11 w-20 rounded-lg sm:h-9 border border-gray-300 bg-transparent px-3 text-sm text-gray-700 focus:border-success-500 focus:outline-none focus:ring-2 focus:ring-success-500/20 dark:border-gray-700 dark:text-gray-300"
         />
       </div>
 
@@ -598,7 +598,7 @@ onUnmounted(() => {
       <div v-else-if="view === 'year'" class="flex items-center gap-2">
         <button
           type="button"
-          class="rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-white/[0.03]"
+          class="inline-flex h-11 items-center rounded-lg border border-gray-200 px-3 text-sm sm:h-9 font-medium text-gray-600 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-white/[0.03]"
           @click="yearToToday"
         >
           Сегодня
@@ -608,7 +608,7 @@ onUnmounted(() => {
         >
           <button
             type="button"
-            class="grid h-8 w-8 place-items-center rounded-full text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+            class="grid h-10 w-10 place-items-center sm:h-8 sm:w-8 rounded-full text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
             aria-label="Предыдущий год"
             @click="prevYear"
           >
@@ -620,7 +620,7 @@ onUnmounted(() => {
           >
           <button
             type="button"
-            class="grid h-8 w-8 place-items-center rounded-full text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+            class="grid h-10 w-10 place-items-center sm:h-8 sm:w-8 rounded-full text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
             aria-label="Следующий год"
             @click="nextYear"
           >
@@ -637,10 +637,10 @@ onUnmounted(() => {
         v-for="f in fieldOptions"
         :key="f.id"
         type="button"
-        class="rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors"
+        class="inline-flex h-11 items-center rounded-lg border px-3 text-sm sm:h-9 font-medium transition-colors"
         :class="
           f.id === selectedFieldId
-            ? 'border-success-600 bg-success-600 text-white'
+            ? 'border-success-700 bg-success-700 text-white'
             : 'border-gray-300 text-gray-600 hover:border-gray-400 dark:border-gray-700 dark:text-gray-400 dark:hover:border-gray-500'
         "
         :aria-pressed="f.id === selectedFieldId"
@@ -650,7 +650,7 @@ onUnmounted(() => {
         <span
           v-if="f.type"
           class="ml-1 text-xs"
-          :class="f.id === selectedFieldId ? 'text-white/70' : 'text-gray-400'"
+          :class="f.id === selectedFieldId ? 'text-white/90' : 'text-gray-500 dark:text-gray-400'"
         >
           {{ FIELD_TYPE_LABEL[f.type] ?? f.type }}
         </span>
@@ -688,7 +688,7 @@ onUnmounted(() => {
         v-if="loading && view !== 'year'"
         class="absolute inset-0 z-30 flex items-center justify-center bg-white/70 dark:bg-gray-900/70"
       >
-        <Loader2 class="h-7 w-7 animate-spin text-success-600" aria-hidden="true" />
+        <Loader2 class="h-7 w-7 animate-spin text-success-700 dark:text-success-400" aria-hidden="true" />
         <span class="sr-only">Загрузка расписания…</span>
       </div>
 
@@ -713,7 +713,7 @@ onUnmounted(() => {
           :key="d.iso"
           class="sticky top-0 z-10 border-b border-gray-200 bg-white px-1 py-2 dark:border-gray-800 dark:bg-gray-900"
         >
-          <div class="text-[11px] uppercase text-gray-500">{{ d.label.weekday }}</div>
+          <div class="text-[11px] uppercase text-gray-500 dark:text-gray-400">{{ d.label.weekday }}</div>
           <div class="text-base font-bold leading-none text-gray-900 dark:text-white/90">
             {{ d.label.day }}
           </div>
@@ -722,7 +722,7 @@ onUnmounted(() => {
         <!-- Time rows -->
         <template v-for="(row, ri) in rows" :key="row.startMin">
           <div
-            class="sticky left-0 z-10 flex items-center justify-center border-b border-r border-gray-200 bg-white text-xs font-medium text-gray-500 dark:border-gray-800 dark:bg-gray-900"
+            class="sticky left-0 z-10 flex items-center justify-center border-b border-r border-gray-200 bg-white text-xs font-medium text-gray-500 dark:text-gray-400 dark:border-gray-800 dark:bg-gray-900"
           >
             {{ row.label }}
           </div>
@@ -754,7 +754,7 @@ onUnmounted(() => {
         <div
           v-for="wd in WEEKDAYS"
           :key="wd"
-          class="sticky top-0 z-10 border-b border-r border-gray-200 bg-white py-2 text-center text-[11px] font-medium uppercase text-gray-500 dark:border-gray-800 dark:bg-gray-900"
+          class="sticky top-0 z-10 border-b border-r border-gray-200 bg-white py-2 text-center text-[11px] font-medium uppercase text-gray-500 dark:text-gray-400 dark:border-gray-800 dark:bg-gray-900"
         >
           {{ wd }}
         </div>
@@ -775,10 +775,10 @@ onUnmounted(() => {
               class="grid h-6 min-w-[1.5rem] place-items-center rounded-full px-1 text-xs font-semibold"
               :class="
                 c.isToday
-                  ? 'bg-success-600 text-white'
+                  ? 'bg-success-700 text-white'
                   : c.inMonth
                     ? 'text-gray-700 dark:text-gray-300'
-                    : 'text-gray-400'
+                    : 'text-gray-500 dark:text-gray-400'
               "
             >
               {{ c.dayNum }}
@@ -815,7 +815,7 @@ onUnmounted(() => {
           v-for="mm in yearMonths"
           :key="mm.month"
           type="button"
-          class="group rounded-xl border border-gray-200 p-3 text-left transition-colors hover:border-success-300 hover:bg-success-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success-600 dark:border-gray-800 dark:hover:border-success-500/40 dark:hover:bg-success-500/[0.06]"
+          class="group flex flex-col rounded-xl border border-gray-200 p-3 text-left transition-colors hover:border-success-300 hover:bg-success-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success-600 dark:border-gray-800 dark:hover:border-success-500/40 dark:hover:bg-success-500/[0.06]"
           :aria-label="`Открыть ${mm.label} ${yearView}`"
           @click="goToMonth(mm.month)"
         >
@@ -828,7 +828,7 @@ onUnmounted(() => {
             <span
               v-for="wd in WEEKDAYS"
               :key="wd"
-              class="text-xs font-medium text-gray-400 dark:text-gray-500"
+              class="text-xs font-medium text-gray-500 dark:text-gray-400"
             >
               {{ wd.charAt(0) }}
             </span>
@@ -838,7 +838,7 @@ onUnmounted(() => {
               class="mx-auto grid h-6 w-6 place-items-center rounded-full text-xs tabular-nums"
               :class="[
                 day.isToday
-                  ? 'bg-success-600 font-semibold text-white'
+                  ? 'bg-success-700 font-semibold text-white'
                   : day.inMonth
                     ? 'text-gray-600 dark:text-gray-300'
                     : 'text-gray-300 dark:text-gray-700',
@@ -863,27 +863,27 @@ onUnmounted(() => {
       <p class="text-sm font-semibold text-gray-900 dark:text-white/90">
         {{ hover.customerName }}
       </p>
-      <p v-if="!hover.isFsDopsy" class="text-xs text-gray-500">{{ hover.customerPhone }}</p>
+      <p v-if="!hover.isFsDopsy" class="text-xs text-gray-500 dark:text-gray-400">{{ hover.customerPhone }}</p>
 
       <dl class="mt-2 space-y-1 text-xs">
         <div class="flex justify-between gap-4">
-          <dt class="text-gray-500">Бронь</dt>
+          <dt class="text-gray-500 dark:text-gray-400">Бронь</dt>
           <dd class="text-gray-700 dark:text-gray-300">№{{ hover.id }}</dd>
         </div>
         <div class="flex justify-between gap-4">
-          <dt class="text-gray-500">Поле</dt>
+          <dt class="text-gray-500 dark:text-gray-400">Поле</dt>
           <dd class="text-gray-700 dark:text-gray-300">{{ hover.fieldName }}</dd>
         </div>
         <div class="flex justify-between gap-4">
-          <dt class="text-gray-500">Время</dt>
+          <dt class="text-gray-500 dark:text-gray-400">Время</dt>
           <dd class="text-gray-700 dark:text-gray-300">{{ hover.start }}–{{ hover.end }}</dd>
         </div>
         <div class="flex justify-between gap-4">
-          <dt class="text-gray-500">Сумма</dt>
+          <dt class="text-gray-500 dark:text-gray-400">Сумма</dt>
           <dd class="text-gray-700 dark:text-gray-300">{{ formatPrice(hover.total) }}</dd>
         </div>
         <div class="flex items-center justify-between gap-4">
-          <dt class="text-gray-500">Статус</dt>
+          <dt class="text-gray-500 dark:text-gray-400">Статус</dt>
           <dd class="flex items-center gap-1">
             <FsDopsyBadge v-if="hover.isFsDopsy" />
             <span
@@ -899,7 +899,7 @@ onUnmounted(() => {
 
       <p
         v-if="hover.notes"
-        class="mt-2 border-t border-gray-100 pt-2 text-xs text-gray-500 dark:border-gray-800"
+        class="mt-2 border-t border-gray-100 pt-2 text-xs text-gray-500 dark:text-gray-400 dark:border-gray-800"
       >
         {{ hover.notes }}
       </p>

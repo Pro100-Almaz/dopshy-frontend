@@ -294,9 +294,11 @@ async function mark(trial: AcademyTrial, attended: boolean) {
             class="flex items-center gap-2 rounded-xl bg-pitch-50 px-3.5 py-2.5 text-theme-sm text-pitch-800 dark:bg-pitch-500/12 dark:text-pitch-200"
           >
             <CalendarClock class="h-4 w-4 shrink-0" aria-hidden="true" />
-            Ближайшее занятие:
-            <strong class="font-bold tabular-nums">{{ nextLesson.start }}</strong>
-            · {{ nextLesson.name }}
+            <span class="min-w-0 [overflow-wrap:anywhere]">
+              Ближайшее занятие:
+              <strong class="font-bold tabular-nums">{{ nextLesson.start }}</strong>
+              · {{ nextLesson.name }}
+            </span>
           </p>
           <p v-else class="text-theme-sm text-gray-600 dark:text-gray-400">
             На сегодня занятий больше нет.
@@ -311,7 +313,7 @@ async function mark(trial: AcademyTrial, attended: boolean) {
           {{ actionError }}
         </p>
 
-        <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+        <div class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
           <div class="space-y-6">
             <!-- Занятия сегодня -->
             <section :class="panel">
@@ -362,7 +364,7 @@ async function mark(trial: AcademyTrial, attended: boolean) {
                     </div>
 
                     <div class="flex items-center gap-3 sm:ml-auto">
-                      <div class="w-28">
+                      <div class="w-36">
                         <OccupancyMeter
                           :current="lesson.current"
                           :max="lesson.max"
@@ -523,7 +525,7 @@ async function mark(trial: AcademyTrial, attended: boolean) {
                   Ученики и абонементы
                 </span>
               </span>
-              <ArrowRight class="h-4 w-4 text-gray-500" aria-hidden="true" />
+              <ArrowRight class="h-4 w-4 text-gray-500 dark:text-gray-400" aria-hidden="true" />
             </router-link>
           </div>
         </div>

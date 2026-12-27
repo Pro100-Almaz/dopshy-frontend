@@ -5,7 +5,7 @@
       <span
         class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-gray-600 dark:bg-white/[0.06] dark:text-gray-300"
       >
-        {{ bookings.length }} броней
+        {{ pluralize(bookings.length, 'бронь', 'брони', 'броней') }}
       </span>
     </div>
 
@@ -44,6 +44,7 @@
 </template>
 
 <script setup lang="ts">
+import { pluralize } from '@/utils/plural'
 import { CalendarX2 } from 'lucide-vue-next'
 import FsDopsyBadge from '@/components/bookings/FsDopsyBadge.vue'
 import type { Booking } from '@/types'

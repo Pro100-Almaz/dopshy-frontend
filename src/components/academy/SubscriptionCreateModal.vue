@@ -264,10 +264,10 @@ function close() {
 <template>
   <AcademyModal title="Оформить абонемент" width="max-w-xl" @close="close">
     <div v-if="loading" class="flex justify-center py-12" aria-busy="true">
-      <LoaderCircle class="h-6 w-6 animate-spin text-gray-500 motion-reduce:animate-none" />
+      <LoaderCircle class="h-6 w-6 animate-spin text-gray-500 dark:text-gray-400 motion-reduce:animate-none" />
       <span class="sr-only">Загружаем данные</span>
     </div>
-    <p v-else-if="loadError" class="py-8 text-center text-theme-sm text-error-700" role="alert">
+    <p v-else-if="loadError" class="py-8 text-center text-theme-sm text-error-700 dark:text-error-400" role="alert">
       {{ loadError }}
       <button type="button" class="focus-ring ml-1 font-semibold underline" @click="load">
         Повторить

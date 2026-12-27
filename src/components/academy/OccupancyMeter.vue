@@ -55,7 +55,7 @@ const freeLabel = computed(() => {
 
     <p
       v-if="caption"
-      class="mt-1.5 flex items-center gap-1.5 text-theme-xs tabular-nums text-gray-600 dark:text-gray-400"
+      class="mt-1.5 flex items-center gap-1.5 whitespace-nowrap text-theme-xs tabular-nums text-gray-600 dark:text-gray-400"
     >
       <span class="font-semibold text-gray-900 dark:text-white">{{ current }}</span>
       <span v-if="hasLimit">из {{ max }}</span>

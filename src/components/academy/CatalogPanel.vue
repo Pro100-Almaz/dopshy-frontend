@@ -285,7 +285,7 @@ async function submit() {
           <input
             v-model="form.is_active"
             type="checkbox"
-            class="h-4 w-4 rounded border-gray-300 text-pitch-600 focus:ring-pitch-500"
+            class="h-4 w-4 rounded border-gray-300 text-pitch-700 dark:text-pitch-400 focus:ring-pitch-500"
           />
           Можно выбирать в формах
         </label>

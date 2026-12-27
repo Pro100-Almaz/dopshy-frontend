@@ -205,14 +205,14 @@ const muted = 'text-theme-xs text-gray-600 dark:text-gray-400'
     </dl>
 
     <div v-if="loading" class="flex justify-center py-12" aria-busy="true">
-      <LoaderCircle class="h-6 w-6 animate-spin text-gray-500 motion-reduce:animate-none" />
+      <LoaderCircle class="h-6 w-6 animate-spin text-gray-500 dark:text-gray-400 motion-reduce:animate-none" />
       <span class="sr-only">Загружаем карточку</span>
     </div>
 
     <template v-else>
       <section class="mt-6 border-t border-gray-200 pt-5 dark:border-gray-800">
         <h3 :class="heading">Абонементы</h3>
-        <p v-if="subscriptionsError" class="text-theme-sm text-error-700" role="alert">
+        <p v-if="subscriptionsError" class="text-theme-sm text-error-700 dark:text-error-400" role="alert">
           {{ subscriptionsError }}
         </p>
         <p v-else-if="!subscriptions.length" :class="muted">Абонементов ещё не было.</p>
@@ -319,12 +319,12 @@ const muted = 'text-theme-xs text-gray-600 dark:text-gray-400'
               Добавить
             </button>
           </div>
-          <p v-if="formError" class="mt-2 text-theme-xs text-error-700" role="alert">
+          <p v-if="formError" class="mt-2 text-theme-xs text-error-700 dark:text-error-400" role="alert">
             {{ formError }}
           </p>
         </form>
 
-        <p v-if="commentsError" class="mt-4 text-theme-sm text-error-700" role="alert">
+        <p v-if="commentsError" class="mt-4 text-theme-sm text-error-700 dark:text-error-400" role="alert">
           {{ commentsError }}
         </p>
         <p v-else-if="!comments.length" :class="[muted, 'mt-4']">Комментариев пока нет.</p>

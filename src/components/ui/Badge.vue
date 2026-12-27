@@ -51,7 +51,7 @@ const variants = {
   },
   solid: {
     primary: 'bg-brand-500 text-white dark:text-white',
-    success: 'bg-success-500 text-white dark:text-white',
+    success: 'bg-success-700 text-white dark:text-white',
     error: 'bg-error-500 text-white dark:text-white',
     warning: 'bg-warning-500 text-white dark:text-white',
     info: 'bg-blue-light-500 text-white dark:text-white',

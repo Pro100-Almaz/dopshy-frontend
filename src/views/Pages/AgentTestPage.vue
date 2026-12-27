@@ -397,7 +397,7 @@ onMounted(loadSessions)
                     class="whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-theme-sm"
                     :class="
                       m.role === 'user'
-                        ? 'bg-pitch-600 text-white'
+                        ? 'bg-pitch-700 text-white'
                         : 'bg-gray-100 text-gray-900 dark:bg-white/[0.06] dark:text-gray-100'
                     "
                   >

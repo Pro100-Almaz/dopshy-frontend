@@ -15,8 +15,8 @@
   >
     <!-- Brand Logo -->
     <div :class="['py-8 flex', !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-start']">
-      <router-link to="/dashboard" class="flex items-center gap-2.5">
-        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pitch-600">
+      <router-link to="/dashboard" aria-label="Dopsy Arena, на главную" class="flex items-center gap-2.5">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pitch-700">
           <svg
             class="h-4.5 w-4.5 text-white"
             viewBox="0 0 24 24"
@@ -46,7 +46,7 @@
           <div v-for="(menuGroup, groupIndex) in menuGroups" :key="groupIndex">
             <h2
               :class="[
-                'mb-4 text-xs uppercase flex leading-[20px] text-gray-400',
+                'mb-4 text-xs uppercase flex leading-[20px] text-gray-500 dark:text-gray-400',
                 !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-start',
               ]"
             >
@@ -60,6 +60,7 @@
                 <!-- Items with sub-items -->
                 <button
                   v-if="item.subItems"
+                  :aria-label="item.name"
                   @click="toggleSubmenu(groupIndex, index)"
                   :class="[
                     'menu-item group w-full',
@@ -105,6 +106,7 @@
                 <router-link
                   v-else-if="item.path"
                   :to="item.path"
+                  :aria-label="item.name"
                   :class="[
                     'menu-item group',
                     {
