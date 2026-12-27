@@ -1,10 +1,8 @@
 <script setup lang="ts">
 /**
- * Ученики академии: воронка «пробное → абонемент».
- *
- * Два состояния из ТЗ §4.2 (`subscribed`) — это два разных занятия менеджера:
- * догнать тех, кто пришёл и не оформился, и вести тех, кто уже платит. Поэтому
- * переключатель режима, а не один общий список.
+ * Ученики академии: у кого абонемент действует, у кого заканчивается, кого
+ * нужно догнать после пробного. Срок и статус видны прямо в строке, действия —
+ * в меню строки, история и комментарии — в карточке (клик по имени).
  *
  * Второй переключатель — «Все виды спорта»: раньше кросс-спортивный список
  * (GET /manager/academy_users без group_type) жил на отдельной странице, но
@@ -16,14 +14,14 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
+  ArchiveRestore,
+  Banknote,
   EllipsisVertical,
   GraduationCap,
   LoaderCircle,
-  Pencil,
   Plus,
   RefreshCw,
   Search,
-  UserMinus,
   UserPlus,
   Users,
   X,
@@ -32,13 +30,18 @@ import {
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import { ChevronDownIcon } from '@/icons'
 import AcademyHeader from '@/components/academy/AcademyHeader.vue'
+import DropdownMenu from '@/components/common/DropdownMenu.vue'
 import ContactActions from '@/components/academy/ContactActions.vue'
 import PersonCell from '@/components/academy/PersonCell.vue'
 import StateBlock from '@/components/academy/StateBlock.vue'
 import StatusPill from '@/components/academy/StatusPill.vue'
+import StudentCardModal from '@/components/academy/StudentCardModal.vue'
+import StudentDeleteModal from '@/components/academy/StudentDeleteModal.vue'
+import PaymentReceiveModal from '@/components/academy/PaymentReceiveModal.vue'
+import SubscriptionActionModal from '@/components/academy/SubscriptionActionModal.vue'
+import SubscriptionCreateModal from '@/components/academy/SubscriptionCreateModal.vue'
 import Modal from '@/components/ui/Modal.vue'
 import {
-  buttonDanger,
   buttonGhost,
   buttonPrimary,
   buttonSecondary,
@@ -62,7 +65,6 @@ import {
   listAcademyUsers,
   listGroups,
   listStudents,
-  setStudentSubscribed,
   updateAcademyUser,
   updateStudent,
   SPORTS,
@@ -73,10 +75,23 @@ import {
   type AcademyStudent,
   type SportKey,
 } from '@/services/academy'
+import {
+  setStudentArchived,
+  updateClient,
+  type Subscription,
+} from '@/services/academySubscriptions'
 import { hasPermission, permittedAcademySports } from '@/services/rbac'
 import { useAcademyStore } from '@/stores/academy'
 import { useAuthStore } from '@/stores/auth'
 import { setPending, type PendingMap } from '@/utils/pending'
+import {
+  allowedTermActions,
+  paidTerm,
+  formatDay,
+  normalizeKzPhone,
+  stateMeta,
+  type TermAction,
+} from '@/utils/subscription'
 
 const props = defineProps<{ sport: SportKey }>()
 
@@ -134,8 +149,7 @@ const loading = ref(true)
 const loadError = ref('')
 const actionError = ref('')
 const savingIds = ref<PendingMap<number>>({})
-const assignmentSavingIds = ref<PendingMap<number>>({})
-/** Подтверждение снятия абонемента — отдельный шаг внутри модалки действий. */
+const notice = ref('')
 const assigningStudent = ref<AcademyStudent | null>(null)
 const assigningSport = ref<SportKey>(props.sport)
 const assigningGroupId = ref('')
@@ -159,17 +173,65 @@ const editError = ref('')
 const editForm = ref({
   name: '',
   birthYear: '',
+  birthDate: '',
+  parentName: '',
   parentPhone: '',
   totalTrials: '',
-  subscribed: false,
   experience: '' as AcademyUserExperience | '',
   schoolShift: '' as AcademyUserSchoolShift | '',
 })
-/** Компактное меню действий строки — вместо кнопок, которые не помещались на мобильных (см. #5). */
-const actionsStudent = ref<AcademyStudent | null>(null)
-const actionsConfirmUnsub = ref(false)
+/** Открытая модалка над конкретным учеником; направление фиксируем при открытии. */
+type StudentDialog =
+  | {
+      kind: 'card' | 'create' | 'delete' | 'cancel' | 'pay'
+      student: AcademyStudent
+      sport: SportKey
+    }
+  | { kind: TermAction; student: AcademyStudent; sport: SportKey }
+const dialog = ref<StudentDialog | null>(null)
 
-const subscribedMode = computed(() => filters.mode === 'subscribed')
+const archivedMode = computed(() => filters.mode === 'archived')
+/** В общем списке направление знают только sport-scoped ответы — запоминаем его по id. */
+const sportById = ref(new Map<number, SportKey>())
+
+/**
+ * Общий список не содержит абонементов, поэтому дополняем его строками
+ * направлений. Архив целиком берём из направлений.
+ */
+async function loadAllSports(): Promise<AcademyStudent[]> {
+  const [all, ...bySport] = await Promise.all([
+    archivedMode.value ? Promise.resolve([]) : listAcademyUsers(),
+    ...SPORT_KEYS.map((sport) => listStudents(sport, undefined, archivedMode.value)),
+  ])
+  const sports = new Map<number, SportKey>()
+  const scoped = new Map<number, AcademyStudent>()
+  bySport.forEach((list, index) => {
+    for (const student of list) {
+      sports.set(student.id, SPORT_KEYS[index])
+      scoped.set(student.id, student)
+    }
+  })
+  sportById.value = sports
+  if (archivedMode.value) return Array.from(scoped.values())
+
+  return all
+    .map((student) => {
+      const extra = scoped.get(student.id)
+      return extra
+        ? {
+            ...student,
+            current_subscription: extra.current_subscription,
+            pending_renewal: extra.pending_renewal,
+            parent_name: extra.parent_name,
+            child_birth_date: extra.child_birth_date,
+          }
+        : student
+    })
+    .filter(
+      (student) =>
+        filters.mode === 'all' || (student.subscribed === true) === (filters.mode === 'subscribed'),
+    )
+}
 
 async function loadGroupOptions() {
   try {
@@ -191,23 +253,30 @@ async function loadGroupOptions() {
   }
 }
 
+let loadSeq = 0
+
 async function load() {
+  const seq = ++loadSeq
   loading.value = true
-  actionsStudent.value = null
+  dialog.value = null
+  actionError.value = ''
   try {
-    if (showAllSports.value) {
-      const all = await listAcademyUsers()
-      students.value = all.filter(
-        (student) => (student.subscribed === true) === subscribedMode.value,
-      )
-    } else {
-      students.value = await listStudents(props.sport, subscribedMode.value)
-    }
+    const next = showAllSports.value
+      ? await loadAllSports()
+      : await listStudents(
+          props.sport,
+          filters.mode === 'all' || archivedMode.value ? undefined : filters.mode === 'subscribed',
+          archivedMode.value,
+        )
+    // Вкладку успели сменить — ответ прошлой уже не нужен.
+    if (seq !== loadSeq) return
+    students.value = next
     loadError.value = ''
   } catch (e) {
+    if (seq !== loadSeq) return
     loadError.value = e instanceof Error ? e.message : 'Не удалось загрузить учеников'
   } finally {
-    loading.value = false
+    if (seq === loadSeq) loading.value = false
   }
 
   await loadGroupOptions()
@@ -215,8 +284,13 @@ async function load() {
   loadHandoff()
 }
 
-onMounted(load)
-watch([() => props.sport, () => filters.mode, showAllSports], load)
+onMounted(() => {
+  void load()
+})
+watch([() => props.sport, () => filters.mode, showAllSports], () => {
+  notice.value = ''
+  void load()
+})
 
 /** id группы → название и вид спорта — нужно только когда включено «Все». */
 const groupIndex = computed(() => {
@@ -238,9 +312,11 @@ function groupNameOf(student: AcademyStudent): string {
 }
 
 function sportOf(student: AcademyStudent): SportKey | null {
+  if (!showAllSports.value) return props.sport
+  const known = sportById.value.get(student.id)
+  if (known) return known
   const groupId = Number(student.assigned_group_id)
-  if (!Number.isFinite(groupId)) return null
-  return groupIndex.value.get(groupId)?.sport ?? null
+  return Number.isFinite(groupId) ? (groupIndex.value.get(groupId)?.sport ?? null) : null
 }
 
 function phoneOf(student: AcademyStudent): string {
@@ -313,15 +389,28 @@ const emptyCopy = computed(() => {
       hint: 'Ни один ученик не подходит под фильтры. Сбросьте их, чтобы увидеть весь список.',
     }
   }
-  return subscribedMode.value
-    ? {
+  switch (filters.mode) {
+    case 'archived':
+      return {
+        title: 'Архив пуст',
+        hint: 'Сюда попадают ученики, которых отправили в архив. Их история сохраняется.',
+      }
+    case 'subscribed':
+      return {
         title: 'Абонементов пока нет',
-        hint: 'Оформите абонемент на экране «Пробные» — ученик появится здесь.',
+        hint: 'Оформите абонемент ученику — после подтверждения оплаты он появится здесь.',
       }
-    : {
+    case 'unsubscribed':
+      return {
         title: 'Все дети оформлены',
-        hint: 'Никто не остался без абонемента — здесь появятся те, кто пришёл на пробное, но ещё не оформился.',
+        hint: 'Здесь появятся те, кто пришёл на пробное, но ещё не оплатил абонемент.',
       }
+    default:
+      return {
+        title: 'Учеников пока нет',
+        hint: 'Добавьте ученика или дождитесь заявок на пробное из бота.',
+      }
+  }
 })
 
 function isSaving(student: AcademyStudent): boolean {
@@ -330,14 +419,6 @@ function isSaving(student: AcademyStudent): boolean {
 
 function setSaving(student: AcademyStudent, value: boolean) {
   savingIds.value = setPending(savingIds.value, student.id, value)
-}
-
-function isAssignmentSaving(student: AcademyStudent): boolean {
-  return assignmentSavingIds.value[student.id] === true
-}
-
-function setAssignmentSaving(student: AcademyStudent, value: boolean) {
-  assignmentSavingIds.value = setPending(assignmentSavingIds.value, student.id, value)
 }
 
 function resetFilters() {
@@ -389,13 +470,6 @@ function closeCreate() {
 function optionalNumber(value: string | number): number | null | undefined {
   const trimmed = String(value).trim()
   if (!trimmed) return undefined
-  const parsed = Number(trimmed)
-  return Number.isFinite(parsed) ? parsed : null
-}
-
-function requiredNumber(value: string | number): number | null {
-  const trimmed = String(value).trim()
-  if (!trimmed) return null
   const parsed = Number(trimmed)
   return Number.isFinite(parsed) ? parsed : null
 }
@@ -460,17 +534,23 @@ function openEdit(student: AcademyStudent) {
     name: student.name,
     birthYear: student.birth_year == null ? '' : String(student.birth_year),
     parentPhone: student.parent_phone ?? '',
+    birthDate: student.child_birth_date?.slice(0, 10) ?? '',
+    parentName: student.parent_name ?? '',
     totalTrials: student.total_trials == null ? '' : String(student.total_trials),
-    subscribed: student.subscribed === true,
     experience: student.experience ?? '',
     schoolShift: student.school_shift ?? '',
   }
   editError.value = ''
 }
 
+/** Родителя уже сохранили, а ученика нет: в списке остались старые данные. */
+let parentSaved = false
+
 function closeEdit() {
   if (editSaving.value) return
   editingStudent.value = null
+  if (parentSaved) void load()
+  parentSaved = false
 }
 
 async function saveEdit() {
@@ -479,9 +559,13 @@ async function saveEdit() {
 
   const name = editForm.value.name.trim()
   const birthYear = optionalNumber(editForm.value.birthYear)
-  const totalTrials = editForm.value.totalTrials.trim()
-    ? requiredNumber(editForm.value.totalTrials)
-    : undefined
+  // Поле type="number" отдаёт число, а не строку — .trim() на нём падал.
+  const totalTrials = optionalNumber(editForm.value.totalTrials)
+  const oldPhone = student.parent_phone || ''
+  // Нетронутый номер не проверяем: иностранный не должен мешать другим правкам.
+  const phoneTouched = editForm.value.parentPhone.trim() !== oldPhone.trim()
+  const newPhone = phoneTouched ? normalizeKzPhone(editForm.value.parentPhone) : null
+  const parentName = editForm.value.parentName.trim()
 
   if (!name) {
     editError.value = 'Введите имя ученика.'
@@ -496,50 +580,59 @@ async function saveEdit() {
     return
   }
 
+  if (phoneTouched && !newPhone) {
+    editError.value = 'Укажите телефон родителя: 11 цифр, например +7 701 123 45 67.'
+    return
+  }
+
   editSaving.value = true
   editError.value = ''
   try {
+    // Родитель общий для всех его детей: ФИО и телефон меняем у клиента, а не
+    // у одного ученика, иначе от номера «отвалятся» оплаты и братья с сёстрами.
+    const phoneChanged = newPhone !== null && newPhone !== normalizeKzPhone(oldPhone)
+    const nameChanged = parentName !== (student.parent_name ?? '')
+    if (oldPhone && (phoneChanged || nameChanged)) {
+      await updateClient(sportOf(student) ?? props.sport, oldPhone, {
+        ...(nameChanged ? { parent_name: parentName || null } : {}),
+        ...(phoneChanged ? { new_phone: newPhone } : {}),
+      })
+      // Если дальше упадёт правка ученика, повтор должен идти уже с новым номером.
+      parentSaved = true
+      editingStudent.value = {
+        ...student,
+        parent_phone: phoneChanged ? newPhone : oldPhone,
+        parent_name: parentName,
+      }
+      if (phoneChanged) editForm.value.parentPhone = newPhone
+    }
+
+    const birthDate = editForm.value.birthDate
     const patch = {
       name,
-      birth_year: birthYear ?? null,
-      parent_phone: editForm.value.parentPhone.trim() || null,
+      // Год сервер выводит из даты рождения, когда она есть.
+      ...(birthDate ? {} : { birth_year: birthYear ?? null }),
+      ...(birthDate !== (student.child_birth_date?.slice(0, 10) ?? '')
+        ? { child_birth_date: birthDate || null }
+        : {}),
+      // У клиента без телефона нет адреса /clients/{phone}: первый номер пишем ученику.
+      ...(!oldPhone && newPhone ? { parent_phone: newPhone } : {}),
+      ...(!oldPhone && nameChanged ? { parent_name: parentName || null } : {}),
       total_trials: totalTrials ?? 0,
-      subscribed: editForm.value.subscribed,
       experience: editForm.value.experience || null,
       school_shift: editForm.value.schoolShift || null,
     }
-    const updated = showAllSports.value
-      ? await updateAcademyUser(student.id, patch)
-      : await updateStudent(props.sport, student.id, patch)
-    students.value = students.value.map((item) => (item.id === student.id ? updated : item))
+    const sport = sportOf(student)
+    if (sport) await updateStudent(sport, student.id, patch)
+    else await updateAcademyUser(student.id, patch)
     editingStudent.value = null
+    parentSaved = false
+    // Правка родителя меняет и другие строки — перечитываем список.
+    await load()
   } catch (e) {
     editError.value = e instanceof Error ? e.message : 'Не удалось сохранить ученика.'
   } finally {
     editSaving.value = false
-  }
-}
-
-/** Смена статуса убирает ученика из текущего режима — режимы взаимоисключающие. */
-async function setSubscribed(student: AcademyStudent, subscribed: boolean) {
-  setSaving(student, true)
-  actionError.value = ''
-  try {
-    if (showAllSports.value) {
-      await updateAcademyUser(student.id, { subscribed })
-    } else {
-      await setStudentSubscribed(props.sport, student.id, subscribed)
-    }
-    students.value = students.value.filter((item) => item.id !== student.id)
-  } catch (e) {
-    actionError.value =
-      e instanceof Error
-        ? e.message
-        : subscribed
-          ? 'Не удалось оформить абонемент'
-          : 'Не удалось снять абонемент'
-  } finally {
-    setSaving(student, false)
   }
 }
 
@@ -602,7 +695,7 @@ async function assignToGroup() {
 }
 
 async function deassignFromGroup(student: AcademyStudent) {
-  setAssignmentSaving(student, true)
+  setSaving(student, true)
   actionError.value = ''
   try {
     if (showAllSports.value) {
@@ -618,56 +711,137 @@ async function deassignFromGroup(student: AcademyStudent) {
   } catch (e) {
     actionError.value = e instanceof Error ? e.message : 'Не удалось снять группу.'
   } finally {
-    setAssignmentSaving(student, false)
+    setSaving(student, false)
   }
 }
 
-// ── Меню действий строки (см. #5: кнопки в ряд не помещались на мобильных) ──
+// ── Абонементы, архив, меню строки ──────────────────────────────────
 
-function openActions(student: AcademyStudent) {
-  actionsStudent.value = student
-  actionsConfirmUnsub.value = false
+const subscriptionOf = (student: AcademyStudent) => student.current_subscription ?? null
+const stateOf = (student: AcademyStudent) => subscriptionOf(student)?.display_state ?? null
+
+/**
+ * Старые подписчики отмечены галочкой ещё до появления абонементов: у них нет
+ * дат, но «Нет абонемента» было бы неправдой.
+ */
+function statusOf(student: AcademyStudent) {
+  return !subscriptionOf(student) && student.subscribed
+    ? { label: 'Активен, без дат', tone: 'neutral' as const }
+    : stateMeta(stateOf(student))
 }
 
-function closeActions() {
-  const student = actionsStudent.value
-  if (student && isSaving(student)) return
-  actionsStudent.value = null
-  actionsConfirmUnsub.value = false
+function rowClass(student: AcademyStudent): string {
+  if (stateOf(student) === 'expired') return 'bg-error-50/60 dark:bg-error-500/10'
+  if (stateOf(student) === 'expiring') return 'bg-warning-50/60 dark:bg-warning-500/10'
+  return ''
 }
 
-function actionsEdit() {
-  const student = actionsStudent.value
-  if (!student) return
-  closeActions()
-  openEdit(student)
+/** Оформить можно только в известном направлении; ученику без группы сначала дают группу. */
+function openDialog(kind: StudentDialog['kind'], student: AcademyStudent) {
+  const sport = sportOf(student)
+  if (sport) dialog.value = { kind, student, sport }
 }
 
-function actionsAssign() {
-  const student = actionsStudent.value
-  if (!student) return
-  closeActions()
-  openGroupAssign(student)
+const awaitsPayment = (student: AcademyStudent) => stateOf(student) === 'pending_payment'
+/** Что оплатить: продление к действующему абонементу либо сам неоплаченный абонемент. */
+const unpaidOf = (student: AcademyStudent) =>
+  student.pending_renewal ?? (awaitsPayment(student) ? subscriptionOf(student) : null)
+
+function needsSubscription(student: AcademyStudent): boolean {
+  const state = stateOf(student)
+  return state ? state === 'expired' || state === 'expiring' : !student.subscribed
 }
 
-async function actionsDeassign() {
-  const student = actionsStudent.value
-  if (!student) return
-  closeActions()
-  await deassignFromGroup(student)
+const DIALOG_DONE: Partial<Record<StudentDialog['kind'], string>> = {
+  create: 'Абонемент оформлен. Он станет активным, когда внесут оплату.',
+  extend: 'Абонемент продлён.',
+  freeze: 'Абонемент заморожен.',
+  cancel: 'Абонемент отменён.',
 }
 
-async function actionsSetSubscribed(subscribed: boolean) {
-  const student = actionsStudent.value
-  if (!student) return
-  await setSubscribed(student, subscribed)
-  actionsStudent.value = null
-  actionsConfirmUnsub.value = false
+async function finishDialog() {
+  const done = dialog.value
+  dialog.value = null
+  notice.value = (done && DIALOG_DONE[done.kind]) ?? ''
+  await load()
 }
+
+async function onPaid(subscription: Subscription) {
+  const name = dialog.value?.student.name ?? ''
+  dialog.value = null
+  notice.value = `${name}: оплата внесена. ${paidTerm(subscription)}`
+  await load()
+}
+
+async function onPaymentStale(message: string) {
+  await load()
+  actionError.value = message
+}
+
+async function setArchived(student: AcademyStudent, archived: boolean) {
+  const sport = sportOf(student)
+  if (!sport || isSaving(student)) return
+  setSaving(student, true)
+  actionError.value = ''
+  try {
+    await setStudentArchived(sport, student.id, archived)
+    students.value = students.value.filter((item) => item.id !== student.id)
+    notice.value = archived
+      ? `${student.name}: в архиве. Вернуть можно на вкладке «Архив».`
+      : `${student.name}: снова в списке учеников.`
+  } catch (e) {
+    actionError.value = e instanceof Error ? e.message : 'Не удалось изменить архив.'
+  } finally {
+    setSaving(student, false)
+  }
+}
+
+const TERM_LABELS: Record<TermAction, string> = {
+  extend: 'Продлить',
+  freeze: 'Заморозить',
+}
+
+/** Отменяет только админ (§5.2 спецификации). */
+const canCancel = (student: AcademyStudent) =>
+  auth.isAcademyAdmin &&
+  ['pending_payment', 'active'].includes(subscriptionOf(student)?.status ?? '')
+
+function menuFor(student: AcademyStudent): { label: string; onClick: () => void }[] {
+  const scoped = sportOf(student) !== null
+  const card = { label: 'Карточка и комментарии', onClick: () => openDialog('card', student) }
+  const remove = { label: 'Удалить навсегда', onClick: () => openDialog('delete', student) }
+  if (archivedMode.value) return scoped ? [card, remove] : []
+
+  return [
+    ...(scoped ? [card] : []),
+    ...allowedTermActions(stateOf(student)).map((action) => ({
+      label: TERM_LABELS[action],
+      onClick: () => openDialog(action, student),
+    })),
+    ...(scoped && canCancel(student)
+      ? [{ label: 'Отменить абонемент', onClick: () => openDialog('cancel', student) }]
+      : []),
+    { label: 'Изменить данные', onClick: () => openEdit(student) },
+    { label: 'Назначить группу', onClick: () => openGroupAssign(student) },
+    ...(student.assigned_group_id
+      ? [{ label: 'Снять группу', onClick: () => void deassignFromGroup(student) }]
+      : []),
+    ...(scoped
+      ? [{ label: 'В архив', onClick: () => void setArchived(student, true) }, remove]
+      : []),
+  ]
+}
+
+const MENU_CLASS =
+  'absolute right-0 top-full z-40 mt-1 w-56 rounded-xl border border-gray-200 bg-white p-1.5 text-left shadow-theme-lg dark:border-gray-800 dark:bg-gray-900'
+const MENU_ITEM_CLASS =
+  'focus-ring flex min-h-10 w-full items-center rounded-lg px-3 text-left text-theme-sm text-gray-800 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/[0.06]'
 
 const MODES = [
+  { value: 'all' as const, label: 'Все' },
   { value: 'unsubscribed' as const, label: 'Без абонемента' },
   { value: 'subscribed' as const, label: 'С абонементом' },
+  { value: 'archived' as const, label: 'Архив' },
 ]
 
 const tabClass = (active: boolean) =>
@@ -684,7 +858,7 @@ const tabClass = (active: boolean) =>
     <AcademyHeader
       :sport="sport"
       title="Ученики"
-      subtitle="Кто уже платит за абонемент, а кого ещё нужно догнать после пробного занятия."
+      subtitle="Красным — абонемент истёк, жёлтым — осталось три дня или меньше."
       :hide-sport-switcher="true"
     >
       <template #actions>
@@ -715,7 +889,7 @@ const tabClass = (active: boolean) =>
           <div
             role="tablist"
             aria-label="Статус абонемента"
-            class="inline-flex w-fit gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1 dark:border-gray-800 dark:bg-white/[0.04]"
+            class="flex w-fit flex-wrap gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1 dark:border-gray-800 dark:bg-white/[0.04]"
           >
             <button
               v-for="mode in MODES"
@@ -783,6 +957,13 @@ const tabClass = (active: boolean) =>
       </div>
 
       <p
+        v-if="notice"
+        class="border-b border-pitch-200 bg-pitch-50 px-5 py-3 text-theme-sm text-pitch-800 dark:border-pitch-500/30 dark:bg-pitch-500/10 dark:text-pitch-200 sm:px-6"
+        role="status"
+      >
+        {{ notice }}
+      </p>
+      <p
         v-if="actionError"
         class="border-b border-error-200 bg-error-50 px-5 py-3 text-theme-sm text-error-700 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-300 sm:px-6"
         role="alert"
@@ -813,7 +994,7 @@ const tabClass = (active: boolean) =>
               <th :class="th">Ребёнок</th>
               <th :class="th">Контакт родителя</th>
               <th :class="th">Группа</th>
-              <th :class="[th, 'text-right']">Пробных</th>
+              <th :class="th">Абонемент до</th>
               <th :class="[th, 'text-right']">Действия</th>
             </tr>
           </thead>
@@ -821,16 +1002,25 @@ const tabClass = (active: boolean) =>
             <tr
               v-for="student in filtered"
               :key="student.id"
-              class="border-b border-gray-100 transition-colors last:border-0 hover:bg-gray-50 dark:border-gray-800/70 dark:hover:bg-white/[0.02]"
+              class="border-b border-gray-100 transition-colors last:border-0 dark:border-gray-800/70"
+              :class="rowClass(student) || 'hover:bg-gray-50 dark:hover:bg-white/[0.02]'"
             >
-              <td :class="[td, 'w-[28%]']">
-                <PersonCell
-                  :name="student.name"
-                  :age="student.age"
-                  :birthdate="student.birthdate"
-                />
+              <td :class="[td, 'w-[24%]']">
+                <button
+                  type="button"
+                  class="focus-ring rounded-lg text-left"
+                  :disabled="!sportOf(student)"
+                  :title="sportOf(student) ? 'Открыть карточку' : undefined"
+                  @click="openDialog('card', student)"
+                >
+                  <PersonCell
+                    :name="student.name"
+                    :age="student.age"
+                    :birthdate="student.birthdate"
+                  />
+                </button>
               </td>
-              <td :class="[td, 'w-[26%]']">
+              <td :class="[td, 'w-[24%]']">
                 <ContactActions
                   :phone="phoneOf(student)"
                   :handoff="handoffFor(phoneOf(student))"
@@ -839,7 +1029,7 @@ const tabClass = (active: boolean) =>
                   @handoff="toggleHandoff(phoneOf(student))"
                 />
               </td>
-              <td :class="[td, 'w-[24%]']">
+              <td :class="[td, 'w-[18%]']">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <StatusPill v-if="groupNameOf(student)" tone="neutral">
                     {{ groupNameOf(student) }}
@@ -852,39 +1042,107 @@ const tabClass = (active: boolean) =>
                   </StatusPill>
                 </div>
               </td>
-              <td
-                :class="[
-                  td,
-                  'w-[10%] text-right tabular-nums text-theme-sm text-gray-800 dark:text-gray-200',
-                ]"
-              >
-                {{ student.total_trials ?? 0 }}
-              </td>
-              <td :class="[td, 'w-[12%] text-right']">
-                <button
-                  type="button"
-                  :class="[buttonSecondary, buttonSize.sm]"
-                  @click="openActions(student)"
+              <td :class="[td, 'w-[16%]']">
+                <span
+                  v-if="subscriptionOf(student)"
+                  class="mb-1 block text-theme-sm font-medium tabular-nums text-gray-900 dark:text-white"
                 >
-                  <EllipsisVertical class="h-3.5 w-3.5" aria-hidden="true" />
-                  Действия
-                </button>
+                  {{ formatDay(subscriptionOf(student)!.end_date) }}
+                  <span
+                    v-if="awaitsPayment(student)"
+                    class="block text-theme-xs font-normal text-gray-600 dark:text-gray-400"
+                  >
+                    предварительно
+                  </span>
+                </span>
+                <StatusPill :tone="statusOf(student).tone" class="whitespace-nowrap">{{
+                  statusOf(student).label
+                }}</StatusPill>
+                <span
+                  v-if="student.pending_renewal"
+                  class="mt-1 block text-theme-xs text-gray-600 dark:text-gray-400"
+                >
+                  Продление ждёт оплаты
+                </span>
+              </td>
+              <td :class="[td, 'w-[18%]']">
+                <div class="flex items-center justify-end gap-2">
+                  <button
+                    v-if="archivedMode"
+                    type="button"
+                    :class="[buttonSecondary, buttonSize.sm]"
+                    :disabled="isSaving(student)"
+                    @click="setArchived(student, false)"
+                  >
+                    <ArchiveRestore class="h-3.5 w-3.5" aria-hidden="true" />
+                    Восстановить
+                  </button>
+                  <button
+                    v-else-if="sportOf(student) && unpaidOf(student)"
+                    type="button"
+                    :class="[buttonPrimary, buttonSize.sm]"
+                    @click="openDialog('pay', student)"
+                  >
+                    <Banknote class="h-3.5 w-3.5" aria-hidden="true" />
+                    Внести оплату
+                  </button>
+                  <button
+                    v-else-if="sportOf(student)"
+                    type="button"
+                    :class="[
+                      needsSubscription(student) ? buttonPrimary : buttonSecondary,
+                      buttonSize.sm,
+                    ]"
+                    @click="openDialog('create', student)"
+                  >
+                    <UserPlus class="h-3.5 w-3.5" aria-hidden="true" />
+                    Оформить
+                  </button>
+                  <DropdownMenu
+                    :menu-items="menuFor(student)"
+                    :button-class="[buttonSecondary, buttonSize.sm].join(' ')"
+                    :menu-class="MENU_CLASS"
+                    :item-class="MENU_ITEM_CLASS"
+                  >
+                    <template #icon>
+                      <LoaderCircle
+                        v-if="isSaving(student)"
+                        class="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
+                        aria-hidden="true"
+                      />
+                      <EllipsisVertical v-else class="h-3.5 w-3.5" aria-hidden="true" />
+                      <span class="sr-only">Ещё действия: {{ student.name }}</span>
+                    </template>
+                  </DropdownMenu>
+                </div>
               </td>
             </tr>
           </tbody>
         </table>
 
         <ul class="divide-y divide-gray-100 dark:divide-gray-800/70 lg:hidden">
-          <li v-for="student in filtered" :key="student.id" class="px-5 py-4 sm:px-6">
+          <li
+            v-for="student in filtered"
+            :key="student.id"
+            class="px-5 py-4 sm:px-6"
+            :class="rowClass(student)"
+          >
             <div class="flex items-start justify-between gap-3">
-              <PersonCell :name="student.name" :age="student.age" :birthdate="student.birthdate" />
               <button
                 type="button"
-                :class="[buttonSecondary, buttonSize.sm, 'shrink-0']"
-                @click="openActions(student)"
+                class="focus-ring min-w-0 rounded-lg text-left"
+                :disabled="!sportOf(student)"
+                @click="openDialog('card', student)"
               >
-                <EllipsisVertical class="h-3.5 w-3.5" aria-hidden="true" />
+                <PersonCell
+                  :name="student.name"
+                  :age="student.age"
+                  :birthdate="student.birthdate"
+                />
               </button>
+              <StatusPill :tone="statusOf(student).tone" class="shrink-0">
+                {{ statusOf(student).label }}
+              </StatusPill>
             </div>
 
             <div class="mt-3">
@@ -909,9 +1167,65 @@ const tabClass = (active: boolean) =>
                   {{ SPORTS[sportOf(student)!].label }}
                 </StatusPill>
               </div>
-              <span class="text-theme-xs text-gray-600 dark:text-gray-400">
-                Пробных: {{ student.total_trials ?? 0 }}
+              <span
+                v-if="subscriptionOf(student)"
+                class="text-theme-xs tabular-nums text-gray-700 dark:text-gray-300"
+              >
+                Абонемент до {{ formatDay(subscriptionOf(student)!.end_date)
+                }}{{ awaitsPayment(student) ? ' (предварительно)' : ''
+                }}<template v-if="student.pending_renewal">, продление ждёт оплаты</template>
               </span>
+            </div>
+            <div class="mt-3">
+              <div class="flex items-center gap-2">
+                <button
+                  v-if="archivedMode"
+                  type="button"
+                  :class="[buttonSecondary, buttonSize.sm]"
+                  :disabled="isSaving(student)"
+                  @click="setArchived(student, false)"
+                >
+                  <ArchiveRestore class="h-3.5 w-3.5" aria-hidden="true" />
+                  Восстановить
+                </button>
+                <button
+                  v-else-if="sportOf(student) && unpaidOf(student)"
+                  type="button"
+                  :class="[buttonPrimary, buttonSize.sm]"
+                  @click="openDialog('pay', student)"
+                >
+                  <Banknote class="h-3.5 w-3.5" aria-hidden="true" />
+                  Внести оплату
+                </button>
+                <button
+                  v-else-if="sportOf(student)"
+                  type="button"
+                  :class="[
+                    needsSubscription(student) ? buttonPrimary : buttonSecondary,
+                    buttonSize.sm,
+                  ]"
+                  @click="openDialog('create', student)"
+                >
+                  <UserPlus class="h-3.5 w-3.5" aria-hidden="true" />
+                  Оформить
+                </button>
+                <DropdownMenu
+                  :menu-items="menuFor(student)"
+                  :button-class="[buttonSecondary, buttonSize.sm].join(' ')"
+                  :menu-class="MENU_CLASS"
+                  :item-class="MENU_ITEM_CLASS"
+                >
+                  <template #icon>
+                    <LoaderCircle
+                      v-if="isSaving(student)"
+                      class="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
+                      aria-hidden="true"
+                    />
+                    <EllipsisVertical v-else class="h-3.5 w-3.5" aria-hidden="true" />
+                    <span class="sr-only">Ещё действия: {{ student.name }}</span>
+                  </template>
+                </DropdownMenu>
+              </div>
             </div>
           </li>
         </ul>
@@ -1084,7 +1398,7 @@ const tabClass = (active: boolean) =>
             <div>
               <h2 class="text-lg font-bold text-gray-900 dark:text-white">Изменить ученика</h2>
               <p class="mt-1 text-theme-sm text-gray-600 dark:text-gray-400">
-                Группа меняется отдельным действием.
+                Имя и телефон родителя изменятся у всех его детей.
               </p>
             </div>
             <button type="button" :class="[buttonGhost, buttonSize.sm]" @click="closeEdit">
@@ -1112,6 +1426,27 @@ const tabClass = (active: boolean) =>
                 inputmode="numeric"
                 min="2000"
                 max="2030"
+                :disabled="Boolean(editForm.birthDate)"
+                :class="input"
+              />
+            </div>
+
+            <div>
+              <label :class="labelClass" for="edit-academy-user-birth-date">Дата рождения</label>
+              <input
+                id="edit-academy-user-birth-date"
+                v-model="editForm.birthDate"
+                type="date"
+                :class="input"
+              />
+            </div>
+
+            <div>
+              <label :class="labelClass" for="edit-academy-user-parent">ФИО родителя</label>
+              <input
+                id="edit-academy-user-parent"
+                v-model="editForm.parentName"
+                type="text"
                 :class="input"
               />
             </div>
@@ -1137,17 +1472,6 @@ const tabClass = (active: boolean) =>
                 :class="input"
               />
             </div>
-
-            <label
-              class="flex items-center gap-2 pt-6 text-theme-sm text-gray-800 dark:text-gray-200"
-            >
-              <input
-                v-model="editForm.subscribed"
-                type="checkbox"
-                class="h-4 w-4 rounded border-gray-300 text-pitch-600 focus:ring-pitch-500"
-              />
-              Абонемент активен
-            </label>
 
             <div>
               <label :class="labelClass" for="edit-academy-user-experience">Опыт</label>
@@ -1346,110 +1670,54 @@ const tabClass = (active: boolean) =>
       </template>
     </Modal>
 
-    <!-- Действия строки одной кнопкой — на мобильных пять кнопок в ряд не помещались (#5) -->
-    <Modal v-if="actionsStudent" :fullScreenBackdrop="true" @close="closeActions">
-      <template #body>
-        <div
-          class="relative z-10 w-full max-w-sm rounded-2xl bg-white p-4 shadow-theme-xl dark:bg-gray-900"
-        >
-          <div class="mb-3 flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <p class="truncate text-theme-sm font-semibold text-gray-900 dark:text-white">
-                {{ actionsStudent.name }}
-              </p>
-              <p class="text-theme-xs text-gray-600 dark:text-gray-400">Действия</p>
-            </div>
-            <button type="button" :class="[buttonGhost, buttonSize.sm]" @click="closeActions">
-              <X class="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
-
-          <div v-if="!actionsConfirmUnsub" class="flex flex-col gap-1.5">
-            <button
-              v-if="!subscribedMode"
-              type="button"
-              :class="[buttonPrimary, buttonSize.sm, 'justify-start']"
-              :disabled="isSaving(actionsStudent)"
-              @click="actionsSetSubscribed(true)"
-            >
-              <LoaderCircle
-                v-if="isSaving(actionsStudent)"
-                class="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
-                aria-hidden="true"
-              />
-              <UserPlus v-else class="h-3.5 w-3.5" aria-hidden="true" />
-              Оформить абонемент
-            </button>
-            <button
-              v-else
-              type="button"
-              :class="[buttonGhost, buttonSize.sm, 'justify-start']"
-              @click="actionsConfirmUnsub = true"
-            >
-              Снять абонемент
-            </button>
-
-            <button
-              type="button"
-              :class="[buttonSecondary, buttonSize.sm, 'justify-start']"
-              @click="actionsEdit"
-            >
-              <Pencil class="h-3.5 w-3.5" aria-hidden="true" />
-              Изменить
-            </button>
-
-            <button
-              type="button"
-              :class="[buttonSecondary, buttonSize.sm, 'justify-start']"
-              @click="actionsAssign"
-            >
-              Назначить группу
-            </button>
-
-            <button
-              v-if="actionsStudent.assigned_group_id"
-              type="button"
-              :class="[buttonDanger, buttonSize.sm, 'justify-start']"
-              :disabled="isAssignmentSaving(actionsStudent)"
-              @click="actionsDeassign"
-            >
-              <LoaderCircle
-                v-if="isAssignmentSaving(actionsStudent)"
-                class="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
-                aria-hidden="true"
-              />
-              <UserMinus v-else class="h-3.5 w-3.5" aria-hidden="true" />
-              Снять группу
-            </button>
-          </div>
-
-          <div v-else class="flex flex-col gap-2">
-            <p class="text-theme-sm text-gray-700 dark:text-gray-300">
-              Снять абонемент у {{ actionsStudent.name }}?
-            </p>
-            <button
-              type="button"
-              :class="[buttonDanger, buttonSize.sm, 'justify-start']"
-              :disabled="isSaving(actionsStudent)"
-              @click="actionsSetSubscribed(false)"
-            >
-              <LoaderCircle
-                v-if="isSaving(actionsStudent)"
-                class="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
-                aria-hidden="true"
-              />
-              Да, снять
-            </button>
-            <button
-              type="button"
-              :class="[buttonGhost, buttonSize.sm, 'justify-start']"
-              @click="actionsConfirmUnsub = false"
-            >
-              Отмена
-            </button>
-          </div>
-        </div>
-      </template>
-    </Modal>
+    <template v-if="dialog">
+      <StudentCardModal
+        v-if="dialog.kind === 'card'"
+        :sport="dialog.sport"
+        :student="dialog.student"
+        :group-name="groupNameOf(dialog.student)"
+        @close="dialog = null"
+      />
+      <SubscriptionCreateModal
+        v-else-if="dialog.kind === 'create'"
+        :sport="dialog.sport"
+        :student-id="dialog.student.id"
+        :student-name="dialog.student.name"
+        :group-id="Number(dialog.student.assigned_group_id) || null"
+        @close="dialog = null"
+        @created="finishDialog"
+      />
+      <PaymentReceiveModal
+        v-else-if="dialog.kind === 'pay' && unpaidOf(dialog.student)"
+        :sport="dialog.sport"
+        :subscription-id="unpaidOf(dialog.student)!.id"
+        :student-name="dialog.student.name"
+        :amount="unpaidOf(dialog.student)!.final_price"
+        :payment-method="unpaidOf(dialog.student)!.payment_method"
+        @close="dialog = null"
+        @done="onPaid"
+        @stale="onPaymentStale"
+      />
+      <StudentDeleteModal
+        v-else-if="dialog.kind === 'delete'"
+        :sport="dialog.sport"
+        :student-id="dialog.student.id"
+        :student-name="dialog.student.name"
+        :archived="archivedMode"
+        @close="dialog = null"
+        @done="finishDialog"
+      />
+      <SubscriptionActionModal
+        v-else-if="dialog.kind !== 'pay' && dialog.student.current_subscription"
+        :sport="dialog.sport"
+        :subscription-id="dialog.student.current_subscription.id"
+        :start-date="dialog.student.current_subscription.start_date"
+        :end-date="dialog.student.current_subscription.end_date"
+        :student-name="dialog.student.name"
+        :action="dialog.kind"
+        @close="dialog = null"
+        @done="finishDialog"
+      />
+    </template>
   </AdminLayout>
 </template>

@@ -39,6 +39,7 @@ import {
   panelHint,
   panelTitle,
   select,
+  selectNative,
   td,
   th,
 } from '@/components/academy/ui'
@@ -59,6 +60,7 @@ import {
   type SportKey,
   type UpdateGroupPayload,
 } from '@/services/academy'
+import { trainers as trainerCatalog, type Trainer } from '@/services/academySubscriptions'
 import {
   addDays,
   formatDayMonth,
@@ -92,6 +94,10 @@ const scheduleSelectedKey = ref('')
 const now = ref(new Date())
 const activeView = ref<'schedule' | 'groups'>('schedule')
 const groupFilter = ref('all')
+const trainers = ref<Trainer[]>([])
+const trainersError = ref('')
+/** 'all' | 'none' (тренер не назначен) | id тренера строкой. */
+const trainerFilter = ref('all')
 const activeFilter = ref<'all' | 'active' | 'disabled'>('all')
 const assignQuery = ref('')
 const deleteTarget = ref<GroupView | null>(null)
@@ -120,8 +126,13 @@ interface GroupView {
   ageRange: string | null
   ageMin: number | null
   ageMax: number | null
+  /** Как в API (`morning`), а не подпись: форма сохраняет это значение обратно. */
   shift: string | null
   active: boolean | null
+  trainerId: number | null
+  trainerName: string
+  assistantId: number | null
+  assistantName: string
   mixedTimes: boolean
 }
 
@@ -191,8 +202,12 @@ const groups = computed<GroupView[]>(() => {
       ageRange: ageRangeOf(row),
       ageMin: row.age_min ?? null,
       ageMax: row.age_max ?? null,
-      shift: shiftLabel(row.shift),
+      shift: row.shift ?? null,
       active: row.is_active ?? null,
+      trainerId: row.trainer?.id ?? null,
+      trainerName: row.trainer?.full_name || row.trainer_name || '',
+      assistantId: row.assistant_trainer?.id ?? null,
+      assistantName: row.assistant_trainer?.full_name ?? '',
       mixedTimes: false,
     })
   }
@@ -221,8 +236,18 @@ const groups = computed<GroupView[]>(() => {
   return list.sort((a, b) => a.name.localeCompare(b.name, 'ru'))
 })
 
-const visibleGroups = computed(() =>
+/** Фильтр по тренеру общий для расписания и списка; помощник тоже считается. */
+const trainerGroups = computed(() =>
   groups.value.filter((group) => {
+    if (trainerFilter.value === 'all') return true
+    if (trainerFilter.value === 'none') return group.trainerId === null
+    const id = Number(trainerFilter.value)
+    return group.trainerId === id || group.assistantId === id
+  }),
+)
+
+const visibleGroups = computed(() =>
+  trainerGroups.value.filter((group) => {
     if (groupFilter.value !== 'all' && group.key !== groupFilter.value) return false
     if (activeFilter.value === 'active' && group.active === false) return false
     if (activeFilter.value === 'disabled' && group.active !== false) return false
@@ -234,11 +259,13 @@ const selectedGroup = computed<GroupView | undefined>(() =>
   groups.value.find((group) => group.key === selectedKey.value),
 )
 
-const totalGroupPages = computed(() => Math.max(1, Math.ceil(groups.value.length / groupsPerPage)))
+const totalGroupPages = computed(() =>
+  Math.max(1, Math.ceil(trainerGroups.value.length / groupsPerPage)),
+)
 
 const paginatedGroups = computed(() => {
   const start = (groupsPage.value - 1) * groupsPerPage
-  return groups.value.slice(start, start + groupsPerPage)
+  return trainerGroups.value.slice(start, start + groupsPerPage)
 })
 
 const scheduleSelectedGroup = computed<GroupView | undefined>(() =>
@@ -335,6 +362,35 @@ const state = computed(() => {
   return 'ready' as const
 })
 
+/** Уволенного тренера показываем только там, где он ещё числится в группе. */
+function trainerOptions(currentId: number | ''): Trainer[] {
+  const list = trainers.value.filter((item) => item.is_active !== false || item.id === currentId)
+  const group = selectedGroup.value
+  if (currentId !== '' && !list.some((item) => item.id === currentId)) {
+    const name = group?.trainerId === currentId ? group.trainerName : group?.assistantName
+    list.push({
+      id: currentId,
+      full_name: `${name || `Тренер №${currentId}`} (отключён)`,
+      is_active: false,
+    })
+  }
+  return list
+}
+
+async function loadTrainers() {
+  const sport = props.sport
+  try {
+    const next = await trainerCatalog.list(sport)
+    if (sport !== props.sport) return
+    trainers.value = next
+    trainersError.value = ''
+  } catch (e) {
+    if (sport !== props.sport) return
+    trainers.value = []
+    trainersError.value = e instanceof Error ? e.message : 'Не удалось загрузить тренеров.'
+  }
+}
+
 async function load() {
   loading.value = true
   deleteTarget.value = null
@@ -370,9 +426,19 @@ async function load() {
   }
 }
 
-onMounted(load)
-watch(() => props.sport, load)
-watch(groups, () => {
+onMounted(() => {
+  void load()
+  void loadTrainers()
+})
+watch(
+  () => props.sport,
+  () => {
+    trainerFilter.value = 'all'
+    void load()
+    void loadTrainers()
+  },
+)
+watch(trainerGroups, () => {
   if (groupsPage.value > totalGroupPages.value) groupsPage.value = totalGroupPages.value
 })
 
@@ -392,6 +458,8 @@ const groupForm = reactive({
   ageMin: null as number | null,
   ageMax: null as number | null,
   shift: '',
+  trainerId: '' as number | '',
+  assistantId: '' as number | '',
   active: true,
   error: '',
   saving: false,
@@ -415,6 +483,8 @@ function openCreate() {
   groupForm.ageMin = null
   groupForm.ageMax = null
   groupForm.shift = ''
+  groupForm.trainerId = ''
+  groupForm.assistantId = ''
   groupForm.active = true
   groupForm.error = ''
   groupForm.open = true
@@ -443,6 +513,8 @@ function openEdit(group: GroupView = selectedGroup.value as GroupView) {
   groupForm.ageMin = group.ageMin
   groupForm.ageMax = group.ageMax
   groupForm.shift = group.shift ?? ''
+  groupForm.trainerId = group.trainerId ?? ''
+  groupForm.assistantId = group.assistantId ?? ''
   groupForm.active = group.active !== false
   groupForm.error = ''
   groupForm.open = true
@@ -526,6 +598,11 @@ function setTimeMode(mode: 'general' | 'custom') {
   groupForm.timeMode = mode
 }
 
+/** Очищенное поле v-model.number отдаёт '' — бэкенд отвечал на него 400. */
+function ageOrNull(value: number | string | null): number | null {
+  return typeof value === 'number' ? value : null
+}
+
 async function saveGroup() {
   const name = groupForm.name.trim()
   if (!name) {
@@ -536,7 +613,20 @@ async function saveGroup() {
     groupForm.error = 'Вместимость — целое число не меньше нуля.'
     return
   }
+  if (groupForm.trainerId === '') {
+    groupForm.error = 'Выберите основного тренера.'
+    return
+  }
+  if (groupForm.assistantId === groupForm.trainerId) {
+    groupForm.error = 'Помощник и основной тренер — один и тот же человек.'
+    return
+  }
   if (!validateSchedule()) return
+
+  const staff = {
+    trainer_id: groupForm.trainerId,
+    assistant_trainer_id: groupForm.assistantId === '' ? null : groupForm.assistantId,
+  }
 
   groupForm.saving = true
   groupForm.error = ''
@@ -549,10 +639,11 @@ async function saveGroup() {
         start_time: groupForm.generalStart || buildTrainingDays()[0]?.start_time,
         end_time: groupForm.generalEnd || buildTrainingDays()[0]?.end_time,
         training_days: buildTrainingDays(),
-        age_min: groupForm.ageMin,
-        age_max: groupForm.ageMax,
+        age_min: ageOrNull(groupForm.ageMin),
+        age_max: ageOrNull(groupForm.ageMax),
         shift: groupForm.shift || undefined,
         is_active: groupForm.active,
+        ...staff,
       }
       await createGroup(props.sport, payload)
     } else {
@@ -566,10 +657,11 @@ async function saveGroup() {
         group_name: name,
         max_cap: groupForm.maxCap,
         training_days: buildTrainingDays(),
-        age_min: groupForm.ageMin,
-        age_max: groupForm.ageMax,
+        age_min: ageOrNull(groupForm.ageMin),
+        age_max: ageOrNull(groupForm.ageMax),
         shift: groupForm.shift || undefined,
         is_active: groupForm.active,
+        ...staff,
       }
       const firstTraining = buildTrainingDays()[0]
       if (firstTraining) {
@@ -774,14 +866,31 @@ function groupColorClass(group: GroupView): string {
         </button>
       </div>
 
-      <div v-if="activeView === 'schedule'" class="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <select v-model="groupFilter" :class="select" aria-label="Группа">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <select v-model="trainerFilter" :class="select" aria-label="Тренер">
+          <option value="all">Все тренеры</option>
+          <option value="none">Тренер не назначен</option>
+          <option v-for="item in trainers" :key="item.id" :value="String(item.id)">
+            {{ item.full_name }}
+          </option>
+        </select>
+        <select
+          v-if="activeView === 'schedule'"
+          v-model="groupFilter"
+          :class="select"
+          aria-label="Группа"
+        >
           <option value="all">Все группы</option>
           <option v-for="group in groups" :key="group.key" :value="group.key">
             {{ group.name }}
           </option>
         </select>
-        <select v-model="activeFilter" :class="select" aria-label="Активность">
+        <select
+          v-if="activeView === 'schedule'"
+          v-model="activeFilter"
+          :class="select"
+          aria-label="Активность"
+        >
           <option value="all">Активные и отключённые</option>
           <option value="active">Только активные</option>
           <option value="disabled">Только отключённые</option>
@@ -967,6 +1076,7 @@ function groupColorClass(group: GroupView): string {
             <thead>
               <tr class="border-b border-gray-200 dark:border-gray-800">
                 <th :class="th">Группа</th>
+                <th :class="th">Тренер</th>
                 <th :class="th">Занятия</th>
                 <th :class="th">Заполненность</th>
                 <th :class="[th, 'text-right']">Статус</th>
@@ -990,6 +1100,24 @@ function groupColorClass(group: GroupView): string {
                   </span>
                 </td>
                 <td :class="td">
+                  <span
+                    class="text-theme-sm"
+                    :class="
+                      group.trainerName
+                        ? 'text-gray-800 dark:text-gray-200'
+                        : 'text-warning-700 dark:text-warning-400'
+                    "
+                  >
+                    {{ group.trainerName || 'Тренер не назначен' }}
+                  </span>
+                  <span
+                    v-if="group.assistantName"
+                    class="mt-0.5 block text-theme-xs text-gray-600 dark:text-gray-400"
+                  >
+                    Помощник: {{ group.assistantName }}
+                  </span>
+                </td>
+                <td :class="td">
                   <span class="text-theme-xs text-gray-600 dark:text-gray-400">
                     {{ lessonsPerWeek(group) }}
                   </span>
@@ -1005,6 +1133,13 @@ function groupColorClass(group: GroupView): string {
             </tbody>
           </table>
         </div>
+
+        <p
+          v-if="!trainerGroups.length"
+          class="px-5 py-8 text-center text-theme-sm text-gray-600 dark:text-gray-400"
+        >
+          У выбранного тренера нет групп.
+        </p>
 
         <div
           v-if="totalGroupPages > 1"
@@ -1033,7 +1168,11 @@ function groupColorClass(group: GroupView): string {
       </StateBlock>
     </section>
 
-    <Modal v-if="isDetailOpen && selectedGroup" :fullScreenBackdrop="true" @close="closeGroupDetail">
+    <Modal
+      v-if="isDetailOpen && selectedGroup"
+      :fullScreenBackdrop="true"
+      @close="closeGroupDetail"
+    >
       <template #body>
         <div
           class="relative z-10 max-h-full w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-theme-xl dark:bg-gray-900"
@@ -1055,7 +1194,15 @@ function groupColorClass(group: GroupView): string {
                     {{ selectedGroup.name }}
                   </h2>
                   <p class="mt-0.5 text-theme-xs text-gray-600 dark:text-gray-400">
-                    {{ lessonsPerWeek(selectedGroup) }}
+                    {{ lessonsPerWeek(selectedGroup) }} ·
+                    {{
+                      selectedGroup.trainerName
+                        ? `Тренер: ${selectedGroup.trainerName}`
+                        : 'Тренер не назначен'
+                    }}
+                    <template v-if="selectedGroup.assistantName">
+                      · Помощник: {{ selectedGroup.assistantName }}
+                    </template>
                   </p>
                 </div>
                 <div class="flex flex-wrap gap-2">
@@ -1091,7 +1238,7 @@ function groupColorClass(group: GroupView): string {
                   selectedGroup.ageRange
                 }}</StatusPill>
                 <StatusPill v-if="selectedGroup.shift" tone="neutral"
-                  >Смена: {{ selectedGroup.shift }}</StatusPill
+                  >Смена: {{ shiftLabel(selectedGroup.shift) }}</StatusPill
                 >
                 <StatusPill v-if="selectedGroup.active === false" tone="warning"
                   >Отключена</StatusPill
@@ -1122,7 +1269,9 @@ function groupColorClass(group: GroupView): string {
                     <CalendarDays class="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
                     <span class="min-w-0 flex-1 truncate">{{ lesson.dayLabel }}</span>
                     <Clock3 class="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
-                    <span class="tabular-nums">{{ formatTimeRange(lesson.start, lesson.end) }}</span>
+                    <span class="tabular-nums">{{
+                      formatTimeRange(lesson.start, lesson.end)
+                    }}</span>
                   </li>
                 </ul>
               </div>
@@ -1209,13 +1358,6 @@ function groupColorClass(group: GroupView): string {
               <h2 class="text-lg font-bold text-gray-900 dark:text-white">
                 {{ groupForm.mode === 'create' ? 'Создать группу' : 'Изменить группу' }}
               </h2>
-              <p class="mt-1 text-theme-sm text-gray-600 dark:text-gray-400">
-                {{
-                  groupForm.mode === 'create'
-                    ? 'Форма готова под будущую ручку создания.'
-                    : 'Сохраняются поля, которые сейчас принимает API.'
-                }}
-              </p>
             </div>
             <button type="button" :class="[buttonGhost, buttonSize.sm]" @click="closeGroupForm">
               <X class="h-3.5 w-3.5" aria-hidden="true" />
@@ -1260,13 +1402,60 @@ function groupColorClass(group: GroupView): string {
                 :class="input"
               />
             </div>
+            <div>
+              <label :class="labelClass" for="group-trainer">
+                Основной тренер<span class="text-error-600"> *</span>
+              </label>
+              <select id="group-trainer" v-model="groupForm.trainerId" :class="selectNative">
+                <option value="" disabled>Выберите тренера</option>
+                <option
+                  v-for="item in trainerOptions(groupForm.trainerId)"
+                  :key="item.id"
+                  :value="item.id"
+                >
+                  {{ item.full_name }}
+                </option>
+              </select>
+            </div>
+            <div>
+              <label :class="labelClass" for="group-assistant">Помощник</label>
+              <select id="group-assistant" v-model="groupForm.assistantId" :class="selectNative">
+                <option value="">Без помощника</option>
+                <option
+                  v-for="item in trainerOptions(groupForm.assistantId)"
+                  :key="item.id"
+                  :value="item.id"
+                >
+                  {{ item.full_name }}
+                </option>
+              </select>
+            </div>
+            <p
+              v-if="trainersError || !trainers.length"
+              class="text-theme-xs text-warning-700 dark:text-warning-400 sm:col-span-2"
+            >
+              {{
+                trainersError ||
+                (auth.isAcademyAdmin
+                  ? 'Тренеров пока нет. Добавьте их в разделе «Абонементы» → «Тренеры».'
+                  : 'Тренеров пока нет. Попросите админа добавить их в справочник.')
+              }}
+            </p>
             <div class="sm:col-span-2">
               <label :class="labelClass" for="group-shift">Смена</label>
-              <select id="group-shift" v-model="groupForm.shift" :class="select">
+              <select id="group-shift" v-model="groupForm.shift" :class="selectNative">
                 <option value="">Не указана</option>
                 <option value="morning">Утро</option>
                 <option value="afternoon">После обеда</option>
                 <option value="any">Любая</option>
+                <option
+                  v-if="
+                    groupForm.shift && !['morning', 'afternoon', 'any'].includes(groupForm.shift)
+                  "
+                  :value="groupForm.shift"
+                >
+                  {{ shiftLabel(groupForm.shift) }}
+                </option>
               </select>
             </div>
             <label
@@ -1334,7 +1523,10 @@ function groupColorClass(group: GroupView): string {
                 </button>
               </div>
 
-              <div v-if="groupForm.timeMode === 'general'" class="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr]">
+              <div
+                v-if="groupForm.timeMode === 'general'"
+                class="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr]"
+              >
                 <div>
                   <label :class="labelClass" for="group-general-start">Начало</label>
                   <input

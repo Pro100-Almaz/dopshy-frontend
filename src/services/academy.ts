@@ -12,6 +12,7 @@
  * them. Use one shared AcademyUser type and apply sport filtering/validation at
  * the API boundary.
  */
+import type { SubscriptionDisplayState } from '@/utils/subscription'
 import { apiFetch, ruError } from './api'
 
 // ── Виды спорта ─────────────────────────────────────────────────────
@@ -84,7 +85,33 @@ export interface AcademyGroup {
   age_max?: number | null
   shift?: string | null
   is_active?: boolean | null
+  audience?: 'child' | 'adult' | null
+  trainer?: TrainerRef | null
+  assistant_trainer?: TrainerRef | null
+  /** Имя тренера строкой: у старых групп оно есть и без записи в справочнике. */
+  trainer_name?: string | null
 }
+
+export interface TrainerRef {
+  id: number
+  full_name: string
+}
+
+/** Абонемент в строке ученика — то, что нужно списку. */
+export interface CurrentSubscription {
+  id: number
+  status: 'pending_payment' | 'active' | 'cancelled'
+  display_state: SubscriptionDisplayState
+  start_date: string
+  end_date: string
+  final_price: number
+  payment_method?: 'kaspi_terminal' | 'kaspi_remote' | 'cash' | null
+}
+
+export type PendingRenewal = Pick<
+  CurrentSubscription,
+  'id' | 'final_price' | 'payment_method' | 'start_date' | 'end_date'
+>
 
 export type AcademyUserExperience = 'Beginner' | 'Intermediate' | 'Advanced'
 export type AcademyUserSchoolShift = 'morning' | 'afternoon'
@@ -113,6 +140,13 @@ export interface AcademyUser {
   birthdate?: string
   assigned_group?: string
   assigned_group_name?: string | null
+
+  current_subscription?: CurrentSubscription | null
+  /** Неоплаченное продление, пока действующий абонемент ещё идёт. */
+  pending_renewal?: PendingRenewal | null
+  parent_name?: string | null
+  child_birth_date?: string | null
+  archived_at?: string | null
 }
 
 export type Student = AcademyUser
@@ -128,6 +162,8 @@ export type AcademyUserFormValues = {
   subscribed?: boolean
   experience?: AcademyUserExperience | null
   school_shift?: AcademyUserSchoolShift | null
+  parent_name?: string | null
+  child_birth_date?: string | null
 }
 
 export type AcademyUserProfilePatch = Partial<AcademyUserFormValues>
@@ -182,6 +218,8 @@ export interface UpdateGroupPayload {
   age_max?: number | null
   shift?: string | null
   is_active?: boolean
+  trainer_id?: number
+  assistant_trainer_id?: number | null
 }
 
 export interface GroupTrainingDayPayload {
@@ -248,7 +286,7 @@ export function unwrapAcademyPayload(data: unknown): unknown {
   return payload
 }
 
-function listFrom<T>(data: unknown, keys: string[]): T[] {
+export function listFrom<T>(data: unknown, keys: string[]): T[] {
   const payload = unwrapAcademyPayload(data)
   if (Array.isArray(payload)) return payload as T[]
   if (payload && typeof payload === 'object') {
@@ -260,7 +298,7 @@ function listFrom<T>(data: unknown, keys: string[]): T[] {
   return []
 }
 
-function entityFrom<T>(data: unknown, keys: string[]): T {
+export function entityFrom<T>(data: unknown, keys: string[]): T {
   const payload = unwrapAcademyPayload(data)
   if (payload && typeof payload === 'object') {
     const record = payload as Record<string, unknown>
@@ -316,7 +354,7 @@ function normalizeAcademyUser(value: unknown): AcademyUser {
     total_trials: nullableNumber(record.total_trials) ?? 0,
     subscribed: typeof record.subscribed === 'boolean' ? record.subscribed : undefined,
     assigned_group_id: assignedGroupId ?? null,
-    birthdate: optionalString(record.birthdate) ?? '',
+    birthdate: optionalString(record.birthdate) || optionalString(record.child_birth_date) || '',
     assigned_group: optionalString(record.assigned_group) ?? '',
     assigned_group_name: nullableString(record.assigned_group_name) ?? null,
   }
@@ -331,6 +369,10 @@ function profilePayload(values: AcademyUserProfilePatch): AcademyUserProfilePatc
     ...(values.subscribed !== undefined ? { subscribed: values.subscribed } : {}),
     ...(values.experience !== undefined ? { experience: values.experience } : {}),
     ...(values.school_shift !== undefined ? { school_shift: values.school_shift } : {}),
+    ...(values.parent_name !== undefined ? { parent_name: values.parent_name } : {}),
+    ...(values.child_birth_date !== undefined
+      ? { child_birth_date: values.child_birth_date }
+      : {}),
   }
 }
 
@@ -342,7 +384,13 @@ function managerAcademyUsersPath(groupType?: SportKey): string {
 
 export async function listGroups(sport: SportKey): Promise<AcademyGroup[]> {
   const data = await apiFetch<unknown>(`/${sport}/groups`, academyRequest)
-  return listFrom<AcademyGroup>(data, ['groups', 'results', 'items'])
+  return listFrom<AcademyGroup>(data, ['groups', 'results', 'items']).map((group) => {
+    // До выкладки нового бэкенда `trainer` — строка с именем, после — объект.
+    const trainer = group.trainer as unknown
+    return typeof trainer === 'string'
+      ? { ...group, trainer: null, trainer_name: trainer || null }
+      : group
+  })
 }
 
 /**
@@ -410,21 +458,22 @@ export async function listTrials(sport: SportKey, subscribed?: boolean): Promise
 export async function listStudents(
   sport: SportKey,
   subscribed?: boolean,
+  archived = false,
 ): Promise<AcademyStudent[]> {
-  const data = await apiFetch<unknown>(
-    `/${sport}/students${subscribedQuery(subscribed)}`,
-    academyRequest,
-  )
-  return listFrom<unknown>(data, ['students', 'academy_users', 'results', 'items']).map(
+  const query = archived ? '?archived=true' : subscribedQuery(subscribed)
+  const data = await apiFetch<unknown>(`/${sport}/students${query}`, academyRequest)
+  const students = listFrom<unknown>(data, ['students', 'academy_users', 'results', 'items']).map(
     normalizeAcademyUser,
   )
+  return archived ? students : students.filter((student) => !student.archived_at)
 }
 
+/** Архивных здесь быть не должно ни на одном экране: ни в списках, ни в составе группы. */
 export async function listAcademyUsers(groupType?: SportKey): Promise<AcademyUser[]> {
   const data = await apiFetch<unknown>(managerAcademyUsersPath(groupType), academyRequest)
-  return listFrom<unknown>(data, ['users', 'academy_users', 'students', 'results', 'items']).map(
-    normalizeAcademyUser,
-  )
+  return listFrom<unknown>(data, ['users', 'academy_users', 'students', 'results', 'items'])
+    .map(normalizeAcademyUser)
+    .filter((student) => !student.archived_at)
 }
 
 // ── Мутации ─────────────────────────────────────────────────────────
@@ -446,27 +495,6 @@ export async function setTrialAttended(
     body: JSON.stringify({ attendance_state: attended ? 'attended' : 'missed' }),
   })
   return entityFrom<AcademyTrial>(data, ['trial'])
-}
-
-export async function setTrialSubscribed(
-  sport: SportKey,
-  trialId: number,
-  subscribed: boolean,
-): Promise<AcademyTrial> {
-  const data = await apiFetch<unknown>(`/${sport}/trials/${trialId}/subscribed`, {
-    ...academyRequest,
-    method: 'PATCH',
-    body: JSON.stringify({ subscribed }),
-  })
-  return entityFrom<AcademyTrial>(data, ['trial'])
-}
-
-export async function setStudentSubscribed(
-  sport: SportKey,
-  studentId: number,
-  subscribed: boolean,
-): Promise<AcademyStudent> {
-  return updateStudent(sport, studentId, { subscribed })
 }
 
 export async function createAcademyUser(values: AcademyUserFormValues): Promise<AcademyUser> {
@@ -531,13 +559,13 @@ export async function createStudent(
   return normalizeAcademyUser(entityFrom<unknown>(data, ['student', 'academy_user', 'user']))
 }
 
+/** Без `X-API-Key`: правка пишется в журнал, а с ключом автором стал бы сервис. */
 export async function updateStudent(
   sport: SportKey,
   studentId: number,
   values: AcademyUserProfilePatch,
 ): Promise<AcademyStudent> {
   const data = await apiFetch<unknown>(`/${sport}/students/${encodeURIComponent(studentId)}`, {
-    ...academyRequest,
     method: 'PATCH',
     body: JSON.stringify(profilePayload(values)),
   })

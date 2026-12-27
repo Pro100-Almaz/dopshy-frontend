@@ -27,6 +27,7 @@ import ContactActions from '@/components/academy/ContactActions.vue'
 import PersonCell from '@/components/academy/PersonCell.vue'
 import StateBlock from '@/components/academy/StateBlock.vue'
 import StatusPill from '@/components/academy/StatusPill.vue'
+import SubscriptionCreateModal from '@/components/academy/SubscriptionCreateModal.vue'
 import {
   buttonGhost,
   buttonPrimary,
@@ -42,12 +43,12 @@ import {
   listTrials,
   normalizeLanguage,
   setTrialAttended,
-  setTrialSubscribed,
   shiftLabel,
   SPORTS,
   type AcademyTrial,
   type SportKey,
 } from '@/services/academy'
+import { studentFromTrial } from '@/services/academySubscriptions'
 import { useAcademyStore } from '@/stores/academy'
 import { dayBucket, formatTimeRange, trialTiming } from '@/utils/schedule'
 import { botMessageFor, trialOutcome, type TrialOutcome } from '@/utils/trialOutcome'
@@ -72,6 +73,9 @@ const loading = ref(true)
 const loadError = ref('')
 const actionError = ref('')
 const savingIds = ref<PendingMap<number>>({})
+const notice = ref('')
+/** Пробное, по которому открыто окно оформления, и найденный по нему ученик. */
+const subscribing = ref<{ trial: AcademyTrial; studentId: number } | null>(null)
 /** Обновляем «сейчас» при перезагрузке: от него зависит, ждём ли отметку. */
 const now = ref(new Date())
 
@@ -93,7 +97,10 @@ async function load() {
 }
 
 onMounted(load)
-watch(() => props.sport, load)
+watch(() => props.sport, () => {
+  subscribing.value = null
+  void load()
+})
 
 // ── Производные данные ──────────────────────────────────────────────
 
@@ -237,14 +244,22 @@ async function mark(trial: AcademyTrial, attended: boolean) {
 async function subscribe(trial: AcademyTrial) {
   setSaving(trial, true)
   actionError.value = ''
+  notice.value = ''
   try {
-    await setTrialSubscribed(props.sport, trial.trial_id, true)
-    trial.subscribed = true
+    // Ученика по пробному заводит сервер; абонемент оформляется уже на него.
+    const studentId = await studentFromTrial(props.sport, trial.trial_id)
+    subscribing.value = { trial, studentId }
   } catch (e) {
     actionError.value = e instanceof Error ? e.message : 'Не удалось оформить абонемент'
   } finally {
     setSaving(trial, false)
   }
+}
+
+function onSubscribed() {
+  const name = subscribing.value?.trial.child_name
+  subscribing.value = null
+  notice.value = `${name}: абонемент оформлен. Он станет активным, когда внесут оплату.`
 }
 
 function showOnlyUnmarked() {
@@ -402,6 +417,13 @@ const tabClass = (active: boolean) =>
         </button>
       </div>
 
+      <p
+        v-if="notice"
+        class="border-b border-pitch-200 bg-pitch-50 px-5 py-3 text-theme-sm text-pitch-800 dark:border-pitch-500/30 dark:bg-pitch-500/10 dark:text-pitch-200 sm:px-6"
+        role="status"
+      >
+        {{ notice }}
+      </p>
       <p
         v-if="actionError"
         class="border-b border-error-200 bg-error-50 px-5 py-3 text-theme-sm text-error-700 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-300 sm:px-6"
@@ -618,5 +640,15 @@ const tabClass = (active: boolean) =>
         </div>
       </StateBlock>
     </section>
+
+    <SubscriptionCreateModal
+      v-if="subscribing"
+      :sport="sport"
+      :student-id="subscribing.studentId"
+      :student-name="subscribing.trial.child_name"
+      :group-id="Number(subscribing.trial.assigned_group_id) || null"
+      @close="subscribing = null"
+      @created="onSubscribed"
+    />
   </AdminLayout>
 </template>

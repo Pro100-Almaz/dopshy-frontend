@@ -27,6 +27,9 @@ export const useAuthStore = defineStore('auth', () => {
   )
   const role = computed(() => roleOf(user.value?.role))
 
+  /** Админ академии: отменяет абонементы, ведёт справочники. */
+  const isAcademyAdmin = computed(() => hasPermission(user.value?.role, 'academyAdmin'))
+
   // Restore user from storage on init
   const stored = localStorage.getItem('dopsy_user') || sessionStorage.getItem('dopsy_user')
   if (stored && token.value) {
@@ -37,11 +40,7 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  async function login(credentials: {
-    email: string
-    password: string
-    remember?: boolean
-  }) {
+  async function login(credentials: { email: string; password: string; remember?: boolean }) {
     loading.value = true
     error.value = ''
     try {
@@ -79,5 +78,16 @@ export const useAuthStore = defineStore('auth', () => {
     router.push('/login')
   }
 
-  return { user, token, role, isAuthenticated, isStaff, loading, error, login, logout }
+  return {
+    user,
+    token,
+    role,
+    isAuthenticated,
+    isStaff,
+    isAcademyAdmin,
+    loading,
+    error,
+    login,
+    logout,
+  }
 })

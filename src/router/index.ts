@@ -175,6 +175,20 @@ const router = createRouter({
         meta: { title: `${sport.label}: ученики` },
       },
       {
+        path: `/${sport.key}/subscriptions`,
+        name: `${sport.name}Subscriptions`,
+        component: () => import('../views/Academy/AcademySubscriptionsPage.vue'),
+        props: { sport: sport.key },
+        meta: { title: `${sport.label}: абонементы` },
+      },
+      {
+        path: `/${sport.key}/cash`,
+        name: `${sport.name}Cash`,
+        component: () => import('../views/Academy/AcademyCashPage.vue'),
+        props: { sport: sport.key },
+        meta: { title: `${sport.label}: касса за день` },
+      },
+      {
         path: `/${sport.key}/customers`,
         name: `${sport.name}Customers`,
         component: () => import('../views/Academy/AcademyCustomersPage.vue'),

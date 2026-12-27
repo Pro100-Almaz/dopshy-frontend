@@ -190,6 +190,7 @@ import {
   Settings,
   PersonStanding,
   BadgePercent,
+  Banknote,
 } from 'lucide-vue-next'
 import { ChevronDownIcon, HorizontalDots } from '@/icons'
 import { useSidebar } from '@/composables/useSidebar'
@@ -281,6 +282,13 @@ const menuGroups = computed<MenuGroup[]>(() => {
           path: `/${sport}/customers`,
           matchSuffix: '/customers',
         },
+        {
+          icon: BadgePercent,
+          name: 'Абонементы',
+          path: `/${sport}/subscriptions`,
+          matchSuffix: '/subscriptions',
+        },
+        { icon: Banknote, name: 'Касса за день', path: `/${sport}/cash`, matchSuffix: '/cash' },
         ...(hasPermission(role, 'academyPayments')
           ? [
               {

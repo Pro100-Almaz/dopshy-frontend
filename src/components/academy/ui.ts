@@ -29,6 +29,10 @@ export const inputSm =
 export const select =
   'h-10 w-full appearance-none rounded-lg border border-gray-300 bg-white pl-3 pr-9 text-sm text-gray-900 focus-ring focus:border-pitch-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white'
 
+/** Список внутри формы: системная стрелка, без отдельной иконки поверх. */
+export const selectNative =
+  'h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 focus-ring focus:border-pitch-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white'
+
 export const label =
   'mb-1.5 block text-theme-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400'
 

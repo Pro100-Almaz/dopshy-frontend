@@ -7,6 +7,7 @@ export type AppPermission =
   | 'academy'
   | 'academyUsers'
   | 'academyPayments'
+  | 'academyAdmin'
   | 'botContent'
   | 'agentTest'
   | 'history'
@@ -58,6 +59,9 @@ export function hasPermission(
       return role === 'admin' || role === 'manager'
     case 'academyPayments':
       return role === 'admin' || role === 'manager'
+    case 'academyAdmin':
+      // Отмена абонемента, справочники и ручная дата начала — только ADMIN и SUPER_ADMIN.
+      return role === 'admin'
     case 'agentTest':
       // Тестовая консоль агентов — админы и менеджеры.
       return ADMIN_ROLES.has(role)
