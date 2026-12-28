@@ -299,7 +299,7 @@ const closedInfo = computed(() => {
               @click="startPaymentFlow"
             >
               <Loader2 v-if="requestingPayment" class="h-4 w-4 animate-spin" />
-              Запросить подтверждение и оплату
+              Запросить оплату
             </button>
           </div>
 

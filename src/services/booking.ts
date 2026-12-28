@@ -635,7 +635,7 @@ export function checkKaspiPhone(phone: string): Promise<KaspiCheckResult> {
   })
 }
 
-/** Convert a 24-hour hold into the normal client confirmation/offer flow. */
+/** Выставить счёт по удержанию на 24 часа: клиент получает 15 минут на оплату. */
 export function requestPaymentForHold(
   id: number | string,
   payload: { phone?: string; kaspi_phone?: string; lang?: 'ru' | 'kk' } = {},
