@@ -16,6 +16,9 @@ import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import BookingStats from '@/components/bookings/BookingStats.vue'
 import BookingCalendar from '@/components/bookings/BookingCalendar.vue'
 import FsDopsyBadge from '@/components/bookings/FsDopsyBadge.vue'
+import BookingCloseBadge from '@/components/bookings/BookingCloseBadge.vue'
+import BookingMoneyButtons from '@/components/bookings/BookingMoneyButtons.vue'
+import BookingMoneyModal from '@/components/bookings/BookingMoneyModal.vue'
 import BookingEditModal from '@/components/bookings/BookingEditModal.vue'
 import Modal from '@/components/ui/Modal.vue'
 import ModalBackButton from '@/components/ui/ModalBackButton.vue'
@@ -33,9 +36,11 @@ import {
   bookingStateClass,
   bookingStatusOptions,
   awaitsAvans,
+  remainingLabel,
   updateBooking,
 } from '@/services/booking'
 import { formatPhone } from '@/services/academy'
+import { avansExpected, type BookingMoneyAction } from '@/utils/bookingMoney'
 
 const currentPageTitle = 'Бронирования'
 
@@ -90,10 +95,25 @@ const fieldOptions = computed(() => {
   return [...fields.values()].sort((a, b) => a.name.localeCompare(b.name, 'ru'))
 })
 
+// Незакрытые брони ищем сразу по всем полям и датам: долг мог остаться и с прошлого месяца.
+const onlyUnclosed = ref(false)
+const unclosedCount = computed(() => allBookings.value.filter((b) => b.needsClose).length)
+function toggleUnclosed() {
+  onlyUnclosed.value = !onlyUnclosed.value
+  if (onlyUnclosed.value) viewMode.value = 'list'
+  page.value = 1
+}
+function selectField(id: string) {
+  onlyUnclosed.value = false
+  fieldFilter.value = id
+}
+
 const filteredBookings = computed(() => {
   const q = search.value.trim().toLowerCase()
   return allBookings.value.filter((booking) => {
-    if (!isBookingInPeriod(booking, period.value) || !matchesSearch(booking, q)) return false
+    if (!matchesSearch(booking, q)) return false
+    if (onlyUnclosed.value) return booking.needsClose
+    if (!isBookingInPeriod(booking, period.value)) return false
     return Boolean(fieldFilter.value) && bookingFieldKey(booking) === fieldFilter.value
   })
 })
@@ -182,12 +202,13 @@ const inlineEditError = ref('')
 const noMoney = (b: Booking) => b.hasContract || b.isFsDopsy
 
 // Пока аванс не пришёл, вместо нулей и ожидаемой суммы — прочерк. Наличные и QR внести
-// можно, а поле предоплаты откроется, когда статус сменят на оплаченный.
+// можно, а поле аванса откроется после «Аванс получен»: до этого сумма только ожидаемая.
 const pendingAvans = (b: Booking) =>
   awaitsAvans(b) && inlineValue(b, 'state') === 'awaiting_payment'
 function paymentValue(b: Booking, key: 'paidCash' | 'paidKaspiQr' | 'paidAvans') {
   const value = inlineValue(b, key)
-  return pendingAvans(b) && (key === 'paidAvans' || !value) ? '' : value
+  if (key === 'paidAvans') return b.avansReceived ? value : ''
+  return pendingAvans(b) && !value ? '' : value
 }
 
 interface InlineEditableValues {
@@ -215,7 +236,7 @@ const inlineEdits = ref<Record<string, InlineBookingEdit>>({})
 const INLINE_FIELD_LABEL: Record<InlineEditableKey, string> = {
   paidCash: 'Наличные',
   paidKaspiQr: 'QR',
-  paidAvans: 'Предоплата',
+  paidAvans: 'Аванс',
   state: 'Статус',
 }
 
@@ -304,7 +325,7 @@ const inlineValidationError = computed(() => {
     const payments = [
       { value: edit.current.paidCash, label: 'Наличные' },
       { value: edit.current.paidKaspiQr, label: 'QR' },
-      { value: edit.current.paidAvans, label: 'Предоплата' },
+      { value: edit.current.paidAvans, label: 'Аванс' },
     ]
     const over = payments.find((payment) => payment.value > MAX_PAYMENT)
     if (over) {
@@ -372,6 +393,7 @@ async function goToPage(target: number) {
 }
 
 function changePeriod(next: BookingPeriod) {
+  onlyUnclosed.value = false
   if (next === period.value) return
   period.value = next
   page.value = 1
@@ -416,6 +438,22 @@ function showList() {
 
 function openEdit(booking: Booking) {
   editing.value = booking
+}
+
+// ── Закрытие брони и аванс ──────────────────────────
+const isClosed = (b: Booking) => b.closeStatus === 'closed'
+const money = ref<{ booking: Booking; action: BookingMoneyAction } | null>(null)
+
+function openMoney(booking: Booking, action: BookingMoneyAction) {
+  editing.value = null
+  money.value = { booking, action }
+}
+
+async function onMoneyDone() {
+  // Черновик правок этой строки устарел: суммы и статус уже записаны.
+  if (money.value) dropInlineEdit(money.value.booking.id)
+  money.value = null
+  await onSaved()
 }
 
 // ── Телефон: в строке только время и клиент, остальное — в модалке деталей ──
@@ -465,13 +503,17 @@ async function onSaved() {
   await goToPage(page.value)
 }
 
+function dropInlineEdit(id: string) {
+  const next = { ...inlineEdits.value }
+  delete next[id]
+  inlineEdits.value = next
+  inlineEditError.value = ''
+}
+
 function discardDetailEdit() {
   const open = detailBooking.value
   if (!open) return
-  const next = { ...inlineEdits.value }
-  delete next[open.id]
-  inlineEdits.value = next
-  inlineEditError.value = ''
+  dropInlineEdit(open.id)
 }
 
 async function onEditBack(changed: boolean) {
@@ -536,7 +578,7 @@ onUnmounted(() => {
     <PageBreadcrumb :pageTitle="currentPageTitle" />
 
     <!-- Переключатель: календарь / список -->
-    <div class="mb-6 flex">
+    <div class="mb-6 flex flex-wrap items-center gap-3">
       <div
         class="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white p-1 dark:border-gray-800 dark:bg-white/[0.03]"
       >
@@ -567,6 +609,22 @@ onUnmounted(() => {
           Показать списком
         </button>
       </div>
+      <button
+        v-if="unclosedCount || onlyUnclosed"
+        type="button"
+        class="focus-ring inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors"
+        :class="
+          onlyUnclosed
+            ? 'border-error-700 bg-error-700 text-white hover:bg-error-800'
+            : 'border-error-200 bg-error-50 text-error-700 hover:bg-error-100 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-400 dark:hover:bg-error-500/20'
+        "
+        :aria-pressed="onlyUnclosed"
+        @click="toggleUnclosed"
+      >
+        Не закрыты
+        <span class="tabular-nums">{{ unclosedCount }}</span>
+        <X v-if="onlyUnclosed" class="h-4 w-4" aria-hidden="true" />
+      </button>
     </div>
 
     <!-- Календарь (грузит брони видимого периода самостоятельно) -->
@@ -591,13 +649,15 @@ onUnmounted(() => {
           <div class="flex items-center gap-3">
             <h3 class="font-medium text-gray-800 dark:text-white/90">
               {{
-                period === 'today'
-                  ? 'Брони на сегодня'
-                  : period === 'week'
-                    ? 'Брони на этой неделе'
-                    : period === 'month'
-                      ? 'Брони в этом месяце'
-                      : 'Брони'
+                onlyUnclosed
+                  ? 'Незакрытые брони за все даты'
+                  : period === 'today'
+                    ? 'Брони на сегодня'
+                    : period === 'week'
+                      ? 'Брони на этой неделе'
+                      : period === 'month'
+                        ? 'Брони в этом месяце'
+                        : 'Брони'
               }}
             </h3>
             <span class="text-sm text-gray-500 dark:text-gray-400">
@@ -627,11 +687,11 @@ onUnmounted(() => {
             type="button"
             class="inline-flex h-10 items-center gap-1 rounded-full px-3 text-theme-xs font-medium transition-colors sm:h-8"
             :class="
-              fieldFilter === field.id
+              !onlyUnclosed && fieldFilter === field.id
                 ? 'bg-success-700 text-white'
                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-white/5 dark:text-gray-300 dark:hover:bg-white/10'
             "
-            @click="fieldFilter = field.id"
+            @click="selectField(field.id)"
           >
             {{ field.name }}
             <span v-if="field.type" class="opacity-80">
@@ -690,7 +750,9 @@ onUnmounted(() => {
             {{
               search.trim()
                 ? 'По выбранным фильтрам броней нет.'
-                : 'За выбранный период броней нет.'
+                : onlyUnclosed
+                  ? 'Все прошедшие брони закрыты.'
+                  : 'За выбранный период броней нет.'
             }}
           </p>
         </div>
@@ -751,7 +813,17 @@ onUnmounted(() => {
                         </th>
                         <th class="hidden px-2 py-2.5 text-left md:table-cell">
                           <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
-                            Сумма
+                            Итого
+                          </p>
+                        </th>
+                        <th class="hidden px-2 py-2.5 text-left md:table-cell">
+                          <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
+                            Получено
+                          </p>
+                        </th>
+                        <th class="hidden px-2 py-2.5 text-left md:table-cell">
+                          <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
+                            Остаток
                           </p>
                         </th>
                         <th class="hidden px-2 py-2.5 text-left md:table-cell">
@@ -771,7 +843,7 @@ onUnmounted(() => {
                         </th>
                         <th class="hidden px-2 py-2.5 text-left md:table-cell">
                           <p class="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
-                            Предоплата
+                            Аванс
                           </p>
                         </th>
                         <th
@@ -822,8 +894,13 @@ onUnmounted(() => {
                                 {{ b.customerName }}
                               </span>
                               <FsDopsyBadge v-if="b.isFsDopsy" class="mt-1" />
+                              <BookingCloseBadge
+                                :needs-close="b.needsClose"
+                                :closed="isClosed(b)"
+                                class="my-1"
+                              />
                               <span
-                                v-else
+                                v-if="!b.isFsDopsy"
                                 class="hidden text-gray-500 text-theme-xs dark:text-gray-400 md:block"
                               >
                                 {{ b.customerPhone }}
@@ -841,7 +918,20 @@ onUnmounted(() => {
                         <!-- По договору и FS Dopsy денег на самой брони нет. -->
                         <template v-if="noMoney(b)">
                           <td
-                            v-for="n in 5"
+                            v-for="(value, i) in b.isFsDopsy
+                              ? [
+                                  formatPrice(b.total),
+                                  formatPrice(b.paidReceived),
+                                  remainingLabel(b),
+                                ]
+                              : ['—', '—', remainingLabel(b)]"
+                            :key="`sum-${i}`"
+                            class="hidden whitespace-nowrap px-2 py-4 align-top text-theme-sm text-gray-500 dark:text-gray-400 md:table-cell"
+                          >
+                            {{ value }}
+                          </td>
+                          <td
+                            v-for="n in 4"
                             :key="n"
                             class="hidden px-2 py-4 align-top text-gray-500 dark:text-gray-400 md:table-cell"
                           >
@@ -865,6 +955,33 @@ onUnmounted(() => {
 
                           <td class="hidden whitespace-nowrap px-2 py-4 align-top md:table-cell">
                             <span
+                              class="font-medium text-gray-800 text-theme-sm dark:text-white/90"
+                            >
+                              {{ formatPrice(b.paidReceived) }}
+                            </span>
+                            <span
+                              v-if="b.refundedTotal"
+                              class="block text-theme-xs text-gray-500 dark:text-gray-400"
+                            >
+                              возврат {{ formatPrice(b.refundedTotal) }}
+                            </span>
+                          </td>
+
+                          <td class="hidden whitespace-nowrap px-2 py-4 align-top md:table-cell">
+                            <span
+                              class="font-medium text-theme-sm"
+                              :class="
+                                b.remaining
+                                  ? 'text-warning-700 dark:text-warning-400'
+                                  : 'text-gray-500 dark:text-gray-400'
+                              "
+                            >
+                              {{ remainingLabel(b) }}
+                            </span>
+                          </td>
+
+                          <td class="hidden whitespace-nowrap px-2 py-4 align-top md:table-cell">
+                            <span
                               class="font-medium text-gray-700 text-theme-sm dark:text-gray-300"
                             >
                               {{ pendingAvans(b) ? '—' : formatPrice(b.paidBot) }}
@@ -878,8 +995,10 @@ onUnmounted(() => {
                               :max="MAX_PAYMENT"
                               step="1"
                               inputmode="numeric"
-                              class="h-9 w-21 rounded-lg border border-gray-300 bg-transparent px-2 text-theme-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                              class="h-9 w-21 disabled:cursor-not-allowed disabled:opacity-60 rounded-lg border border-gray-300 bg-transparent px-2 text-theme-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
                               :value="paymentValue(b, 'paidCash')"
+                              :disabled="isClosed(b)"
+                              :aria-label="`Наличные, ${b.ref}`"
                               :placeholder="pendingAvans(b) ? '—' : undefined"
                               @input="
                                 setInlineValue(
@@ -898,8 +1017,10 @@ onUnmounted(() => {
                               :max="MAX_PAYMENT"
                               step="1"
                               inputmode="numeric"
-                              class="h-9 w-21 rounded-lg border border-gray-300 bg-transparent px-2 text-theme-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                              class="h-9 w-21 disabled:cursor-not-allowed disabled:opacity-60 rounded-lg border border-gray-300 bg-transparent px-2 text-theme-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
                               :value="paymentValue(b, 'paidKaspiQr')"
+                              :disabled="isClosed(b)"
+                              :aria-label="`QR, ${b.ref}`"
                               :placeholder="pendingAvans(b) ? '—' : undefined"
                               @input="
                                 setInlineValue(
@@ -918,10 +1039,11 @@ onUnmounted(() => {
                               :max="MAX_PAYMENT"
                               step="1"
                               inputmode="numeric"
-                              class="h-9 w-21 rounded-lg border border-gray-300 bg-transparent px-2 text-theme-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                              class="h-9 w-21 disabled:cursor-not-allowed disabled:opacity-60 rounded-lg border border-gray-300 bg-transparent px-2 text-theme-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
                               :value="paymentValue(b, 'paidAvans')"
-                              :placeholder="pendingAvans(b) ? '—' : undefined"
-                              :disabled="pendingAvans(b)"
+                              :placeholder="b.avansReceived ? undefined : '—'"
+                              :disabled="!b.avansReceived || isClosed(b)"
+                              :aria-label="`Аванс, ${b.ref}`"
                               @input="
                                 setInlineValue(
                                   b,
@@ -930,6 +1052,12 @@ onUnmounted(() => {
                                 )
                               "
                             />
+                            <span
+                              v-if="avansExpected(b)"
+                              class="mt-1 block text-theme-xs text-warning-700 dark:text-warning-400"
+                            >
+                              ждём {{ formatPrice(b.paidAvans) }}
+                            </span>
                           </td>
                         </template>
 
@@ -940,6 +1068,8 @@ onUnmounted(() => {
                             <select
                               class="select-arrow h-9 w-36 rounded-lg border border-transparent pl-2.5 pr-8 text-theme-xs font-medium shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10"
                               :class="inlineStatusClass(b)"
+                              :disabled="isClosed(b)"
+                              :aria-label="`Статус, ${b.ref}`"
                               :value="inlineValue(b, 'state')"
                               @change="
                                 setInlineValue(
@@ -979,6 +1109,12 @@ onUnmounted(() => {
                               <Pencil class="h-4 w-4" />
                             </button>
                           </div>
+                          <BookingMoneyButtons
+                            class="ml-auto mt-2 w-47"
+                            compact
+                            :booking="b"
+                            @select="openMoney(b, $event)"
+                          />
                         </td>
                         <td class="py-4 pr-3 text-right align-top md:hidden">
                           <ChevronRight class="ml-auto h-5 w-5 text-gray-400" aria-hidden="true" />
@@ -1069,6 +1205,11 @@ onUnmounted(() => {
                 {{ detailBooking.customerPhone }}
               </a>
               <p class="text-theme-xs text-gray-500 dark:text-gray-400">{{ detailBooking.ref }}</p>
+              <BookingCloseBadge
+                :needs-close="detailBooking.needsClose"
+                :closed="isClosed(detailBooking)"
+                class="mt-2"
+              />
             </div>
 
             <dl class="mt-4 divide-y divide-gray-100 text-theme-sm dark:divide-gray-800">
@@ -1089,9 +1230,30 @@ onUnmounted(() => {
               </div>
               <template v-if="!noMoney(detailBooking)">
                 <div class="flex items-center justify-between gap-4 py-2.5">
-                  <dt class="text-gray-500 dark:text-gray-400">Сумма</dt>
+                  <dt class="text-gray-500 dark:text-gray-400">Итого</dt>
                   <dd class="font-semibold text-gray-800 dark:text-white/90">
                     {{ formatPrice(detailBooking.total) }}
+                  </dd>
+                </div>
+                <div class="flex items-center justify-between gap-4 py-2.5">
+                  <dt class="text-gray-500 dark:text-gray-400">Получено</dt>
+                  <dd class="font-semibold text-gray-800 dark:text-white/90">
+                    {{ formatPrice(detailBooking.paidReceived) }}
+                  </dd>
+                </div>
+                <div class="flex items-center justify-between gap-4 py-2.5">
+                  <dt class="text-gray-500 dark:text-gray-400">Остаток</dt>
+                  <dd class="font-semibold text-gray-800 dark:text-white/90">
+                    {{ remainingLabel(detailBooking) }}
+                  </dd>
+                </div>
+                <div
+                  v-if="avansExpected(detailBooking)"
+                  class="flex items-center justify-between gap-4 py-2.5"
+                >
+                  <dt class="text-gray-500 dark:text-gray-400">Ждём аванс</dt>
+                  <dd class="text-warning-700 dark:text-warning-400">
+                    {{ formatPrice(detailBooking.paidAvans) }}
                   </dd>
                 </div>
                 <div class="flex items-center justify-between gap-4 py-2.5">
@@ -1147,8 +1309,9 @@ onUnmounted(() => {
                     :max="MAX_PAYMENT"
                     step="1"
                     inputmode="numeric"
-                    class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    class="h-11 w-full disabled:cursor-not-allowed disabled:opacity-60 rounded-lg border border-gray-300 bg-transparent px-3 text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
                     :value="paymentValue(detailBooking, 'paidCash')"
+                    :disabled="isClosed(detailBooking)"
                     :placeholder="pendingAvans(detailBooking) ? '—' : undefined"
                     @input="
                       setInlineValue(
@@ -1167,8 +1330,9 @@ onUnmounted(() => {
                     :max="MAX_PAYMENT"
                     step="1"
                     inputmode="numeric"
-                    class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    class="h-11 w-full disabled:cursor-not-allowed disabled:opacity-60 rounded-lg border border-gray-300 bg-transparent px-3 text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
                     :value="paymentValue(detailBooking, 'paidKaspiQr')"
+                    :disabled="isClosed(detailBooking)"
                     :placeholder="pendingAvans(detailBooking) ? '—' : undefined"
                     @input="
                       setInlineValue(
@@ -1181,7 +1345,7 @@ onUnmounted(() => {
                 </label>
                 <label class="grid gap-1.5">
                   <span class="text-theme-xs font-medium text-gray-500 dark:text-gray-400"
-                    >Предоплата</span
+                    >Аванс</span
                   >
                   <input
                     type="number"
@@ -1189,10 +1353,10 @@ onUnmounted(() => {
                     :max="MAX_PAYMENT"
                     step="1"
                     inputmode="numeric"
-                    class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    class="h-11 w-full disabled:cursor-not-allowed disabled:opacity-60 rounded-lg border border-gray-300 bg-transparent px-3 text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
                     :value="paymentValue(detailBooking, 'paidAvans')"
-                    :placeholder="pendingAvans(detailBooking) ? '—' : undefined"
-                    :disabled="pendingAvans(detailBooking)"
+                    :placeholder="detailBooking.avansReceived ? undefined : '—'"
+                    :disabled="!detailBooking.avansReceived || isClosed(detailBooking)"
                     @input="
                       setInlineValue(
                         detailBooking!,
@@ -1210,6 +1374,7 @@ onUnmounted(() => {
                 <select
                   class="h-11 w-full rounded-lg border border-transparent px-3 font-medium shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10"
                   :class="inlineStatusClass(detailBooking)"
+                  :disabled="isClosed(detailBooking)"
                   :value="inlineValue(detailBooking, 'state')"
                   @change="
                     setInlineValue(
@@ -1236,6 +1401,11 @@ onUnmounted(() => {
             </p>
           </div>
           <div class="shrink-0 border-t border-gray-100 px-5 py-4 dark:border-gray-800 grid gap-2">
+            <BookingMoneyButtons
+              v-if="!detailHasPendingEdit"
+              :booking="detailBooking"
+              @select="openMoney(detailBooking, $event)"
+            />
             <div v-if="detailHasPendingEdit" class="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -1273,6 +1443,16 @@ onUnmounted(() => {
       @close="closeAll"
       @saved="onSaved"
       @back="onEditBack"
+      @money="openMoney(editing, $event)"
+    />
+
+    <BookingMoneyModal
+      v-if="money"
+      :booking="money.booking"
+      :action="money.action"
+      @close="money = null"
+      @done="onMoneyDone"
+      @stale="loadAll"
     />
 
     <Modal v-if="confirmInlineEdits" :fullScreenBackdrop="true" @close="confirmInlineEdits = false">

@@ -4,6 +4,7 @@ import { Loader2, X } from 'lucide-vue-next'
 
 import Modal from '@/components/ui/Modal.vue'
 import ModalBackButton from '@/components/ui/ModalBackButton.vue'
+import BookingMoneyButtons from '@/components/bookings/BookingMoneyButtons.vue'
 import BookingRefundPanel from '@/components/bookings/BookingRefundPanel.vue'
 import type { Booking, BookingState, Field } from '@/types'
 import {
@@ -12,6 +13,7 @@ import {
   estimateBookingPrice,
   roundTimeUpToHalfHour,
   formatPrice,
+  remainingLabel,
   BOOKING_STATE_LABEL,
   bookingStatusOptions,
 } from '@/services/booking'
@@ -20,11 +22,17 @@ import { ApiError } from '@/services/api'
 import { discountUsageLeft, getDiscount, listDiscounts, type Discount } from '@/services/discounts'
 import { hasPermission } from '@/services/rbac'
 import { useAuthStore } from '@/stores/auth'
+import { avansExpected, type BookingMoneyAction } from '@/utils/bookingMoney'
 
 // stacked — открыта поверх модалки с деталями брони: есть «Назад», а «Отмена»/фон возвращают к ней.
 // X всегда закрывает всё (emit close); `back` сообщает, был ли записан возврат, чтобы перечитать список.
 const props = defineProps<{ booking: Booking; stacked?: boolean }>()
-const emit = defineEmits<{ close: []; saved: []; back: [changed: boolean] }>()
+const emit = defineEmits<{
+  close: []
+  saved: []
+  back: [changed: boolean]
+  money: [action: BookingMoneyAction]
+}>()
 
 const auth = useAuthStore()
 
@@ -111,6 +119,9 @@ const couponAmountOutdated = computed(
 // сумму, скидку и оплаты здесь не показываем и не отправляем.
 const noMoney = computed(() => props.booking.hasContract || props.booking.isFsDopsy)
 
+// У закрытой брони сервер держит деньги, статус и время; имя и заметку править можно.
+const closed = computed(() => props.booking.closeStatus === 'closed')
+
 // Переключатель «Редактирование / Возврат». Возврат — для admin, super_admin и
 // arena_manager; у брони по договору и FS Dopsy возвращать нечего.
 type ModalMode = 'edit' | 'refund'
@@ -195,7 +206,7 @@ async function save() {
     error.value = 'Укажите имя клиента'
     return
   }
-  if (form.end <= form.start) {
+  if (!closed.value && form.end <= form.start) {
     error.value = 'Время окончания должно быть позже начала'
     return
   }
@@ -213,6 +224,14 @@ async function save() {
   }
   saving.value = true
   try {
+    if (closed.value) {
+      await updateBooking(props.booking.id, {
+        customer_name: form.customerName.trim(),
+        notes: form.notes.trim(),
+      })
+      emit('saved')
+      return
+    }
     await updateBooking(props.booking.id, {
       field_id: Number(form.fieldId),
       time_start: form.start,
@@ -305,6 +324,37 @@ const inputClass =
           />
 
           <form v-else class="space-y-4" @submit.prevent="save">
+            <p
+              v-if="closed"
+              class="rounded-lg bg-gray-100 px-4 py-3 text-sm text-gray-700 dark:bg-white/5 dark:text-gray-300"
+            >
+              Бронь закрыта. Изменить можно только имя и заметку, остальное — после того, как
+              администратор откроет её заново.
+            </p>
+            <template v-if="!noMoney">
+              <dl class="grid grid-cols-3 gap-3 text-sm">
+                <div>
+                  <dt class="text-gray-600 dark:text-gray-400">Итого</dt>
+                  <dd class="font-medium tabular-nums text-gray-900 dark:text-white">
+                    {{ formatPrice(booking.total) }}
+                  </dd>
+                </div>
+                <div>
+                  <dt class="text-gray-600 dark:text-gray-400">Получено</dt>
+                  <dd class="font-medium tabular-nums text-gray-900 dark:text-white">
+                    {{ formatPrice(booking.paidReceived) }}
+                  </dd>
+                </div>
+                <div>
+                  <dt class="text-gray-600 dark:text-gray-400">Остаток</dt>
+                  <dd class="font-medium tabular-nums text-gray-900 dark:text-white">
+                    {{ remainingLabel(booking) }}
+                  </dd>
+                </div>
+              </dl>
+              <BookingMoneyButtons :booking="booking" @select="emit('money', $event)" />
+            </template>
+
             <!-- Customer name -->
             <div v-if="!booking.isFsDopsy">
               <label
@@ -321,176 +371,178 @@ const inputClass =
               />
             </div>
 
-            <!-- Field -->
-            <div>
-              <label
-                for="booking-edit-fieldid"
-                class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
-              >
-                Поле
-              </label>
-              <select
-                id="booking-edit-fieldid"
-                v-model="form.fieldId"
-                :class="inputClass"
-                class="select-arrow pr-11"
-              >
-                <option v-if="!fields.length" :value="form.fieldId">
-                  Поле №{{ form.fieldId }}
-                </option>
-                <option v-for="f in fields" :key="f.id" :value="f.id">
-                  {{ f.name }}
-                </option>
-              </select>
-            </div>
-
-            <!-- Date -->
-            <div>
-              <label
-                for="booking-edit-date"
-                class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
-              >
-                Дата
-              </label>
-              <input id="booking-edit-date" v-model="form.date" type="date" :class="inputClass" />
-            </div>
-
-            <!-- Times -->
-            <div class="grid grid-cols-2 gap-4">
+            <fieldset :disabled="closed" class="space-y-4 disabled:opacity-60">
+              <!-- Field -->
               <div>
                 <label
-                  for="booking-edit-start"
+                  for="booking-edit-fieldid"
                   class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
                 >
-                  Начало
+                  Поле
                 </label>
-                <input
-                  id="booking-edit-start"
-                  v-model="form.start"
-                  type="time"
-                  step="1800"
+                <select
+                  id="booking-edit-fieldid"
+                  v-model="form.fieldId"
                   :class="inputClass"
-                  @change="snapStart"
-                />
+                  class="select-arrow pr-11"
+                >
+                  <option v-if="!fields.length" :value="form.fieldId">
+                    Поле №{{ form.fieldId }}
+                  </option>
+                  <option v-for="f in fields" :key="f.id" :value="f.id">
+                    {{ f.name }}
+                  </option>
+                </select>
               </div>
+
+              <!-- Date -->
               <div>
                 <label
-                  for="booking-edit-end"
+                  for="booking-edit-date"
                   class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
                 >
-                  Конец
+                  Дата
                 </label>
-                <input
-                  id="booking-edit-end"
-                  v-model="form.end"
-                  type="time"
-                  step="1800"
-                  :class="inputClass"
-                  @change="snapEnd"
-                />
+                <input id="booking-edit-date" v-model="form.date" type="date" :class="inputClass" />
               </div>
-            </div>
 
-            <!-- Recalculated total: shown only while date/time/field actually differ from the original booking -->
-            <p
-              v-if="!noMoney && recalculatedTotal != null"
-              class="rounded-lg bg-brand-50 px-4 py-2.5 text-sm text-brand-700 dark:bg-brand-500/10 dark:text-brand-300"
-            >
-              Новая сумма: <span class="font-semibold">{{ formatPrice(recalculatedTotal) }}</span>
-              <span class="text-brand-600/70 dark:text-brand-400/70">
-                (было {{ formatPrice(booking.total) }})
-              </span>
-            </p>
-
-            <!-- Status -->
-            <div>
-              <label
-                for="booking-edit-status"
-                class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
-              >
-                Статус
-              </label>
-              <select
-                id="booking-edit-status"
-                v-model="form.status"
-                :class="inputClass"
-                class="select-arrow pr-11"
-              >
-                <option
-                  v-if="!statusOptions.includes(form.status as BookingState)"
-                  :value="form.status"
-                >
-                  {{ stateLabel(form.status) }}
-                </option>
-                <option v-for="s in statusOptions" :key="s" :value="s">
-                  {{ BOOKING_STATE_LABEL[s] }}
-                </option>
-              </select>
-            </div>
-
-            <!-- Discount: applied amount on the booking vs. the coupon (coupon amount can change later) -->
-            <div v-if="!noMoney">
-              <p class="mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-400">Скидка</p>
-              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <!-- Times -->
+              <div class="grid grid-cols-2 gap-4">
                 <div>
                   <label
-                    for="booking-applied-discount"
-                    class="mb-1.5 block text-xs text-gray-500 dark:text-gray-400"
+                    for="booking-edit-start"
+                    class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
                   >
-                    Применено к брони
+                    Начало
                   </label>
                   <input
-                    id="booking-applied-discount"
-                    :value="
-                      appliedDiscountAmount ? `− ${formatPrice(appliedDiscountAmount)}` : 'Нет'
-                    "
-                    type="text"
-                    readonly
+                    id="booking-edit-start"
+                    v-model="form.start"
+                    type="time"
+                    step="1800"
                     :class="inputClass"
-                    class="cursor-default bg-gray-50 dark:bg-white/[0.03]"
+                    @change="snapStart"
                   />
                 </div>
                 <div>
                   <label
-                    for="booking-discount-coupon"
-                    class="mb-1.5 block text-xs text-gray-500 dark:text-gray-400"
+                    for="booking-edit-end"
+                    class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
                   >
-                    Купон клиента
+                    Конец
                   </label>
-                  <select
-                    id="booking-discount-coupon"
-                    v-model="form.discountId"
+                  <input
+                    id="booking-edit-end"
+                    v-model="form.end"
+                    type="time"
+                    step="1800"
                     :class="inputClass"
-                    class="select-arrow pr-11"
-                  >
-                    <option value="">Без скидки</option>
-                    <option
-                      v-for="discount in discounts"
-                      :key="discount.id"
-                      :value="String(discount.id)"
-                    >
-                      {{ formatPrice(discount.discount_amount) }} · осталось
-                      {{ discountUsageLeft(discount) }}
-                    </option>
-                  </select>
+                    @change="snapEnd"
+                  />
                 </div>
               </div>
-              <p v-if="couponChanged" class="mt-2 text-xs text-brand-700 dark:text-brand-300">
-                После сохранения:
-                {{
-                  selectedDiscount
-                    ? `− ${formatPrice(selectedDiscount.discount_amount)}`
-                    : 'без скидки'
-                }}
-              </p>
+
+              <!-- Recalculated total: shown only while date/time/field actually differ from the original booking -->
               <p
-                v-else-if="couponAmountOutdated && selectedDiscount"
-                class="mt-2 text-xs text-warning-700 dark:text-warning-400"
+                v-if="!noMoney && recalculatedTotal != null"
+                class="rounded-lg bg-brand-50 px-4 py-2.5 text-sm text-brand-700 dark:bg-brand-500/10 dark:text-brand-300"
               >
-                Сумма купона изменилась на {{ formatPrice(selectedDiscount.discount_amount) }}, но к
-                брони применено {{ formatPrice(appliedDiscountAmount) }}.
+                Новая сумма: <span class="font-semibold">{{ formatPrice(recalculatedTotal) }}</span>
+                <span class="text-brand-600/70 dark:text-brand-400/70">
+                  (было {{ formatPrice(booking.total) }})
+                </span>
               </p>
-            </div>
+
+              <!-- Status -->
+              <div>
+                <label
+                  for="booking-edit-status"
+                  class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                >
+                  Статус
+                </label>
+                <select
+                  id="booking-edit-status"
+                  v-model="form.status"
+                  :class="inputClass"
+                  class="select-arrow pr-11"
+                >
+                  <option
+                    v-if="!statusOptions.includes(form.status as BookingState)"
+                    :value="form.status"
+                  >
+                    {{ stateLabel(form.status) }}
+                  </option>
+                  <option v-for="s in statusOptions" :key="s" :value="s">
+                    {{ BOOKING_STATE_LABEL[s] }}
+                  </option>
+                </select>
+              </div>
+
+              <!-- Discount: applied amount on the booking vs. the coupon (coupon amount can change later) -->
+              <div v-if="!noMoney">
+                <p class="mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-400">Скидка</p>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      for="booking-applied-discount"
+                      class="mb-1.5 block text-xs text-gray-500 dark:text-gray-400"
+                    >
+                      Применено к брони
+                    </label>
+                    <input
+                      id="booking-applied-discount"
+                      :value="
+                        appliedDiscountAmount ? `− ${formatPrice(appliedDiscountAmount)}` : 'Нет'
+                      "
+                      type="text"
+                      readonly
+                      :class="inputClass"
+                      class="cursor-default bg-gray-50 dark:bg-white/[0.03]"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      for="booking-discount-coupon"
+                      class="mb-1.5 block text-xs text-gray-500 dark:text-gray-400"
+                    >
+                      Купон клиента
+                    </label>
+                    <select
+                      id="booking-discount-coupon"
+                      v-model="form.discountId"
+                      :class="inputClass"
+                      class="select-arrow pr-11"
+                    >
+                      <option value="">Без скидки</option>
+                      <option
+                        v-for="discount in discounts"
+                        :key="discount.id"
+                        :value="String(discount.id)"
+                      >
+                        {{ formatPrice(discount.discount_amount) }} · осталось
+                        {{ discountUsageLeft(discount) }}
+                      </option>
+                    </select>
+                  </div>
+                </div>
+                <p v-if="couponChanged" class="mt-2 text-xs text-brand-700 dark:text-brand-300">
+                  После сохранения:
+                  {{
+                    selectedDiscount
+                      ? `− ${formatPrice(selectedDiscount.discount_amount)}`
+                      : 'без скидки'
+                  }}
+                </p>
+                <p
+                  v-else-if="couponAmountOutdated && selectedDiscount"
+                  class="mt-2 text-xs text-warning-700 dark:text-warning-400"
+                >
+                  Сумма купона изменилась на {{ formatPrice(selectedDiscount.discount_amount) }}, но
+                  к брони применено {{ formatPrice(appliedDiscountAmount) }}.
+                </p>
+              </div>
+            </fieldset>
 
             <!-- Notes -->
             <div>
@@ -514,7 +566,11 @@ const inputClass =
             </dl>
 
             <!-- Payments -->
-            <div v-if="!noMoney" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <fieldset
+              v-if="!noMoney"
+              :disabled="closed"
+              class="grid grid-cols-1 items-end gap-4 disabled:opacity-60 sm:grid-cols-3"
+            >
               <div>
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                   Kaspi QR
@@ -545,7 +601,7 @@ const inputClass =
               </div>
               <div>
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                  Аванс
+                  {{ avansExpected(booking) ? 'Аванс (ждём)' : 'Аванс' }}
                 </label>
                 <input
                   v-model.number="form.paidAvans"
@@ -557,7 +613,7 @@ const inputClass =
                   :class="inputClass"
                 />
               </div>
-            </div>
+            </fieldset>
 
             <p v-if="error" class="text-sm text-error-600 dark:text-error-500">{{ error }}</p>
 

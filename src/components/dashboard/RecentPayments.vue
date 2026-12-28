@@ -66,10 +66,8 @@ function paid(b: Booking): number {
 }
 
 function payStatus(b: Booking): PayStatus {
-  const p = paid(b)
-  if (p <= 0) return 'unpaid'
-  if (p >= b.total) return 'paid'
-  return 'partial'
+  if (paid(b) <= 0) return 'unpaid'
+  return (b.remaining ?? 0) <= 0 ? 'paid' : 'partial'
 }
 
 function formatAmount(n: number) {

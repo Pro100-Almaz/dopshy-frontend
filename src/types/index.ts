@@ -127,6 +127,7 @@ export interface SlotBooking {
   state: string
   notes?: string
   isFsDopsy?: boolean
+  needsClose?: boolean
 }
 
 export interface Slot {
@@ -171,6 +172,14 @@ export type ConsentChannel = 'bot' | 'site' | 'admin_bot' | ''
 /** Как выставлен аванс: счёт Kaspi (ApiPay) или ссылка на оплату с подтверждением по чеку. */
 export type BookingPaymentMethod = 'kaspi_invoice' | 'link' | 'hold_without_payment' | ''
 
+export type BookingCloseStatus =
+  | 'fs_dopsy'
+  | 'contract'
+  | 'closed'
+  | 'not_applicable'
+  | 'not_closed'
+  | 'open'
+
 export interface Booking {
   id: string
   ref: string // human-readable reference, e.g. 'BK-1042'
@@ -192,9 +201,12 @@ export interface Booking {
   paidBot: number
   paidKaspiQr: number
   paidCash: number
-  paidAvans: number
-  paidTotal: number // сумма всех paid_* — вычисляется при маппинге
-  paidReceived: number // реально полученные деньги: ожидаемый аванс из paidAvans сюда не входит
+  paidAvans: number // ожидаемый аванс; деньгами считается только при avansReceived
+  avansReceived: boolean
+  paidReceived: number // полученные деньги, считает сервер
+  remaining: number | null // остаток, считает сервер; null — договор или неактивная бронь, < 0 — переплата
+  closeStatus?: BookingCloseStatus
+  needsClose: boolean // игра прошла, а бронь не закрыта
   hasContract: boolean // бронь создана в рамках контракта
   isFsDopsy: boolean // внутренняя бронь клуба: 0 ₸, без оплаты
   discountAmount?: number // скидка, применённая к брони (API пока может не отдавать)
@@ -233,8 +245,8 @@ export interface FieldsInfoApi {
 export interface BookingApi {
   id: number
   field: number
-  customer_name: string
-  phone: string
+  customer_name: string | null
+  phone: string | null // у FS Dopsy пусто
   customer_id?: number | null
   time_start: string // 'HH:mm:ss'
   time_end: string // 'HH:mm:ss'
@@ -252,7 +264,13 @@ export interface BookingApi {
   updated_at: string // ISO datetime
   has_contract: boolean
   is_fs_dopsy?: boolean
-  paid_received?: string | number | null // пусто — бэкенд ещё не отдаёт, см. mapBooking
+  avans_received?: boolean
+  paid_received?: string | number | null
+  remaining?: string | number | null
+  close_status?: BookingCloseStatus | null
+  needs_close?: boolean
+  closed_at?: string | null // ISO datetime
+  closed_by?: string | null // 'system:migration-077' — закрыта автоматически
   discount_id?: number | null
   discount_amount?: string | number | null
   price_before_discount?: string | number | null
@@ -329,6 +347,7 @@ export interface BookedSlotApi {
   created_at: string | null
   updated_at: string | null
   is_fs_dopsy?: boolean
+  needs_close?: boolean
 }
 
 // Полная карточка брони (GET /api/bookings/{id}) — данные бота, проброшенные

@@ -2,12 +2,14 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { Loader2, CalendarX, ChevronLeft, ChevronRight } from 'lucide-vue-next'
 
+import BookingCloseBadge from '@/components/bookings/BookingCloseBadge.vue'
 import FsDopsyBadge from '@/components/bookings/FsDopsyBadge.vue'
 import type { Booking, Field } from '@/types'
 import {
   toISO,
   formatDayLabel,
   formatPrice,
+  remainingLabel,
   getManagerFields,
   listFieldBookingsInRange,
   isVisibleBookingState,
@@ -879,12 +881,20 @@ onUnmounted(() => {
           <dd class="text-gray-700 dark:text-gray-300">{{ hover.start }}–{{ hover.end }}</dd>
         </div>
         <div class="flex justify-between gap-4">
-          <dt class="text-gray-500 dark:text-gray-400">Сумма</dt>
+          <dt class="text-gray-500 dark:text-gray-400">Итого</dt>
           <dd class="text-gray-700 dark:text-gray-300">{{ formatPrice(hover.total) }}</dd>
+        </div>
+        <div v-if="!hover.hasContract" class="flex justify-between gap-4">
+          <dt class="text-gray-500 dark:text-gray-400">Получено</dt>
+          <dd class="text-gray-700 dark:text-gray-300">{{ formatPrice(hover.paidReceived) }}</dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-gray-500 dark:text-gray-400">Остаток</dt>
+          <dd class="text-gray-700 dark:text-gray-300">{{ remainingLabel(hover) }}</dd>
         </div>
         <div class="flex items-center justify-between gap-4">
           <dt class="text-gray-500 dark:text-gray-400">Статус</dt>
-          <dd class="flex items-center gap-1">
+          <dd class="flex flex-wrap items-center justify-end gap-1">
             <FsDopsyBadge v-if="hover.isFsDopsy" />
             <span
               v-if="!hover.isFsDopsy || hover.state !== 'confirmed'"
@@ -893,6 +903,7 @@ onUnmounted(() => {
             >
               {{ BOOKING_STATE_LABEL[hover.state as keyof typeof BOOKING_STATE_LABEL] ?? hover.state }}
             </span>
+            <BookingCloseBadge :needs-close="hover.needsClose" :closed="hover.closeStatus === 'closed'" />
           </dd>
         </div>
       </dl>

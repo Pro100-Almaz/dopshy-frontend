@@ -141,7 +141,6 @@ async function confirm() {
       notes: team.value.trim() ? `${c.value.team}: ${team.value.trim()}` : undefined,
       // 0 не отправляем — бэкенд подставит дефолт (как в CreateBookingModal).
       prepayment: store.prepaymentTotal || undefined,
-      reserved_until: RESERVATION_TTL_MINUTES,
       consent: {
         accepted: true,
         offer_version: OFFER_VERSION,

@@ -5,6 +5,7 @@ import type { Slot, SlotBooking, SlotInterval } from '@/types'
 import { formatPrice, type WeekSlots } from '@/services/booking'
 import { useBookingStore } from '@/stores/booking'
 import { useAuthStore } from '@/stores/auth'
+import BookingCloseBadge from '@/components/bookings/BookingCloseBadge.vue'
 import FsDopsyBadge from '@/components/bookings/FsDopsyBadge.vue'
 import RepeatModal from './RepeatModal.vue'
 
@@ -366,6 +367,7 @@ function hideBooking() {
             <template v-else>{{
               BOOKING_STATE_LABEL[hoverBooking.state] ?? hoverBooking.state
             }}</template>
+            <BookingCloseBadge :needs-close="hoverBooking.needsClose" class="ml-1" />
           </dd>
         </div>
       </dl>

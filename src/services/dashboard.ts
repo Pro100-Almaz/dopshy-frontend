@@ -23,13 +23,13 @@ function isActive(b: Booking): boolean {
 }
 
 /**
- * Денег по брони нет. Ожидающие аванса или согласия видны только в списке броней,
- * внутренние брони FS Dopsy не оплачиваются.
+ * По брони есть долг, а денег не пришло. Ожидающие аванса или согласия видны только
+ * в списке броней; у договора, FS Dopsy и неактивных броней долга нет.
  */
 function isUnpaid(b: Booking): boolean {
   return (
     b.paidReceived <= 0 &&
-    !b.isFsDopsy &&
+    (b.remaining ?? 0) > 0 &&
     b.state !== 'awaiting_payment' &&
     b.state !== 'awaiting_consent'
   )

@@ -16,9 +16,7 @@ import {
   checkKaspiPhone,
   createBookingsBatch,
   formatPrice,
-  HOLD_WITHOUT_PAYMENT_TTL_MINUTES,
   PREPAYMENT_PER_SLOT,
-  RESERVATION_TTL_MINUTES,
 } from '@/services/booking'
 import {
   createDiscount as createDiscountRequest,
@@ -73,7 +71,7 @@ const draft = reactive({
 })
 const isSuper = computed(() => auth.role === 'super_admin')
 const canHoldWithoutPayment = computed(() => ['admin', 'super_admin'].includes(auth.role))
-const canFsDopsy = computed(() => hasPermission(auth.role, 'arena'))
+const canFsDopsy = computed(() => hasPermission(auth.role, 'fsDopsy'))
 const canCreateDiscount = computed(() => ['admin', 'super_admin'].includes(auth.role))
 const discountDraftValid = computed(
   () =>
@@ -301,9 +299,6 @@ async function submit() {
       phone: customer.value.phone,
       notes: form.notes || undefined,
       prepayment: holdWithoutPayment.value ? 0 : prepayment.value,
-      reserved_until: holdWithoutPayment.value
-        ? HOLD_WITHOUT_PAYMENT_TTL_MINUTES
-        : RESERVATION_TTL_MINUTES,
       hold_without_payment: holdWithoutPayment.value,
       kaspi_phone: holdWithoutPayment.value ? undefined : `+${kaspiDigits.value}`,
     })

@@ -18,18 +18,23 @@ import {
   FileCheck2,
 } from 'lucide-vue-next'
 
+import BookingCloseBadge from '@/components/bookings/BookingCloseBadge.vue'
+import BookingMoneyButtons from '@/components/bookings/BookingMoneyButtons.vue'
+import BookingMoneyModal from '@/components/bookings/BookingMoneyModal.vue'
+import PaymentSummary from '@/components/bookings/PaymentSummary.vue'
 import FsDopsyBadge from '@/components/bookings/FsDopsyBadge.vue'
 import Modal from '@/components/ui/Modal.vue'
 import type { BookingDetailApi, ConsentChannel, SourceKind } from '@/types'
 import {
   getBookingDetail,
+  mapBooking,
   requestPaymentForHold,
-  formatPrice,
   formatDateTime,
   BOOKING_STATE_LABEL,
 } from '@/services/booking'
 import { parseSource, SOURCE_META } from '@/services/history'
 import { useAuthStore } from '@/stores/auth'
+import type { BookingMoneyAction } from '@/utils/bookingMoney'
 
 // Иконка по типу источника; цвета/метки — в SOURCE_META сервиса.
 const SOURCE_ICON: Record<SourceKind, Component> = {
@@ -64,12 +69,6 @@ async function load() {
 
 // Перезагружаем при смене id (модалка переиспользуется между строками).
 watch(() => props.id, load, { immediate: true })
-
-const num = (v: string | number | null | undefined): number => {
-  if (v == null) return 0
-  const n = Number(v)
-  return Number.isFinite(n) ? n : 0
-}
 
 const trim = (t: string | null | undefined) => (t ? t.slice(0, 5) : '')
 
@@ -124,6 +123,7 @@ const paymentMethodLabel = computed(() => {
 const canRequestHoldPayment = computed(
   () =>
     detail.value?.payment_method === 'hold_without_payment' &&
+    !detail.value.closed_at &&
     ['admin', 'super_admin'].includes(auth.role),
 )
 async function startPaymentFlow() {
@@ -142,23 +142,29 @@ async function startPaymentFlow() {
 
 const src = computed(() => parseSource(detail.value?.source ?? ''))
 
-const payments = computed(() => {
-  const b = detail.value
-  if (!b) return []
-  // Ожидаемый аванс уже лежит в paid_avans, но деньги ещё не пришли.
-  if (b.state === 'awaiting_payment' && b.paid_received != null && num(b.paid_received) <= 0)
-    return []
-  return [
-    { label: 'Бот (удаленная оплата)', value: num(b.paid_api) },
-    { label: 'Kaspi QR', value: num(b.paid_kaspi_qr) },
-    { label: 'Наличные', value: num(b.paid_cash) },
-    { label: 'Аванс', value: num(b.paid_avans) },
-  ].filter((r) => r.value > 0)
-})
+const booking = computed(() => detail.value && mapBooking(detail.value))
+const moneyAction = ref<BookingMoneyAction | null>(null)
+// Без сброса карточки, иначе форма закроется вместе с текстом ошибки.
+async function refresh() {
+  try {
+    detail.value = await getBookingDetail(props.id)
+  } catch {
+    /* ошибка уже показана в форме */
+  }
+}
+async function onMoneyDone() {
+  moneyAction.value = null
+  await load()
+}
 
-const total = computed(() => num(detail.value?.price_total))
-const paidTotal = computed(() => payments.value.reduce((sum, r) => sum + r.value, 0))
-const remaining = computed(() => total.value - paidTotal.value)
+const closedInfo = computed(() => {
+  const b = detail.value
+  if (!b?.closed_at) return ''
+  const who = b.closed_by?.startsWith('system:')
+    ? 'автоматически'
+    : parseSource(b.closed_by ?? '').label
+  return [formatDateTime(b.closed_at), who].filter(Boolean).join(' · ')
+})
 </script>
 
 <template>
@@ -215,6 +221,7 @@ const remaining = computed(() => total.value - paidTotal.value)
             >
               {{ stateLabel }}
             </span>
+            <BookingCloseBadge :needs-close="detail.needs_close" :closed="!!detail.closed_at" />
             <span
               class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-theme-xs font-medium"
               :class="SOURCE_META[src.kind].badgeClass"
@@ -251,7 +258,7 @@ const remaining = computed(() => total.value - paidTotal.value)
                 {{ detail.customer_name || '—' }}
               </dd>
             </div>
-            <div v-if="!detail.is_fs_dopsy" class="flex items-center gap-2.5">
+            <div v-if="detail.phone && !detail.is_fs_dopsy" class="flex items-center gap-2.5">
               <Phone class="h-4 w-4 shrink-0 text-gray-400" />
               <dt class="sr-only">Телефон</dt>
               <dd>
@@ -279,37 +286,11 @@ const remaining = computed(() => total.value - paidTotal.value)
 
           <!-- Payments -->
           <div
-            v-if="!detail.is_fs_dopsy"
+            v-if="booking && !detail.is_fs_dopsy"
             class="rounded-xl border border-gray-200 p-4 dark:border-gray-800"
           >
-            <dl class="space-y-2.5 text-theme-sm">
-              <div v-for="r in payments" :key="r.label" class="flex items-center justify-between">
-                <dt class="text-gray-600 dark:text-gray-400">{{ r.label }}</dt>
-                <dd class="font-medium text-gray-800 dark:text-white/90">
-                  {{ formatPrice(r.value) }}
-                </dd>
-              </div>
-              <div
-                class="flex items-center justify-between border-t border-gray-200 pt-2.5 dark:border-gray-800"
-              >
-                <dt class="font-semibold text-gray-700 dark:text-gray-300">Оплачено</dt>
-                <dd class="font-semibold text-success-700 dark:text-success-500">
-                  {{ formatPrice(paidTotal) }}
-                </dd>
-              </div>
-              <div v-if="remaining > 0" class="flex items-center justify-between">
-                <dt class="text-gray-600 dark:text-gray-400">Остаток</dt>
-                <dd class="font-medium text-warning-700 dark:text-warning-400">
-                  {{ formatPrice(remaining) }}
-                </dd>
-              </div>
-              <div class="flex items-center justify-between">
-                <dt class="text-gray-600 dark:text-gray-400">Итого</dt>
-                <dd class="font-medium text-gray-800 dark:text-white/90">
-                  {{ formatPrice(total) }}
-                </dd>
-              </div>
-            </dl>
+            <PaymentSummary :booking="booking" />
+            <BookingMoneyButtons class="mt-4" :booking="booking" @select="moneyAction = $event" />
             <button
               v-if="canRequestHoldPayment"
               type="button"
@@ -351,12 +332,6 @@ const remaining = computed(() => total.value - paidTotal.value)
                   Не дал согласия
                 </dd>
               </div>
-              <div class="flex items-center justify-between gap-4">
-                <dt class="text-gray-600 dark:text-gray-400">Счёт Kaspi выставлен на</dt>
-                <dd class="font-medium text-gray-800 dark:text-white/90">
-                  {{ detail.kaspi_phone ? formatPhone(detail.kaspi_phone) : '—' }}
-                </dd>
-              </div>
               <div v-if="paymentMethodLabel" class="flex items-start justify-between gap-4">
                 <dt class="text-gray-600 dark:text-gray-400">Способ оплаты</dt>
                 <dd class="text-right font-medium text-gray-800 dark:text-white/90">
@@ -386,9 +361,21 @@ const remaining = computed(() => total.value - paidTotal.value)
               <dt>Обновлена</dt>
               <dd>{{ formatDateTime(detail.updated_at) }}</dd>
             </div>
+            <div v-if="closedInfo" class="flex items-center justify-between gap-4">
+              <dt>Закрыта</dt>
+              <dd class="min-w-0 text-right [overflow-wrap:anywhere]">{{ closedInfo }}</dd>
+            </div>
           </dl>
         </div>
       </div>
     </template>
   </Modal>
+  <BookingMoneyModal
+    v-if="booking && moneyAction"
+    :booking="booking"
+    :action="moneyAction"
+    @close="moneyAction = null"
+    @done="onMoneyDone"
+    @stale="refresh"
+  />
 </template>

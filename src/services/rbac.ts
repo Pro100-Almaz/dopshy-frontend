@@ -18,6 +18,8 @@ export type AppPermission =
   | 'botHandoff'
   | 'globalBotSetting'
   | 'bookingRefund'
+  | 'bookingReopen'
+  | 'fsDopsy'
 
 const ADMIN_ROLES = new Set<UserRole>(['super_admin', 'admin', 'manager'])
 const ARENA_ROLES = new Set<UserRole>(['super_admin', 'admin', 'manager', 'arena_manager'])
@@ -80,6 +82,12 @@ export function hasPermission(
       return ARENA_ROLES.has(role)
     case 'bookingRefund':
       // Возвраты по броням — как REFUND_ROLES на бэкенде.
+      return role === 'admin' || role === 'arena_manager'
+    case 'bookingReopen':
+      // Открыть закрытую бронь и снять отметку об авансе.
+      return role === 'admin'
+    case 'fsDopsy':
+      // Создать внутреннюю бронь FS Dopsy — остальным бэкенд отвечает 403.
       return role === 'admin' || role === 'arena_manager'
     case 'botHandoff':
       // /bot-status/{phone}/pause|resume — бэкенд пускает только admin и arena_manager.

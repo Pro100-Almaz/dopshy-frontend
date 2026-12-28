@@ -392,6 +392,7 @@ function toSlotBooking(api: BookedSlotApi): SlotBooking {
     state: api.state,
     notes: api.notes ?? undefined,
     isFsDopsy: api.is_fs_dopsy ?? false,
+    needsClose: api.needs_close ?? false,
   }
 }
 
@@ -546,7 +547,6 @@ export interface BookingBatchPayload {
   notes?: string
   price_total?: number
   prepayment?: number
-  reserved_until?: number
   /** Admin/super-admin only: reserve for 24h without consent, ApiPay or avans. */
   hold_without_payment?: boolean
   /** Только сотрудники: внутренняя бронь клуба. Отправляется лишь со slots и notes. */
@@ -589,15 +589,8 @@ export interface BookingBatchResult {
   hold_without_payment?: boolean
 }
 
-/**
- * TTL брони, минут. Черновик создаётся со статусом «ожидает оплаты»; если оплата
- * не пройдена за это время, бэкенд автоматически отменяет бронь. Пока платёжной
- * логики нет — TTL держит слот занятым ограниченное время и затем освобождает.
- */
-export const RESERVATION_TTL_MINUTES = 60
-
-/** Fixed duration of an administrative no-payment hold. */
-export const HOLD_WITHOUT_PAYMENT_TTL_MINUTES = 24 * 60
+/** Сколько минут слот ждёт аванса. Срок задаёт сервер, здесь — только для текста клиенту. */
+export const RESERVATION_TTL_MINUTES = 15
 
 /**
  * Аванс за одну разовую бронь, ₸. База расчёта для броней с лендинга; менеджер
@@ -963,17 +956,12 @@ function toMoney(v: string | number | null | undefined): number {
   return Number.isFinite(n) ? n : 0
 }
 
-function mapBooking(api: BookingApi): Booking {
-  const paidBot = toMoney(api.paid_api)
-  const paidKaspiQr = toMoney(api.paid_kaspi_qr)
-  const paidCash = toMoney(api.paid_cash)
-  const paidAvans = toMoney(api.paid_avans)
-  const paidTotal = paidBot + paidKaspiQr + paidCash + paidAvans
+export function mapBooking(api: BookingApi): Booking {
   return {
     id: String(api.id),
     ref: `BK-${api.id}`,
-    customerName: api.customer_name,
-    customerPhone: api.phone,
+    customerName: api.customer_name ?? '',
+    customerPhone: api.phone ?? '',
     customerId: api.customer_id ?? undefined,
     fieldId: String(api.field),
     fieldName: `Поле №${api.field}`,
@@ -985,12 +973,15 @@ function mapBooking(api: BookingApi): Booking {
     createdAt: api.created_at,
     source: api.source,
     notes: api.notes ?? undefined,
-    paidBot,
-    paidKaspiQr,
-    paidCash,
-    paidAvans,
-    paidTotal,
-    paidReceived: api.paid_received == null ? paidTotal : toMoney(api.paid_received),
+    paidBot: toMoney(api.paid_api),
+    paidKaspiQr: toMoney(api.paid_kaspi_qr),
+    paidCash: toMoney(api.paid_cash),
+    paidAvans: toMoney(api.paid_avans),
+    avansReceived: api.avans_received ?? false,
+    paidReceived: toMoney(api.paid_received),
+    remaining: api.remaining == null ? null : toMoney(api.remaining),
+    closeStatus: api.close_status ?? undefined,
+    needsClose: api.needs_close ?? false,
     hasContract: api.has_contract,
     isFsDopsy: api.is_fs_dopsy ?? false,
     discountId: api.discount_id == null ? undefined : String(api.discount_id),
@@ -1089,6 +1080,45 @@ export function updateBooking(
     method: 'PATCH',
     body: JSON.stringify(body),
   })
+}
+
+// ── Закрытие брони и отметка аванса ────────────────────────────────
+// Все три ответа — свежая строка брони; ошибки приходят с русским текстом.
+
+/** Закрыть бронь после игры. Суммы — итоговые за бронь, не доплата; долг допускается. */
+export function closeBooking(
+  id: string | number,
+  payload: {
+    paid_cash: number
+    paid_kaspi_qr: number
+    comment?: string
+    avans_received?: boolean
+  },
+): Promise<unknown> {
+  return apiFetch(`/bookings/${id}/close`, { method: 'POST', body: JSON.stringify(payload) })
+}
+
+/** Открыть закрытую бронь — только admin и super_admin. */
+export function reopenBooking(id: string | number, reason?: string): Promise<unknown> {
+  return apiFetch(`/bookings/${id}/reopen`, { method: 'POST', body: JSON.stringify({ reason }) })
+}
+
+/** Аванс пришёл мимо ApiPay. `received: false` снимает отметку — только admin и super_admin. */
+export function markAvansReceived(
+  id: string | number,
+  payload: { received: boolean; amount?: number },
+): Promise<unknown> {
+  return apiFetch(`/bookings/${id}/avans-received`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
+/** «Остаток» для показа: у договора долга на брони нет, у неактивной — прочерк. */
+export function remainingLabel(b: Pick<Booking, 'remaining' | 'hasContract'>): string {
+  if (b.hasContract) return 'По договору'
+  if (b.remaining == null) return '—'
+  return b.remaining < 0 ? `Переплата ${formatPrice(-b.remaining)}` : formatPrice(b.remaining)
 }
 
 // ── Возвраты: /api/bookings/{id}/refunds ───────────────────────────
