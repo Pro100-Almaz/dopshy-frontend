@@ -557,7 +557,7 @@ export interface BookingBatchPayload {
   prefill_token?: string
   /**
    * Согласие с офертой — только сайт (без него 400 CONSENT_REQUIRED). Брони админа
-   * его не передают: клиент подтверждает их сам в WhatsApp (state awaiting_consent).
+   * его не передают.
    */
   consent?: BookingConsent
   /** Номер для оплаты: на него выставляется счёт Kaspi. По умолчанию — `phone`. */
@@ -582,10 +582,8 @@ export interface BookingBatchResult {
   ok: boolean
   booking_ids: number[]
   invoice: Record<string, unknown> | null
-  /** null — аванс не нужен, либо бронь админа (ждёт согласия клиента). */
+  /** null — аванс не нужен. */
   payment: BookingBatchPayment | null
-  /** Только брони админа: клиенту ушёл запрос подтверждения в WhatsApp. */
-  consent?: { status: 'pending'; request_id: string | number }
   hold_without_payment?: boolean
 }
 

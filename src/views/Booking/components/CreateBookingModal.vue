@@ -15,6 +15,7 @@ import {
 import {
   checkKaspiPhone,
   createBookingsBatch,
+  RESERVATION_TTL_MINUTES,
   formatPrice,
   PREPAYMENT_PER_SLOT,
 } from '@/services/booking'
@@ -50,8 +51,8 @@ const holdWithoutPayment = ref(false)
 const holdCreated = ref(false)
 // Внутренняя бронь клуба: клиента, оплаты и сообщений нет, всё проставляет бот.
 const fsDopsy = ref(false)
-// Бронь админа ждёт подтверждения клиента в WhatsApp (state awaiting_consent).
-const consentPending = ref(false)
+// Клиенту ушёл счёт или ссылка на аванс: слот ждёт оплату RESERVATION_TTL_MINUTES.
+const avansPending = ref(false)
 const customer = ref<Customer | null>(null),
   checked = ref(false),
   customerModal = ref(false),
@@ -163,7 +164,7 @@ function reset() {
   form.prepayment = ''
   form.kaspiPhone = ''
   resetKaspiCheck()
-  consentPending.value = false
+  avansPending.value = false
   holdWithoutPayment.value = false
   holdCreated.value = false
   fsDopsy.value = false
@@ -302,7 +303,7 @@ async function submit() {
       hold_without_payment: holdWithoutPayment.value,
       kaspi_phone: holdWithoutPayment.value ? undefined : `+${kaspiDigits.value}`,
     })
-    consentPending.value = res?.consent?.status === 'pending'
+    avansPending.value = res?.payment != null
     holdCreated.value = res?.hold_without_payment === true
     step.value = 3
     emit('created')
@@ -663,14 +664,12 @@ watch(
             Предоплата {{ formatPrice(prepayment) }}
           </p>
           <div
-            v-if="consentPending"
+            v-if="avansPending"
             class="mx-auto mt-5 flex max-w-sm items-start gap-3 rounded-xl border border-blue-light-200 bg-blue-light-50 p-4 text-left text-sm text-blue-light-700 dark:border-blue-light-500/30 dark:bg-blue-light-500/10 dark:text-blue-light-300"
           >
             <MessageCircle class="mt-0.5 h-5 w-5 shrink-0" />
             <p>
-              Клиенту отправлено сообщение в WhatsApp: он должен подтвердить бронь и принять оферту.
-              Счёт на аванс уйдёт только после согласия. Без ответа в течение 30 минут бронь
-              отменится автоматически.
+              У клиента {{ RESERVATION_TTL_MINUTES }} минут на оплату аванса, иначе бронь снимется.
             </p>
           </div>
         </section>
